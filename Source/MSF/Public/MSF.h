@@ -4,6 +4,8 @@
 
 #include "Modules/ModuleManager.h"
 
+DECLARE_LOG_CATEGORY_EXTERN(LogMSF, Log, All);
+
 class FMSFModule : public IModuleInterface
 {
 public:

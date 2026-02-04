@@ -26,6 +26,8 @@ public class MSF : ModuleRules
 			new string[]
 			{
 				"Core",
+				"OnlineSubsystem",
+				"OnlineSubsystemUtils",
 				// ... add other public dependencies that you statically link with here ...
 			}
 			);
