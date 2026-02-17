@@ -2,23 +2,50 @@
 	"FileVersion": 3,
 	"Version": 1,
 	"VersionName": "1.0",
-	"FriendlyName": "MSF",
+	"FriendlyName": "Multiplayer Social Framework",
 	"Description": "Unified Multiplayer and Social Framework for EOS and Discord",
-	"Category": "Other",
+	"Category": "Networking",
 	"CreatedBy": "Guillem Alqueza Mayench",
 	"CreatedByURL": "",
 	"DocsURL": "",
 	"MarketplaceURL": "",
 	"SupportURL": "",
-	"CanContainContent": true,
+	"CanContainContent": false,
 	"IsBetaVersion": false,
 	"IsExperimentalVersion": false,
 	"Installed": false,
 	"Modules": [
 		{
-			"Name": "MSF",
+			"Name": "MSFCore",
+			"Type": "Runtime",
+			"LoadingPhase": "PreDefault"
+		},
+		{
+			"Name": "MSFManager",
 			"Type": "Runtime",
 			"LoadingPhase": "Default"
+		},
+		{
+			"Name": "MSFEOS",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		},
+		{
+			"Name": "MSFDiscord",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{
+			"Name": "OnlineSubsystemEOS",
+			"Enabled": true,
+			"Optional": true
+		},
+		{
+			"Name": "DiscordPartnerSDK",
+			"Enabled": true,
+			"Optional": true
 		}
 	]
 }

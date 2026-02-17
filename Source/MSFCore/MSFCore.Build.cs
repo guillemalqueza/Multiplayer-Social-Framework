@@ -1,0 +1,26 @@
+// Copyright Guillem Alqueza Mayench. All Rights Reserved.
+
+using UnrealBuildTool;
+
+public class MSFCore : ModuleRules
+{
+	public MSFCore(ReadOnlyTargetRules Target) : base(Target)
+	{
+		PCHUsage = ModuleRules.PCHUsageMode.UseExplicitOrSharedPCHs;
+
+		PublicDependencyModuleNames.AddRange(
+			new string[]
+			{
+				"Core"
+			}
+		);
+
+		PrivateDependencyModuleNames.AddRange(
+			new string[]
+			{
+				"CoreUObject",
+				"Engine"
+			}
+		);
+	}
+}
