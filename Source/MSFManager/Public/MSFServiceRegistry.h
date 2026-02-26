@@ -4,7 +4,10 @@
 
 #include "CoreMinimal.h"
 #include "UObject/Object.h"
+#include "MSFTypes.h"
 #include "MSFServiceRegistry.generated.h"
+
+class IMSFAuthenticationInterface;
 
 /**
  * 
@@ -15,7 +18,13 @@ class MSFMANAGER_API UMSFServiceRegistry : public UObject
 	GENERATED_BODY()
 	
 public:
+	void RegisterAuthenticationService(EMSFServiceType ServiceType, UObject* ServiceInstance);
+
 	bool HasAnyService() const;
 	
 	void Shutdown();
+
+private:
+	UPROPERTY()
+	TMap<EMSFServiceType, TObjectPtr<UObject>> AuthenticationServices;
 };

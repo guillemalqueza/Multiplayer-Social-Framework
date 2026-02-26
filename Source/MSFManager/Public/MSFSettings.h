@@ -25,6 +25,12 @@ public:
 #endif
 	//~ End UDeveloperSettings interface
 
+	UPROPERTY(Config, EditAnywhere, Category = "Services", meta=(DisplayName="Enable EOS"))
+	bool bEnableEOS;
+
+	UPROPERTY(Config, EditAnywhere, Category = "Services", meta=(DisplayName="Enable Discord"))
+	bool bEnableDiscord;
+
 	static const UMSFSettings* Get()
 	{
 		return GetDefault<UMSFSettings>();

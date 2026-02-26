@@ -3,6 +3,7 @@
 
 #include "MSFGameInstanceSubsystem.h"
 
+#include "MSFEOSAuthenticationService.h"
 #include "MSFLog.h"
 #include "MSFServiceRegistry.h"
 #include "MSFSettings.h"
@@ -40,6 +41,14 @@ void UMSFGameInstanceSubsystem::InitializeServices()
 	}
 	
 	UE_LOG(LogMSF, Log, TEXT("MSFGameInstanceSubsystem: Initializing services"));
+	
+	if (Settings->bEnableEOS)
+	{
+		UMSFEOSAuthenticationService* EOSAuthService = NewObject<UMSFEOSAuthenticationService>(this);
+		EOSAuthService->Initialize();
+        
+		ServiceRegistry->RegisterAuthenticationService(EMSFServiceType::EOS, EOSAuthService);
+	}
 	
 	if (!ServiceRegistry->HasAnyService())
 	{

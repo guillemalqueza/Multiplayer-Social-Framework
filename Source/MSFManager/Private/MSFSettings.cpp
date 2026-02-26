@@ -6,6 +6,8 @@
 #define LOCTEXT_NAMESPACE "MSFSettings"
 
 UMSFSettings::UMSFSettings()
+	: bEnableEOS(true)
+	, bEnableDiscord(true)
 {
 }
 
