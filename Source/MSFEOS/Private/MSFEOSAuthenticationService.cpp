@@ -38,6 +38,8 @@ FMSFUserInfo UMSFEOSAuthenticationService::GetCurrentUser() const
 
 void UMSFEOSAuthenticationService::Login(const FMSFLoginOptions& Options)
 {
+	UE_LOG(LogMSFEOS, Log, TEXT("MSFEOSAuthenticationService: Starting login"));
+
 	IOnlineIdentityPtr IdentityInterface = GetEOSIdentity();
 	if (!IdentityInterface.IsValid())
 	{
@@ -71,6 +73,7 @@ void UMSFEOSAuthenticationService::OnEOSLoginComplete(int32 LocalUserNum, bool b
 	}
 
 	bIsLoggedIn = bWasSuccessful;
+
 	FMSFLoginResult Result;
 	Result.bWasSuccessful = bWasSuccessful;
 	Result.ServiceUsed = EMSFServiceType::EOS;
@@ -80,10 +83,13 @@ void UMSFEOSAuthenticationService::OnEOSLoginComplete(int32 LocalUserNum, bool b
 		CurrentUser.UserId = FMSFUserId(EMSFServiceType::EOS, UserId.ToString());
 		CurrentUser.DisplayName = IdentityInterface->GetPlayerNickname(LocalUserNum);
 		Result.UserInfo = CurrentUser;
+		UE_LOG(LogMSFEOS, Log, TEXT("MSFEOSAuthenticationService: Login successful. User: %s"),
+		       *CurrentUser.DisplayName);
 	}
 	else
 	{
 		Result.ErrorMessage = Error;
+		UE_LOG(LogMSFEOS, Error, TEXT("MSFEOSAuthenticationService: Login failed: %s"), *Error);
 	}
 
 	OnLoginComplete.Broadcast(Result);
@@ -91,6 +97,15 @@ void UMSFEOSAuthenticationService::OnEOSLoginComplete(int32 LocalUserNum, bool b
 
 void UMSFEOSAuthenticationService::Logout()
 {
+	if (!bIsLoggedIn)
+	{
+		UE_LOG(LogMSFEOS, Warning, TEXT("MSFEOSAuthenticationService: Cannot logout, user is not logged in"));
+		OnLogoutComplete.Broadcast(false);
+		return;
+	}
+
+	UE_LOG(LogMSFEOS, Log, TEXT("MSFEOSAuthenticationService: Starting logout..."));
+
 	IOnlineIdentityPtr IdentityInterface = GetEOSIdentity();
 	if (!IdentityInterface.IsValid())
 	{
