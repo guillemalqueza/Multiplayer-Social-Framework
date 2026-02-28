@@ -13,21 +13,9 @@ void UMSFDiscordAuthenticationService::Initialize()
 
 void UMSFDiscordAuthenticationService::Shutdown()
 {
-	UE_LOG(LogMSFDiscord, Log, TEXT("MSFDiscordAuthenticationService: Shutdown"));
-	bIsLoggedIn = false;
-	bPendingLogin = false;
-	CurrentUser = FMSFUserInfo();
+	IMSFAuthenticationInterface::Shutdown();
 	CodeVerifier = nullptr;
-}
-
-bool UMSFDiscordAuthenticationService::IsLoggedIn() const
-{
-	return bIsLoggedIn;
-}
-
-FMSFUserInfo UMSFDiscordAuthenticationService::GetCurrentUser() const
-{
-	return CurrentUser;
+	UE_LOG(LogMSFDiscord, Log, TEXT("MSFDiscordAuthenticationService: Shutdown"));
 }
 
 void UMSFDiscordAuthenticationService::Login(const FMSFLoginOptions& Options)

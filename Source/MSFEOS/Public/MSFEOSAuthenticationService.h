@@ -17,13 +17,10 @@ class MSFEOS_API UMSFEOSAuthenticationService : public UObject, public IMSFAuthe
 	GENERATED_BODY()
 
 public:
-	void Initialize();
-
-	void Shutdown();
+	virtual void Initialize() override;
+	virtual void Shutdown() override;
 
 	//~ Begin IMSFAuthenticationInterface
-	virtual bool IsLoggedIn() const override;
-	virtual FMSFUserInfo GetCurrentUser() const override;
 	virtual void Login(const FMSFLoginOptions& Options) override;
 	virtual void Logout() override;
 	virtual FOnMSFLoginComplete& GetOnLoginCompleteDelegate() override { return OnLoginComplete; }
@@ -41,10 +38,6 @@ private:
 
 	FDelegateHandle LoginDelegateHandle;
 	FDelegateHandle LogoutDelegateHandle;
-
-	FMSFUserInfo CurrentUser;
-
-	bool bIsLoggedIn = false;
 
 	static constexpr int32 LocalUserIndex = 0;
 };

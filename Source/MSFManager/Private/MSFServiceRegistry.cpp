@@ -36,5 +36,14 @@ bool UMSFServiceRegistry::HasAnyService() const
 void UMSFServiceRegistry::Shutdown()
 {
 	UE_LOG(LogMSF, Log, TEXT("MSFServiceRegistry: Shutting down services"));
+
+	for (auto& Pair : AuthenticationServices)
+	{
+		if (IMSFAuthenticationInterface* Service = Cast<IMSFAuthenticationInterface>(Pair.Value))
+		{
+			Service->Shutdown();
+		}
+	}
+
 	AuthenticationServices.Empty();
 }

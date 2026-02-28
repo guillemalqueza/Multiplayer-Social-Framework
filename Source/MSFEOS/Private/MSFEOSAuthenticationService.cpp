@@ -12,9 +12,8 @@ void UMSFEOSAuthenticationService::Initialize()
 
 void UMSFEOSAuthenticationService::Shutdown()
 {
+	IMSFAuthenticationInterface::Shutdown();
 	UE_LOG(LogMSFEOS, Log, TEXT("MSFEOSAuthenticationService: Shutdown"));
-	bIsLoggedIn = false;
-	CurrentUser = FMSFUserInfo();
 }
 
 IOnlineIdentityPtr UMSFEOSAuthenticationService::GetEOSIdentity() const
@@ -24,16 +23,6 @@ IOnlineIdentityPtr UMSFEOSAuthenticationService::GetEOSIdentity() const
 		return OnlineSub->GetIdentityInterface();
 	}
 	return nullptr;
-}
-
-bool UMSFEOSAuthenticationService::IsLoggedIn() const
-{
-	return bIsLoggedIn;
-}
-
-FMSFUserInfo UMSFEOSAuthenticationService::GetCurrentUser() const
-{
-	return CurrentUser;
 }
 
 void UMSFEOSAuthenticationService::Login(const FMSFLoginOptions& Options)

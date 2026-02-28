@@ -21,13 +21,23 @@ class MSFCORE_API IMSFAuthenticationInterface
 	GENERATED_BODY()
 
 public:
+	virtual void Initialize() = 0;
+	virtual void Shutdown();
+
 	virtual void Login(const FMSFLoginOptions& Options) = 0;
 	virtual void Logout() = 0;
 
-	virtual bool IsLoggedIn() const = 0;
-
-	virtual FMSFUserInfo GetCurrentUser() const = 0;
+	virtual bool IsLoggedIn() const { return bIsLoggedIn; }
+	virtual bool IsPendingLogin() const { return bPendingLogin; }
+	virtual bool IsPendingLogout() const { return bPendingLogout; }
+	virtual FMSFUserInfo GetCurrentUser() const { return CurrentUser; }
 	
 	virtual FOnMSFLoginComplete& GetOnLoginCompleteDelegate() = 0;
 	virtual FOnMSFLogoutComplete& GetOnLogoutCompleteDelegate() = 0;
+
+protected:
+	FMSFUserInfo CurrentUser;
+	bool bIsLoggedIn = false;
+	bool bPendingLogin = false;
+	bool bPendingLogout = false;
 };
