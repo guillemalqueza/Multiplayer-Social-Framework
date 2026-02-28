@@ -24,7 +24,9 @@ public:
 	virtual bool IsLoggedIn() const override;
 	virtual FMSFUserInfo GetCurrentUser() const override;
 	virtual void Login(const FMSFLoginOptions& Options) override;
+	virtual void Logout() override;
 	virtual FOnMSFLoginComplete& GetOnLoginCompleteDelegate() override { return OnLoginComplete; }
+	virtual FOnMSFLogoutComplete& GetOnLogoutCompleteDelegate() override { return OnLogoutComplete; }
 	//~ End IMSFAuthenticationInterface
 
 private:
@@ -38,6 +40,7 @@ private:
 	UDiscordLocalPlayerSubsystem* GetDiscordSubsystem() const;
 
 	FOnMSFLoginComplete OnLoginComplete;
+	FOnMSFLogoutComplete OnLogoutComplete;
 
 	UPROPERTY()
 	TObjectPtr<UDiscordAuthorizationCodeVerifier> CodeVerifier;
@@ -45,4 +48,5 @@ private:
 	FMSFUserInfo CurrentUser;
 	bool bIsLoggedIn = false;
 	bool bPendingLogin = false;
+	bool bPendingLogout = false;
 };

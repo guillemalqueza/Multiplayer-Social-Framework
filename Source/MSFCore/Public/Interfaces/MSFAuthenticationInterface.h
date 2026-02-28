@@ -14,6 +14,7 @@ class UMSFAuthenticationInterface : public UInterface
 };
 
 DECLARE_MULTICAST_DELEGATE_OneParam(FOnMSFLoginComplete, const FMSFLoginResult& /*Result*/);
+DECLARE_MULTICAST_DELEGATE_OneParam(FOnMSFLogoutComplete, bool /*bWasSuccessful*/);
 
 class MSFCORE_API IMSFAuthenticationInterface
 {
@@ -21,10 +22,12 @@ class MSFCORE_API IMSFAuthenticationInterface
 
 public:
 	virtual void Login(const FMSFLoginOptions& Options) = 0;
+	virtual void Logout() = 0;
 
 	virtual bool IsLoggedIn() const = 0;
 
 	virtual FMSFUserInfo GetCurrentUser() const = 0;
 	
 	virtual FOnMSFLoginComplete& GetOnLoginCompleteDelegate() = 0;
+	virtual FOnMSFLogoutComplete& GetOnLogoutCompleteDelegate() = 0;
 };

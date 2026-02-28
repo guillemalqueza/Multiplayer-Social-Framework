@@ -55,6 +55,22 @@ void UMSFGameInstanceSubsystem::Login(EMSFServiceType ServiceType)
 	Service->Login(FMSFLoginOptions{});
 }
 
+void UMSFGameInstanceSubsystem::Logout(EMSFServiceType ServiceType)
+{
+	UObject* ServiceObject = ServiceRegistry->GetService(ServiceType);
+	if (!ServiceObject)
+	{
+		UE_LOG(LogMSF, Warning, TEXT("MSFGameInstanceSubsystem: No service registered for type %d"),
+		       static_cast<int32>(ServiceType));
+		OnLogoutComplete.Broadcast(false);
+		return;
+	}
+
+	IMSFAuthenticationInterface* Service = Cast<IMSFAuthenticationInterface>(ServiceObject);
+	Service->GetOnLogoutCompleteDelegate().AddUObject(this, &UMSFGameInstanceSubsystem::HandleLogoutComplete);
+	Service->Logout();
+}
+
 void UMSFGameInstanceSubsystem::InitializeServices()
 {
 	const UMSFSettings* Settings = UMSFSettings::Get();
@@ -89,4 +105,9 @@ void UMSFGameInstanceSubsystem::InitializeServices()
 void UMSFGameInstanceSubsystem::HandleLoginComplete(const FMSFLoginResult& Result)
 {
 	OnLoginComplete.Broadcast(Result);
+}
+
+void UMSFGameInstanceSubsystem::HandleLogoutComplete(bool bWasSuccessful)
+{
+	OnLogoutComplete.Broadcast(bWasSuccessful);
 }

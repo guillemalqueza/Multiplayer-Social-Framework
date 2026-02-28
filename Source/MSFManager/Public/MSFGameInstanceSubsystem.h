@@ -10,6 +10,7 @@
 class UMSFServiceRegistry;
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnMSFLoginCompleteDynamic, const FMSFLoginResult&, Result);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnMSFLogoutCompleteDynamic, bool, bWasSuccessful);
 
 /**
  * 
@@ -28,8 +29,14 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "MSF|Authentication")
 	void Login(EMSFServiceType ServiceType);
 
+	UFUNCTION(BlueprintCallable, Category = "MSF|Authentication")
+	void Logout(EMSFServiceType ServiceType);
+
 	UPROPERTY(BlueprintAssignable, Category = "MSF|Authentication")
 	FOnMSFLoginCompleteDynamic OnLoginComplete;
+
+	UPROPERTY(BlueprintAssignable, Category = "MSF|Authentication")
+	FOnMSFLogoutCompleteDynamic OnLogoutComplete;
 
 protected:
 	UPROPERTY()
@@ -38,4 +45,5 @@ protected:
 private:
 	void InitializeServices();
 	void HandleLoginComplete(const FMSFLoginResult& Result);
+	void HandleLogoutComplete(bool bWasSuccessful);
 };

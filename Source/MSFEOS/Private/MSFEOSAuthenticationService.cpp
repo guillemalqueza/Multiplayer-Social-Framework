@@ -41,6 +41,12 @@ void UMSFEOSAuthenticationService::Login(const FMSFLoginOptions& Options)
 	IOnlineIdentityPtr IdentityInterface = GetEOSIdentity();
 	if (!IdentityInterface.IsValid())
 	{
+		UE_LOG(LogMSFEOS, Error, TEXT("MSFEOSAuthenticationService: Identity interface not available"));
+		FMSFLoginResult FailResult;
+		FailResult.bWasSuccessful = false;
+		FailResult.ServiceUsed = EMSFServiceType::EOS;
+		FailResult.ErrorMessage = TEXT("EOS identity interface not available");
+		OnLoginComplete.Broadcast(FailResult);
 		return;
 	}
 
@@ -81,4 +87,41 @@ void UMSFEOSAuthenticationService::OnEOSLoginComplete(int32 LocalUserNum, bool b
 	}
 
 	OnLoginComplete.Broadcast(Result);
+}
+
+void UMSFEOSAuthenticationService::Logout()
+{
+	IOnlineIdentityPtr IdentityInterface = GetEOSIdentity();
+	if (!IdentityInterface.IsValid())
+	{
+		UE_LOG(LogMSFEOS, Error, TEXT("MSFEOSAuthenticationService: Identity interface not available"));
+		OnLogoutComplete.Broadcast(false);
+		return;
+	}
+
+	LogoutDelegateHandle = IdentityInterface->AddOnLogoutCompleteDelegate_Handle(
+		LocalUserIndex,
+		FOnLogoutCompleteDelegate::CreateUObject(this, &UMSFEOSAuthenticationService::OnEOSLogoutComplete)
+	);
+
+	IdentityInterface->Logout(LocalUserIndex);
+}
+
+void UMSFEOSAuthenticationService::OnEOSLogoutComplete(int32 LocalUserNum, bool bWasSuccessful)
+{
+	IOnlineIdentityPtr IdentityInterface = GetEOSIdentity();
+	if (IdentityInterface.IsValid())
+	{
+		IdentityInterface->ClearOnLogoutCompleteDelegate_Handle(LocalUserNum, LogoutDelegateHandle);
+	}
+
+	if (bWasSuccessful)
+	{
+		bIsLoggedIn = false;
+		CurrentUser = FMSFUserInfo();
+	}
+
+	UE_LOG(LogMSFEOS, Log, TEXT("MSFEOSAuthenticationService: Logout %s"),
+	       bWasSuccessful ? TEXT("successful") : TEXT("failed"));
+	OnLogoutComplete.Broadcast(bWasSuccessful);
 }

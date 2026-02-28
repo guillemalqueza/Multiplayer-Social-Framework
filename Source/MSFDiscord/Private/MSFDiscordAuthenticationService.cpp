@@ -65,6 +65,30 @@ void UMSFDiscordAuthenticationService::Login(const FMSFLoginOptions& Options)
 	);
 }
 
+void UMSFDiscordAuthenticationService::Logout()
+{
+	if (!bIsLoggedIn)
+	{
+		UE_LOG(LogMSF, Warning, TEXT("MSFDiscordAuthenticationService: Cannot logout, user is not logged in"));
+		OnLogoutComplete.Broadcast(false);
+		return;
+	}
+
+	const UDiscordLocalPlayerSubsystem* Discord = GetDiscordSubsystem();
+	if (!Discord || !Discord->Client)
+	{
+		UE_LOG(LogMSF, Error, TEXT("MSFDiscordAuthenticationService: Discord subsystem not available"));
+		OnLogoutComplete.Broadcast(false);
+		return;
+	}
+
+	bIsLoggedIn = false;
+	CurrentUser = FMSFUserInfo();
+	bPendingLogout = true;
+
+	Discord->Client->Disconnect();
+}
+
 void UMSFDiscordAuthenticationService::OnAuthorizeCompleted(UDiscordClientResult* Result, FString Code,
                                                             FString RedirectUri)
 {
@@ -155,6 +179,12 @@ void UMSFDiscordAuthenticationService::OnStatusChanged(EDiscordClientStatus Stat
 		UE_LOG(LogMSF, Log, TEXT("MSFDiscordAuthenticationService: Login successful. User: %s"),
 		       *CurrentUser.DisplayName);
 		OnLoginComplete.Broadcast(LoginResult);
+	}
+	else if (Status == EDiscordClientStatus::Disconnected && bPendingLogout)
+	{
+		bPendingLogout = false;
+		UE_LOG(LogMSF, Log, TEXT("MSFDiscordAuthenticationService: Logout successful"));
+		OnLogoutComplete.Broadcast(true);
 	}
 	else if (Error != EDiscordClientError::None && bPendingLogin)
 	{
