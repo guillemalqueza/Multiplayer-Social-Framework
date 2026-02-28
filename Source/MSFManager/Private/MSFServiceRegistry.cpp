@@ -19,6 +19,15 @@ void UMSFServiceRegistry::RegisterAuthenticationService(EMSFServiceType ServiceT
 	}
 }
 
+UObject* UMSFServiceRegistry::GetService(EMSFServiceType ServiceType) const
+{
+	if (const TObjectPtr<UObject>* Found = AuthenticationServices.Find(ServiceType))
+	{
+		return Found->Get();
+	}
+	return nullptr;
+}
+
 bool UMSFServiceRegistry::HasAnyService() const
 {
 	return AuthenticationServices.Num() > 0;

@@ -20,6 +20,8 @@ class MSFMANAGER_API UMSFServiceRegistry : public UObject
 public:
 	void RegisterAuthenticationService(EMSFServiceType ServiceType, UObject* ServiceInstance);
 
+	UObject* GetService(EMSFServiceType ServiceType) const;
+
 	bool HasAnyService() const;
 	
 	void Shutdown();

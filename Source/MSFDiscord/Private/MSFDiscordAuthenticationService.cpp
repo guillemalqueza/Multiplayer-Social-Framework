@@ -1,0 +1,183 @@
+﻿// Copyright Guillem Alqueza Mayench. All Rights Reserved.
+
+#include "MSFDiscordAuthenticationService.h"
+
+#include "DiscordPartnerSDKSettings.h"
+#include "MSFLog.h"
+#include "MSFTypes.h"
+
+void UMSFDiscordAuthenticationService::Initialize()
+{
+	UE_LOG(LogMSF, Log, TEXT("MSFDiscordAuthenticationService: Initialized"));
+}
+
+void UMSFDiscordAuthenticationService::Shutdown()
+{
+	UE_LOG(LogMSF, Log, TEXT("MSFDiscordAuthenticationService: Shutdown"));
+	bIsLoggedIn = false;
+	bPendingLogin = false;
+	CurrentUser = FMSFUserInfo();
+	CodeVerifier = nullptr;
+}
+
+bool UMSFDiscordAuthenticationService::IsLoggedIn() const
+{
+	return bIsLoggedIn;
+}
+
+FMSFUserInfo UMSFDiscordAuthenticationService::GetCurrentUser() const
+{
+	return CurrentUser;
+}
+
+void UMSFDiscordAuthenticationService::Login(const FMSFLoginOptions& Options)
+{
+	UDiscordLocalPlayerSubsystem* Discord = GetDiscordSubsystem();
+	if (!Discord || !Discord->Client)
+	{
+		UE_LOG(LogMSF, Error, TEXT("MSFDiscordAuthenticationService: Discord subsystem not available"));
+		FMSFLoginResult FailResult;
+		FailResult.bWasSuccessful = false;
+		FailResult.ServiceUsed = EMSFServiceType::Discord;
+		FailResult.ErrorMessage = TEXT("Discord subsystem not available");
+		OnLoginComplete.Broadcast(FailResult);
+		return;
+	}
+
+	FScriptDelegate StatusDelegate;
+	StatusDelegate.BindUFunction(this, GET_FUNCTION_NAME_CHECKED(UMSFDiscordAuthenticationService, OnStatusChanged));
+	Discord->OnStatusChanged.Add(StatusDelegate);
+
+	CodeVerifier = Discord->Client->CreateAuthorizationCodeVerifier();
+
+	UDiscordAuthorizationArgs* AuthArgs = NewObject<UDiscordAuthorizationArgs>();
+	AuthArgs->Init();
+	AuthArgs->SetClientId(UDiscordPartnerSDKSettings::Get()->GetApplicationIdInt64());
+	AuthArgs->SetScopes(UDiscordClient::GetDefaultCommunicationScopes());
+	AuthArgs->SetCodeChallenge(CodeVerifier->Challenge());
+
+	bPendingLogin = true;
+
+	Discord->Client->Authorize(
+		AuthArgs,
+		FDiscordClientAuthorizationCallback::CreateUObject(
+			this, &UMSFDiscordAuthenticationService::OnAuthorizeCompleted)
+	);
+}
+
+void UMSFDiscordAuthenticationService::OnAuthorizeCompleted(UDiscordClientResult* Result, FString Code,
+                                                            FString RedirectUri)
+{
+	if (!Result->Successful())
+	{
+		UE_LOG(LogMSF, Error, TEXT("MSFDiscordAuthenticationService: Authorization failed: %s"), *Result->Error());
+		bPendingLogin = false;
+		FMSFLoginResult FailResult;
+		FailResult.bWasSuccessful = false;
+		FailResult.ServiceUsed = EMSFServiceType::Discord;
+		FailResult.ErrorMessage = Result->Error();
+		OnLoginComplete.Broadcast(FailResult);
+		return;
+	}
+
+	UE_LOG(LogMSF, Log, TEXT("MSFDiscordAuthenticationService: Authorization successful, exchanging token"));
+
+	GetDiscordSubsystem()->Client->GetToken(
+		UDiscordPartnerSDKSettings::Get()->GetApplicationIdInt64(), Code, CodeVerifier->Verifier(), RedirectUri,
+		FDiscordClientTokenExchangeCallback::CreateUObject(this, &UMSFDiscordAuthenticationService::OnTokenExchange)
+	);
+}
+
+void UMSFDiscordAuthenticationService::OnTokenExchange(UDiscordClientResult* Result, FString AccessToken,
+                                                       FString RefreshToken, EDiscordAuthorizationTokenType TokenType,
+                                                       int32 ExpiresIn, FString Scope)
+{
+	if (!Result->Successful())
+	{
+		UE_LOG(LogMSF, Error, TEXT("MSFDiscordAuthenticationService: Token exchange failed: %s"), *Result->Error());
+		bPendingLogin = false;
+		FMSFLoginResult FailResult;
+		FailResult.bWasSuccessful = false;
+		FailResult.ServiceUsed = EMSFServiceType::Discord;
+		FailResult.ErrorMessage = Result->Error();
+		OnLoginComplete.Broadcast(FailResult);
+		return;
+	}
+
+	UE_LOG(LogMSF, Log, TEXT("MSFDiscordAuthenticationService: Token obtained, updating client"));
+
+	GetDiscordSubsystem()->Client->UpdateToken(
+		TokenType, AccessToken,
+		FDiscordClientUpdateTokenCallback::CreateLambda([this](UDiscordClientResult* UpdateResult)
+		{
+			if (UpdateResult->Successful())
+			{
+				GetDiscordSubsystem()->Client->Connect();
+			}
+			else
+			{
+				UE_LOG(LogMSF, Error, TEXT("MSFDiscordAuthenticationService: Token update failed: %s"),
+				       *UpdateResult->Error());
+				bPendingLogin = false;
+				FMSFLoginResult FailResult;
+				FailResult.bWasSuccessful = false;
+				FailResult.ServiceUsed = EMSFServiceType::Discord;
+				FailResult.ErrorMessage = UpdateResult->Error();
+				OnLoginComplete.Broadcast(FailResult);
+			}
+		})
+	);
+}
+
+void UMSFDiscordAuthenticationService::OnStatusChanged(EDiscordClientStatus Status, EDiscordClientError Error,
+                                                       int32 ErrorDetail)
+{
+	UE_LOG(LogMSF, Log, TEXT("MSFDiscordAuthenticationService: Status changed -> %s"),
+	       *UEnum::GetValueAsString(Status));
+
+	if (Status == EDiscordClientStatus::Ready && bPendingLogin)
+	{
+		bPendingLogin = false;
+		bIsLoggedIn = true;
+
+		if (UDiscordUserHandle* UserHandle = GetDiscordSubsystem()->Client->GetCurrentUser())
+		{
+			CurrentUser.UserId = FMSFUserId(EMSFServiceType::Discord,
+			                                FString::Printf(TEXT("%llu"), UserHandle->Id().Value));
+			CurrentUser.DisplayName = UserHandle->DisplayName();
+		}
+
+		FMSFLoginResult LoginResult;
+		LoginResult.bWasSuccessful = true;
+		LoginResult.ServiceUsed = EMSFServiceType::Discord;
+		LoginResult.UserInfo = CurrentUser;
+
+		UE_LOG(LogMSF, Log, TEXT("MSFDiscordAuthenticationService: Login successful. User: %s"),
+		       *CurrentUser.DisplayName);
+		OnLoginComplete.Broadcast(LoginResult);
+	}
+	else if (Error != EDiscordClientError::None && bPendingLogin)
+	{
+		UE_LOG(LogMSF, Error, TEXT("MSFDiscordAuthenticationService: Connection error: %s (Detail: %d)"),
+		       *UEnum::GetValueAsString(Error), ErrorDetail);
+		bPendingLogin = false;
+		FMSFLoginResult FailResult;
+		FailResult.bWasSuccessful = false;
+		FailResult.ServiceUsed = EMSFServiceType::Discord;
+		FailResult.ErrorMessage =
+			FString::Printf(TEXT("%s (Detail: %d)"), *UEnum::GetValueAsString(Error), ErrorDetail);
+		OnLoginComplete.Broadcast(FailResult);
+	}
+}
+
+UDiscordLocalPlayerSubsystem* UMSFDiscordAuthenticationService::GetDiscordSubsystem() const
+{
+	if (const UWorld* World = GetWorld())
+	{
+		if (const ULocalPlayer* LP = World->GetGameInstance()->GetFirstGamePlayer())
+		{
+			return LP->GetSubsystem<UDiscordLocalPlayerSubsystem>();
+		}
+	}
+	return nullptr;
+}
