@@ -27,6 +27,12 @@ IOnlineIdentityPtr UMSFEOSAuthenticationService::GetEOSIdentity() const
 
 void UMSFEOSAuthenticationService::Login(const FMSFLoginOptions& Options)
 {
+	if (bPendingLogin)
+	{
+		UE_LOG(LogMSFEOS, Warning, TEXT("MSFEOSAuthenticationService: Login already in progress"));
+		return;
+	}
+
 	UE_LOG(LogMSFEOS, Log, TEXT("MSFEOSAuthenticationService: Starting login"));
 
 	IOnlineIdentityPtr IdentityInterface = GetEOSIdentity();
@@ -50,6 +56,7 @@ void UMSFEOSAuthenticationService::Login(const FMSFLoginOptions& Options)
 	Credentials.Type = Options.ExternalAuthType.IsEmpty() ? TEXT("accountportal") : Options.ExternalAuthType;
 	Credentials.Token = Options.ExternalAuthToken;
 
+	bPendingLogin = true;
 	IdentityInterface->Login(LocalUserIndex, Credentials);
 }
 
@@ -62,6 +69,7 @@ void UMSFEOSAuthenticationService::OnEOSLoginComplete(int32 LocalUserNum, bool b
 	}
 
 	bIsLoggedIn = bWasSuccessful;
+	bPendingLogin = false;
 
 	FMSFLoginResult Result;
 	Result.bWasSuccessful = bWasSuccessful;
@@ -86,6 +94,12 @@ void UMSFEOSAuthenticationService::OnEOSLoginComplete(int32 LocalUserNum, bool b
 
 void UMSFEOSAuthenticationService::Logout()
 {
+	if (bPendingLogout)
+	{
+		UE_LOG(LogMSFEOS, Warning, TEXT("MSFEOSAuthenticationService: Logout already in progress"));
+		return;
+	}
+
 	if (!bIsLoggedIn)
 	{
 		UE_LOG(LogMSFEOS, Warning, TEXT("MSFEOSAuthenticationService: Cannot logout, user is not logged in"));
@@ -94,6 +108,8 @@ void UMSFEOSAuthenticationService::Logout()
 	}
 
 	UE_LOG(LogMSFEOS, Log, TEXT("MSFEOSAuthenticationService: Starting logout..."));
+
+	bPendingLogout = true;
 
 	IOnlineIdentityPtr IdentityInterface = GetEOSIdentity();
 	if (!IdentityInterface.IsValid())
@@ -118,6 +134,8 @@ void UMSFEOSAuthenticationService::OnEOSLogoutComplete(int32 LocalUserNum, bool 
 	{
 		IdentityInterface->ClearOnLogoutCompleteDelegate_Handle(LocalUserNum, LogoutDelegateHandle);
 	}
+
+	bPendingLogout = false;
 
 	if (bWasSuccessful)
 	{

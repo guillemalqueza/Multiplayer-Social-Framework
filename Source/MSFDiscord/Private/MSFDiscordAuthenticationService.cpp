@@ -20,6 +20,12 @@ void UMSFDiscordAuthenticationService::Shutdown()
 
 void UMSFDiscordAuthenticationService::Login(const FMSFLoginOptions& Options)
 {
+	if (bPendingLogin)
+	{
+		UE_LOG(LogMSFDiscord, Warning, TEXT("MSFDiscordAuthenticationService: Login already in progress"));
+		return;
+	}
+
 	UDiscordLocalPlayerSubsystem* Discord = GetDiscordSubsystem();
 	if (!Discord || !Discord->Client)
 	{
@@ -55,6 +61,12 @@ void UMSFDiscordAuthenticationService::Login(const FMSFLoginOptions& Options)
 
 void UMSFDiscordAuthenticationService::Logout()
 {
+	if (bPendingLogout)
+	{
+		UE_LOG(LogMSFDiscord, Warning, TEXT("MSFDiscordAuthenticationService: Logout already in progress"));
+		return;
+	}
+
 	if (!bIsLoggedIn)
 	{
 		UE_LOG(LogMSFDiscord, Warning, TEXT("MSFDiscordAuthenticationService: Cannot logout, user is not logged in"));
