@@ -13,10 +13,21 @@ void UMSFDiscordAuthenticationService::Initialize()
 
 void UMSFDiscordAuthenticationService::Shutdown()
 {
+	CleanupDelegates();
 	IMSFAuthenticationInterface::Shutdown();
 	CodeVerifier = nullptr;
 	CachedAccessToken.Empty();
 	UE_LOG(LogMSFDiscord, Log, TEXT("MSFDiscordAuthenticationService: Shutdown"));
+}
+
+void UMSFDiscordAuthenticationService::CleanupDelegates()
+{
+	UDiscordLocalPlayerSubsystem* Discord = GetDiscordSubsystem();
+	if (Discord && bIsStatusDelegateBound)
+	{
+		Discord->OnStatusChanged.RemoveDynamic(this, &UMSFDiscordAuthenticationService::OnStatusChanged);
+		bIsStatusDelegateBound = false;
+	}
 }
 
 void UMSFDiscordAuthenticationService::Login(const FMSFLoginOptions& Options)
@@ -39,9 +50,11 @@ void UMSFDiscordAuthenticationService::Login(const FMSFLoginOptions& Options)
 		return;
 	}
 
-	FScriptDelegate StatusDelegate;
-	StatusDelegate.BindUFunction(this, GET_FUNCTION_NAME_CHECKED(UMSFDiscordAuthenticationService, OnStatusChanged));
-	Discord->OnStatusChanged.Add(StatusDelegate);
+	if (!bIsStatusDelegateBound)
+	{
+		Discord->OnStatusChanged.AddDynamic(this, &UMSFDiscordAuthenticationService::OnStatusChanged);
+		bIsStatusDelegateBound = true;
+	}
 
 	CodeVerifier = Discord->Client->CreateAuthorizationCodeVerifier();
 
@@ -97,6 +110,8 @@ void UMSFDiscordAuthenticationService::OnAuthorizeCompleted(UDiscordClientResult
 	{
 		UE_LOG(LogMSFDiscord, Error, TEXT("MSFDiscordAuthenticationService: Authorization failed: %s"), *Result->Error());
 		bPendingLogin = false;
+		CleanupDelegates();
+
 		FMSFLoginResult FailResult;
 		FailResult.bWasSuccessful = false;
 		FailResult.ServiceUsed = EMSFServiceType::Discord;
@@ -121,6 +136,8 @@ void UMSFDiscordAuthenticationService::OnTokenExchange(UDiscordClientResult* Res
 	{
 		UE_LOG(LogMSFDiscord, Error, TEXT("MSFDiscordAuthenticationService: Token exchange failed: %s"), *Result->Error());
 		bPendingLogin = false;
+		CleanupDelegates();
+
 		FMSFLoginResult FailResult;
 		FailResult.bWasSuccessful = false;
 		FailResult.ServiceUsed = EMSFServiceType::Discord;
@@ -146,6 +163,8 @@ void UMSFDiscordAuthenticationService::OnTokenExchange(UDiscordClientResult* Res
 				UE_LOG(LogMSFDiscord, Error, TEXT("MSFDiscordAuthenticationService: Token update failed: %s"),
 				       *UpdateResult->Error());
 				bPendingLogin = false;
+				CleanupDelegates();
+
 				FMSFLoginResult FailResult;
 				FailResult.bWasSuccessful = false;
 				FailResult.ServiceUsed = EMSFServiceType::Discord;
@@ -187,6 +206,7 @@ void UMSFDiscordAuthenticationService::OnStatusChanged(EDiscordClientStatus Stat
 	else if (Status == EDiscordClientStatus::Disconnected && bPendingLogout)
 	{
 		bPendingLogout = false;
+		CleanupDelegates();
 		UE_LOG(LogMSFDiscord, Log, TEXT("MSFDiscordAuthenticationService: Logout successful"));
 		OnLogoutComplete.Broadcast(true);
 	}
@@ -195,6 +215,8 @@ void UMSFDiscordAuthenticationService::OnStatusChanged(EDiscordClientStatus Stat
 		UE_LOG(LogMSFDiscord, Error, TEXT("MSFDiscordAuthenticationService: Connection error: %s (Detail: %d)"),
 		       *UEnum::GetValueAsString(Error), ErrorDetail);
 		bPendingLogin = false;
+		CleanupDelegates();
+
 		FMSFLoginResult FailResult;
 		FailResult.bWasSuccessful = false;
 		FailResult.ServiceUsed = EMSFServiceType::Discord;

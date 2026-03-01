@@ -17,10 +17,9 @@ class MSFDISCORD_API UMSFDiscordAuthenticationService : public UObject, public I
 	GENERATED_BODY()
 
 public:
+	//~ Begin IMSFAuthenticationInterface
 	virtual void Initialize() override;
 	virtual void Shutdown() override;
-
-	//~ Begin IMSFAuthenticationInterface
 	virtual void Login(const FMSFLoginOptions& Options) override;
 	virtual void Logout() override;
 	virtual FOnMSFLoginComplete& GetOnLoginCompleteDelegate() override { return OnLoginComplete; }
@@ -36,9 +35,12 @@ private:
 	                     EDiscordAuthorizationTokenType TokenType, int32 ExpiresIn, FString Scope);
 
 	UDiscordLocalPlayerSubsystem* GetDiscordSubsystem() const;
+	void CleanupDelegates();
 
 	FOnMSFLoginComplete OnLoginComplete;
 	FOnMSFLogoutComplete OnLogoutComplete;
+
+	bool bIsStatusDelegateBound = false;
 
 	FString CachedAccessToken;
 
