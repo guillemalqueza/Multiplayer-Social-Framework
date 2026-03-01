@@ -27,7 +27,7 @@ public:
 	//~ End UGameInstanceSubsystem interface
 	
 	UFUNCTION(BlueprintCallable, Category = "MSF|Authentication")
-	void Login(EMSFServiceType ServiceType);
+	void Login(EMSFServiceType ServiceType, FMSFLoginOptions Options);
 
 	UFUNCTION(BlueprintCallable, Category = "MSF|Authentication")
 	void Logout(EMSFServiceType ServiceType);

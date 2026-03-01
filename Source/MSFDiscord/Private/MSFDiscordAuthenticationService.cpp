@@ -15,6 +15,7 @@ void UMSFDiscordAuthenticationService::Shutdown()
 {
 	IMSFAuthenticationInterface::Shutdown();
 	CodeVerifier = nullptr;
+	CachedAccessToken.Empty();
 	UE_LOG(LogMSFDiscord, Log, TEXT("MSFDiscordAuthenticationService: Shutdown"));
 }
 
@@ -130,6 +131,8 @@ void UMSFDiscordAuthenticationService::OnTokenExchange(UDiscordClientResult* Res
 
 	UE_LOG(LogMSFDiscord, Log, TEXT("MSFDiscordAuthenticationService: Token obtained, updating client"));
 
+	CachedAccessToken = AccessToken;
+
 	GetDiscordSubsystem()->Client->UpdateToken(
 		TokenType, AccessToken,
 		FDiscordClientUpdateTokenCallback::CreateLambda([this](UDiscordClientResult* UpdateResult)
@@ -175,6 +178,7 @@ void UMSFDiscordAuthenticationService::OnStatusChanged(EDiscordClientStatus Stat
 		LoginResult.bWasSuccessful = true;
 		LoginResult.ServiceUsed = EMSFServiceType::Discord;
 		LoginResult.UserInfo = CurrentUser;
+		LoginResult.AuthToken = CachedAccessToken;
 
 		UE_LOG(LogMSFDiscord, Log, TEXT("MSFDiscordAuthenticationService: Login successful. User: %s"),
 		       *CurrentUser.DisplayName);

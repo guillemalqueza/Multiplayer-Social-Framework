@@ -34,7 +34,7 @@ void UMSFGameInstanceSubsystem::Deinitialize()
 	Super::Deinitialize();
 }
 
-void UMSFGameInstanceSubsystem::Login(EMSFServiceType ServiceType)
+void UMSFGameInstanceSubsystem::Login(EMSFServiceType ServiceType, FMSFLoginOptions Options)
 {
 	UObject* ServiceObject = ServiceRegistry->GetService(ServiceType);
 	if (!ServiceObject)
@@ -51,8 +51,9 @@ void UMSFGameInstanceSubsystem::Login(EMSFServiceType ServiceType)
 	}
 
 	IMSFAuthenticationInterface* Service = Cast<IMSFAuthenticationInterface>(ServiceObject);
+	Service->GetOnLoginCompleteDelegate().RemoveAll(this);
 	Service->GetOnLoginCompleteDelegate().AddUObject(this, &UMSFGameInstanceSubsystem::HandleLoginComplete);
-	Service->Login(FMSFLoginOptions{});
+	Service->Login(Options);
 }
 
 void UMSFGameInstanceSubsystem::Logout(EMSFServiceType ServiceType)

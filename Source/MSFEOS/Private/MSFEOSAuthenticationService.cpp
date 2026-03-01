@@ -47,6 +47,26 @@ void UMSFEOSAuthenticationService::Login(const FMSFLoginOptions& Options)
 		return;
 	}
 
+	if (IdentityInterface->GetLoginStatus(LocalUserIndex) == ELoginStatus::LoggedIn)
+	{
+		UE_LOG(LogMSFEOS, Log, TEXT("MSFEOSAuthenticationService: User was already logged in to EOS."));
+		
+		FUniqueNetIdPtr UserId = IdentityInterface->GetUniquePlayerId(LocalUserIndex);
+		if (UserId.IsValid())
+		{
+			CurrentUser.UserId = FMSFUserId(EMSFServiceType::EOS, UserId->ToString());
+			CurrentUser.DisplayName = IdentityInterface->GetPlayerNickname(LocalUserIndex);
+		}
+		
+		bIsLoggedIn = true;
+		FMSFLoginResult SuccessResult;
+		SuccessResult.bWasSuccessful = true;
+		SuccessResult.ServiceUsed = EMSFServiceType::EOS;
+		SuccessResult.UserInfo = CurrentUser;
+		OnLoginComplete.Broadcast(SuccessResult);
+		return;
+	}
+
 	LoginDelegateHandle = IdentityInterface->AddOnLoginCompleteDelegate_Handle(
 		LocalUserIndex, 
 		FOnLoginCompleteDelegate::CreateUObject(this, &UMSFEOSAuthenticationService::OnEOSLoginComplete)
@@ -55,6 +75,7 @@ void UMSFEOSAuthenticationService::Login(const FMSFLoginOptions& Options)
 	FOnlineAccountCredentials Credentials;
 	Credentials.Type = Options.ExternalAuthType.IsEmpty() ? TEXT("accountportal") : Options.ExternalAuthType;
 	Credentials.Token = Options.ExternalAuthToken;
+	Credentials.Id = Options.ExternalAuthId;
 
 	bPendingLogin = true;
 	IdentityInterface->Login(LocalUserIndex, Credentials);

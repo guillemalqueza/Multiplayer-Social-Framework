@@ -51,6 +51,9 @@ struct MSFCORE_API FMSFLoginOptions
 
     UPROPERTY(BlueprintReadWrite, Category = "MSF|Authentication")
     FString ExternalAuthType;
+    
+    UPROPERTY(BlueprintReadWrite, Category = "MSF|Authentication")
+    FString ExternalAuthId;
 };
 
 USTRUCT(BlueprintType)
@@ -66,6 +69,9 @@ struct MSFCORE_API FMSFLoginResult
 
     UPROPERTY(BlueprintReadOnly, Category = "MSF|Authentication")
     FMSFUserInfo UserInfo;
+
+    UPROPERTY(BlueprintReadOnly, Category = "MSF|Authentication")
+    FString AuthToken;
 
     UPROPERTY(BlueprintReadOnly, Category = "MSF|Authentication")
     FString ErrorMessage;

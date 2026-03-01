@@ -40,6 +40,8 @@ private:
 	FOnMSFLoginComplete OnLoginComplete;
 	FOnMSFLogoutComplete OnLogoutComplete;
 
+	FString CachedAccessToken;
+
 	UPROPERTY()
 	TObjectPtr<UDiscordAuthorizationCodeVerifier> CodeVerifier;
 };
