@@ -24,12 +24,19 @@ public:
 	virtual void Shutdown();
 
 	virtual void CreateSession(const FMSFCreateSessionOptions& Options) = 0;
+	virtual void StartSession(FName SessionName) = 0;
 
 	virtual FOnMSFSessionComplete& GetOnCreateSessionCompleteDelegate()
 	{
 		return OnCreateSessionCompleteDelegate;
 	}
+	
+	virtual FOnMSFSessionComplete& GetOnStartSessionCompleteDelegate()
+	{
+		return OnStartSessionCompleteDelegate;
+	}
 
 protected:
 	FOnMSFSessionComplete OnCreateSessionCompleteDelegate;
+	FOnMSFSessionComplete OnStartSessionCompleteDelegate;
 };

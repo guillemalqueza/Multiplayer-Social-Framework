@@ -30,6 +30,7 @@ void UMSFEOSSessionService::Shutdown()
 	if (SessionInterface.IsValid())
 	{
 		SessionInterface->ClearOnCreateSessionCompleteDelegate_Handle(CreateSessionDelegateHandle);
+		SessionInterface->ClearOnStartSessionCompleteDelegate_Handle(StartSessionDelegateHandle);
 	}
 
 	IMSFSessionInterface::Shutdown();
@@ -106,6 +107,43 @@ void UMSFEOSSessionService::CreateSession(const FMSFCreateSessionOptions& Option
 	}
 }
 
+void UMSFEOSSessionService::StartSession(FName SessionName)
+{
+	IOnlineSessionPtr SessionInterface = GetSessionInterface();
+	if (!SessionInterface.IsValid())
+	{
+		UE_LOG(LogMSFEOS, Error, TEXT("MSFEOSSessionService: Session interface not available to start session '%s'"),
+		       *SessionName.ToString());
+
+		FMSFSessionResult Fail;
+		Fail.bWasSuccessful = false;
+		Fail.ServiceUsed = EMSFServiceType::EOS;
+		Fail.ErrorMessage = TEXT("Session interface not available.");
+		OnStartSessionCompleteDelegate.Broadcast(Fail);
+		return;
+	}
+
+	FOnStartSessionCompleteDelegate Delegate = FOnStartSessionCompleteDelegate::CreateUObject(
+		this, &UMSFEOSSessionService::OnStartSessionComplete);
+	StartSessionDelegateHandle = SessionInterface->AddOnStartSessionCompleteDelegate_Handle(Delegate);
+
+	const bool bCallSucceeded = SessionInterface->StartSession(SessionName);
+	if (!bCallSucceeded)
+	{
+		UE_LOG(LogMSFEOS, Error,
+		       TEXT("MSFEOSSessionService: StartSession OSS call failed synchronously for session '%s'"),
+		       *SessionName.ToString());
+
+		SessionInterface->ClearOnStartSessionCompleteDelegate_Handle(StartSessionDelegateHandle);
+
+		FMSFSessionResult Fail;
+		Fail.bWasSuccessful = false;
+		Fail.ServiceUsed = EMSFServiceType::EOS;
+		Fail.ErrorMessage = TEXT("OSS StartSession call failed.");
+		OnStartSessionCompleteDelegate.Broadcast(Fail);
+	}
+}
+
 void UMSFEOSSessionService::OnCreateSessionComplete(FName SessionName, bool bWasSuccessful)
 {
 	const IOnlineSessionPtr SessionInterface = GetSessionInterface();
@@ -132,4 +170,32 @@ void UMSFEOSSessionService::OnCreateSessionComplete(FName SessionName, bool bWas
 		                      : FString::Printf(TEXT("EOS failed to create session '%s'."), *SessionName.ToString());
 
 	OnCreateSessionCompleteDelegate.Broadcast(Result);
+}
+
+void UMSFEOSSessionService::OnStartSessionComplete(FName SessionName, bool bWasSuccessful)
+{
+	const IOnlineSessionPtr SessionInterface = GetSessionInterface();
+	if (SessionInterface.IsValid())
+	{
+		SessionInterface->ClearOnStartSessionCompleteDelegate_Handle(StartSessionDelegateHandle);
+	}
+
+	if (bWasSuccessful)
+	{
+		UE_LOG(LogMSFEOS, Log, TEXT("MSFEOSSessionService: Session '%s' started successfully"),
+		       *SessionName.ToString());
+	}
+	else
+	{
+		UE_LOG(LogMSFEOS, Error, TEXT("MSFEOSSessionService: Failed to start session '%s'"), *SessionName.ToString());
+	}
+
+	FMSFSessionResult Result;
+	Result.bWasSuccessful = bWasSuccessful;
+	Result.ServiceUsed = EMSFServiceType::EOS;
+	Result.ErrorMessage = bWasSuccessful
+		                      ? TEXT("")
+		                      : FString::Printf(TEXT("EOS failed to start session '%s'."), *SessionName.ToString());
+
+	OnStartSessionCompleteDelegate.Broadcast(Result);
 }
