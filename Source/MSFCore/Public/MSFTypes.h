@@ -13,6 +13,41 @@ enum class EMSFServiceType : uint8
     Discord
 };
 
+UENUM(BlueprintType)
+enum class EMSFServiceCategory : uint8
+{
+	Authentication,
+	Session,
+};
+
+USTRUCT()
+struct MSFCORE_API FMSFServiceKey
+{
+	GENERATED_BODY()
+ 
+	UPROPERTY()
+	EMSFServiceType Type = EMSFServiceType::None;
+ 
+	UPROPERTY()
+	EMSFServiceCategory Category = EMSFServiceCategory::Authentication;
+ 
+	FMSFServiceKey() = default;
+ 
+	FMSFServiceKey(EMSFServiceType InType, EMSFServiceCategory InCategory)
+		: Type(InType), Category(InCategory)
+	{}
+ 
+	bool operator==(const FMSFServiceKey& Other) const
+	{
+		return Type == Other.Type && Category == Other.Category;
+	}
+};
+
+FORCEINLINE uint32 GetTypeHash(const FMSFServiceKey& Key)
+{
+	return HashCombine(GetTypeHash(Key.Category), GetTypeHash(Key.Type));
+}
+
 USTRUCT(BlueprintType)
 struct MSFCORE_API FMSFUserId
 {
@@ -75,4 +110,52 @@ struct MSFCORE_API FMSFLoginResult
 
     UPROPERTY(BlueprintReadOnly, Category = "MSF|Authentication")
     FString ErrorMessage;
+};
+
+USTRUCT(BlueprintType)
+struct MSFCORE_API FMSFCreateSessionOptions
+{
+	GENERATED_BODY()
+
+	UPROPERTY(BlueprintReadWrite, Category = "MSF|Session")
+	FName SessionName = NAME_GameSession;
+
+	UPROPERTY(BlueprintReadWrite, Category = "MSF|Session")
+	int32 MaxPublicConnections = 4;
+
+	UPROPERTY(BlueprintReadWrite, Category = "MSF|Session")
+	bool bShouldAdvertise = true;
+
+	UPROPERTY(BlueprintReadWrite, Category = "MSF|Session")
+	bool bUsesPresence = false;
+
+	UPROPERTY(BlueprintReadWrite, Category = "MSF|Session")
+	bool bAllowJoinInProgress = true;
+
+	UPROPERTY(BlueprintReadWrite, Category = "MSF|Session")
+	bool bAllowJoinViaPresence = false;
+
+	UPROPERTY(BlueprintReadWrite, Category = "MSF|Session")
+	bool bAllowInvites = true;
+
+	UPROPERTY(BlueprintReadWrite, Category = "MSF|Session")
+	bool bIsDedicated = false;
+
+	UPROPERTY(BlueprintReadWrite, Category = "MSF|Session")
+	TMap<FString, FString> CustomSettings;
+};
+
+USTRUCT(BlueprintType)
+struct MSFCORE_API FMSFCreateSessionResult
+{
+	GENERATED_BODY()
+
+	UPROPERTY(BlueprintReadOnly, Category = "MSF|Session")
+	bool bWasSuccessful = false;
+
+	UPROPERTY(BlueprintReadOnly, Category = "MSF|Session")
+	EMSFServiceType ServiceUsed = EMSFServiceType::None;
+
+	UPROPERTY(BlueprintReadOnly, Category = "MSF|Session")
+	FString ErrorMessage;
 };

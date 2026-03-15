@@ -7,8 +7,6 @@
 #include "MSFTypes.h"
 #include "MSFServiceRegistry.generated.h"
 
-class IMSFAuthenticationInterface;
-
 /**
  * 
  */
@@ -18,15 +16,17 @@ class MSFMANAGER_API UMSFServiceRegistry : public UObject
 	GENERATED_BODY()
 	
 public:
-	void RegisterAuthenticationService(EMSFServiceType ServiceType, UObject* ServiceInstance);
+	void RegisterService(EMSFServiceType ServiceType, EMSFServiceCategory Category, UObject* ServiceInstance);
 
-	UObject* GetService(EMSFServiceType ServiceType) const;
+	UObject* GetService(EMSFServiceType ServiceType, EMSFServiceCategory Category) const;
 
 	bool HasAnyService() const;
 	
 	void Shutdown();
 
 private:
+	static bool ValidateInterface(EMSFServiceCategory Category, UObject* ServiceInstance);
+
 	UPROPERTY()
-	TMap<EMSFServiceType, TObjectPtr<UObject>> AuthenticationServices;
+	TMap<FMSFServiceKey, TObjectPtr<UObject>> Services;
 };

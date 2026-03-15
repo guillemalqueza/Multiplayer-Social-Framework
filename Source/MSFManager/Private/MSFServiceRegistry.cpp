@@ -4,24 +4,46 @@
 #include "MSFServiceRegistry.h"
 
 #include "Interfaces/MSFAuthenticationInterface.h"
+#include "Interfaces/MSFSessionInterface.h"
 #include "MSFLog.h"
 
-void UMSFServiceRegistry::RegisterAuthenticationService(EMSFServiceType ServiceType, UObject* ServiceInstance)
+bool UMSFServiceRegistry::ValidateInterface(EMSFServiceCategory Category, UObject* ServiceInstance)
 {
-	if (ServiceInstance && ServiceInstance->Implements<UMSFAuthenticationInterface>())
+	if (!ServiceInstance) return false;
+
+	switch (Category)
 	{
-		AuthenticationServices.Add(ServiceType, ServiceInstance);
-		UE_LOG(LogMSF, Log, TEXT("MSFServiceRegistry: Registered authentication service: %d"), static_cast<int32>(ServiceType));
-	}
-	else
-	{
-		UE_LOG(LogMSF, Error, TEXT("MSFServiceRegistry: Failed to register service."));
+	case EMSFServiceCategory::Authentication:
+		return ServiceInstance->Implements<UMSFAuthenticationInterface>();
+	case EMSFServiceCategory::Session:
+		return ServiceInstance->Implements<UMSFSessionInterface>();
+	default:
+		return false;
 	}
 }
 
-UObject* UMSFServiceRegistry::GetService(EMSFServiceType ServiceType) const
+void UMSFServiceRegistry::RegisterService(EMSFServiceType ServiceType, EMSFServiceCategory Category,
+                                          UObject* ServiceInstance)
 {
-	if (const TObjectPtr<UObject>* Found = AuthenticationServices.Find(ServiceType))
+	if (!ValidateInterface(Category, ServiceInstance))
+	{
+		UE_LOG(LogMSF, Error, TEXT("MSFServiceRegistry: Failed to register service (type=%d, category=%d)"),
+		       static_cast<int32>(ServiceType), static_cast<int32>(Category));
+		return;
+	}
+
+	const FMSFServiceKey Key(ServiceType, Category);
+	Services.Add(Key, ServiceInstance);
+
+	UE_LOG(LogMSF, Log,
+	       TEXT("MSFServiceRegistry: Registered service (type=%d, category=%d)"),
+	       static_cast<int32>(ServiceType), static_cast<int32>(Category));
+}
+
+UObject* UMSFServiceRegistry::GetService(EMSFServiceType ServiceType, EMSFServiceCategory Category) const
+{
+	const FMSFServiceKey Key(ServiceType, Category);
+	if (const TObjectPtr<UObject>* Found = Services.Find(Key))
 	{
 		return Found->Get();
 	}
@@ -30,20 +52,31 @@ UObject* UMSFServiceRegistry::GetService(EMSFServiceType ServiceType) const
 
 bool UMSFServiceRegistry::HasAnyService() const
 {
-	return AuthenticationServices.Num() > 0;
+	return Services.Num() > 0;
 }
 
 void UMSFServiceRegistry::Shutdown()
 {
-	UE_LOG(LogMSF, Log, TEXT("MSFServiceRegistry: Shutting down services"));
+	UE_LOG(LogMSF, Log, TEXT("MSFServiceRegistry: Shutting down all services"));
 
-	for (auto& Pair : AuthenticationServices)
+	for (auto& Pair : Services)
 	{
-		if (IMSFAuthenticationInterface* Service = Cast<IMSFAuthenticationInterface>(Pair.Value))
+		switch (Pair.Key.Category)
 		{
-			Service->Shutdown();
+		case EMSFServiceCategory::Authentication:
+			if (IMSFAuthenticationInterface* Service = Cast<IMSFAuthenticationInterface>(Pair.Value))
+			{
+				Service->Shutdown();
+			}
+			break;
+		case EMSFServiceCategory::Session:
+			if (IMSFSessionInterface* Service = Cast<IMSFSessionInterface>(Pair.Value))
+			{
+				Service->Shutdown();
+			}
+			break;
 		}
 	}
 
-	AuthenticationServices.Empty();
+	Services.Empty();
 }

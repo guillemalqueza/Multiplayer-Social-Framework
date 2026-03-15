@@ -5,10 +5,12 @@
 
 #include "MSFDiscordAuthenticationService.h"
 #include "MSFEOSAuthenticationService.h"
+#include "MSFEOSSessionService.h"
 #include "MSFLog.h"
 #include "MSFServiceRegistry.h"
 #include "MSFSettings.h"
 #include "Interfaces/MSFAuthenticationInterface.h"
+#include "Interfaces/MSFSessionInterface.h"
 
 void UMSFGameInstanceSubsystem::Initialize(FSubsystemCollectionBase& Collection)
 {
@@ -36,10 +38,10 @@ void UMSFGameInstanceSubsystem::Deinitialize()
 
 void UMSFGameInstanceSubsystem::Login(EMSFServiceType ServiceType, FMSFLoginOptions Options)
 {
-	UObject* ServiceObject = ServiceRegistry->GetService(ServiceType);
+	UObject* ServiceObject = ServiceRegistry->GetService(ServiceType, EMSFServiceCategory::Authentication);
 	if (!ServiceObject)
 	{
-		UE_LOG(LogMSF, Warning, TEXT("MSFGameInstanceSubsystem: No service registered for type %d"),
+		UE_LOG(LogMSF, Warning, TEXT("MSFGameInstanceSubsystem: No authentication service registered for type %d"),
 		       static_cast<int32>(ServiceType));
 
 		FMSFLoginResult FailResult;
@@ -58,16 +60,17 @@ void UMSFGameInstanceSubsystem::Login(EMSFServiceType ServiceType, FMSFLoginOpti
 
 void UMSFGameInstanceSubsystem::Logout(EMSFServiceType ServiceType)
 {
-	UObject* ServiceObject = ServiceRegistry->GetService(ServiceType);
+	UObject* ServiceObject = ServiceRegistry->GetService(ServiceType, EMSFServiceCategory::Authentication);
 	if (!ServiceObject)
 	{
-		UE_LOG(LogMSF, Warning, TEXT("MSFGameInstanceSubsystem: No service registered for type %d"),
+		UE_LOG(LogMSF, Warning, TEXT("MSFGameInstanceSubsystem: No authentication service registered for type %d"),
 		       static_cast<int32>(ServiceType));
 		OnLogoutComplete.Broadcast(false);
 		return;
 	}
 
 	IMSFAuthenticationInterface* Service = Cast<IMSFAuthenticationInterface>(ServiceObject);
+	Service->GetOnLogoutCompleteDelegate().RemoveAll(this);
 	Service->GetOnLogoutCompleteDelegate().AddUObject(this, &UMSFGameInstanceSubsystem::HandleLogoutComplete);
 	Service->Logout();
 }
@@ -87,14 +90,18 @@ void UMSFGameInstanceSubsystem::InitializeServices()
 	{
 		UMSFEOSAuthenticationService* EOSAuthService = NewObject<UMSFEOSAuthenticationService>(this);
 		EOSAuthService->Initialize();
-		ServiceRegistry->RegisterAuthenticationService(EMSFServiceType::EOS, EOSAuthService);
+		ServiceRegistry->RegisterService(EMSFServiceType::EOS, EMSFServiceCategory::Authentication, EOSAuthService);
+
+		UMSFEOSSessionService* EOSSessionService = NewObject<UMSFEOSSessionService>(this);
+		EOSSessionService->Initialize();
+		ServiceRegistry->RegisterService(EMSFServiceType::EOS, EMSFServiceCategory::Session, EOSSessionService);
 	}
 	
 	if (Settings->bEnableDiscord)
 	{
 		UMSFDiscordAuthenticationService* DiscordAuthService = NewObject<UMSFDiscordAuthenticationService>(this);
 		DiscordAuthService->Initialize();
-		ServiceRegistry->RegisterAuthenticationService(EMSFServiceType::Discord, DiscordAuthService);
+		ServiceRegistry->RegisterService(EMSFServiceType::Discord, EMSFServiceCategory::Authentication, DiscordAuthService);
 	}
 
 	if (!ServiceRegistry->HasAnyService())
@@ -111,4 +118,32 @@ void UMSFGameInstanceSubsystem::HandleLoginComplete(const FMSFLoginResult& Resul
 void UMSFGameInstanceSubsystem::HandleLogoutComplete(bool bWasSuccessful)
 {
 	OnLogoutComplete.Broadcast(bWasSuccessful);
+}
+
+void UMSFGameInstanceSubsystem::CreateSession(EMSFServiceType ServiceType, FMSFCreateSessionOptions Options)
+{
+	UObject* ServiceObject = ServiceRegistry->GetService(ServiceType, EMSFServiceCategory::Session);
+	if (!ServiceObject)
+	{
+		UE_LOG(LogMSF, Warning, TEXT("MSFGameInstanceSubsystem: No session service registered for type %d"),
+		       static_cast<int32>(ServiceType));
+
+		FMSFCreateSessionResult Fail;
+		Fail.bWasSuccessful = false;
+		Fail.ServiceUsed = ServiceType;
+		Fail.ErrorMessage = TEXT("Session service not available or not enabled in project settings.");
+		OnCreateSessionComplete.Broadcast(Fail);
+		return;
+	}
+
+	IMSFSessionInterface* Service = Cast<IMSFSessionInterface>(ServiceObject);
+	Service->GetOnCreateSessionCompleteDelegate().RemoveAll(this);
+	Service->GetOnCreateSessionCompleteDelegate().AddUObject(
+		this, &UMSFGameInstanceSubsystem::HandleCreateSessionComplete);
+	Service->CreateSession(Options);
+}
+
+void UMSFGameInstanceSubsystem::HandleCreateSessionComplete(const FMSFCreateSessionResult& Result)
+{
+	OnCreateSessionComplete.Broadcast(Result);
 }

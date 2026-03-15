@@ -1,0 +1,33 @@
+﻿// Copyright Guillem Alqueza Mayench. All Rights Reserved.
+
+#pragma once
+
+#include "CoreMinimal.h"
+#include "OnlineSubsystem.h"
+#include "UObject/Object.h"
+#include "Interfaces/MSFSessionInterface.h"
+#include "MSFEOSSessionService.generated.h"
+
+/**
+ * 
+ */
+UCLASS()
+class MSFEOS_API UMSFEOSSessionService : public UObject, public IMSFSessionInterface
+{
+	GENERATED_BODY()
+
+public:
+	virtual void Initialize() override;
+	virtual void Shutdown() override;
+
+	//~ Begin IMSFSessionInterface
+	virtual void CreateSession(const FMSFCreateSessionOptions& Options) override;
+	//~ End IMSFSessionInterface
+ 
+private:
+	IOnlineSessionPtr GetSessionInterface() const;
+
+	void OnCreateSessionComplete(FName SessionName, bool bWasSuccessful);
+
+	FDelegateHandle CreateSessionDelegateHandle;
+};
