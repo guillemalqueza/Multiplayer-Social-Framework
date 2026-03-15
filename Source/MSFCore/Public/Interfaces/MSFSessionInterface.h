@@ -13,7 +13,7 @@ class UMSFSessionInterface : public UInterface
 	GENERATED_BODY()
 };
 
-DECLARE_MULTICAST_DELEGATE_OneParam(FOnMSFCreateSessionComplete, const FMSFCreateSessionResult& /*Result*/);
+DECLARE_MULTICAST_DELEGATE_OneParam(FOnMSFSessionComplete, const FMSFSessionResult& /*Result*/);
 
 class MSFCORE_API IMSFSessionInterface
 {
@@ -25,11 +25,11 @@ public:
 
 	virtual void CreateSession(const FMSFCreateSessionOptions& Options) = 0;
 
-	virtual FOnMSFCreateSessionComplete& GetOnCreateSessionCompleteDelegate()
+	virtual FOnMSFSessionComplete& GetOnCreateSessionCompleteDelegate()
 	{
 		return OnCreateSessionCompleteDelegate;
 	}
 
 protected:
-	FOnMSFCreateSessionComplete OnCreateSessionCompleteDelegate;
+	FOnMSFSessionComplete OnCreateSessionCompleteDelegate;
 };

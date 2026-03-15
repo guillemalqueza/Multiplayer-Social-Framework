@@ -44,7 +44,7 @@ void UMSFEOSSessionService::CreateSession(const FMSFCreateSessionOptions& Option
 	{
 		UE_LOG(LogMSFEOS, Error, TEXT("MSFEOSSessionService: Session interface not available"));
 
-		FMSFCreateSessionResult Fail;
+		FMSFSessionResult Fail;
 		Fail.bWasSuccessful = false;
 		Fail.ServiceUsed = EMSFServiceType::EOS;
 		Fail.ErrorMessage = TEXT("Session interface not available.");
@@ -98,7 +98,7 @@ void UMSFEOSSessionService::CreateSession(const FMSFCreateSessionOptions& Option
 
 		SessionInterface->ClearOnCreateSessionCompleteDelegate_Handle(CreateSessionDelegateHandle);
 
-		FMSFCreateSessionResult Fail;
+		FMSFSessionResult Fail;
 		Fail.bWasSuccessful = false;
 		Fail.ServiceUsed = EMSFServiceType::EOS;
 		Fail.ErrorMessage = TEXT("OSS CreateSession call failed.");
@@ -124,7 +124,7 @@ void UMSFEOSSessionService::OnCreateSessionComplete(FName SessionName, bool bWas
 		UE_LOG(LogMSFEOS, Error, TEXT("MSFEOSSessionService: Failed to create session '%s'"), *SessionName.ToString());
 	}
 
-	FMSFCreateSessionResult Result;
+	FMSFSessionResult Result;
 	Result.bWasSuccessful = bWasSuccessful;
 	Result.ServiceUsed = EMSFServiceType::EOS;
 	Result.ErrorMessage = bWasSuccessful

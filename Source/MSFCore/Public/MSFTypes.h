@@ -146,7 +146,7 @@ struct MSFCORE_API FMSFCreateSessionOptions
 };
 
 USTRUCT(BlueprintType)
-struct MSFCORE_API FMSFCreateSessionResult
+struct MSFCORE_API FMSFSessionResult
 {
 	GENERATED_BODY()
 

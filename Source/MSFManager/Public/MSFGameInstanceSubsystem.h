@@ -12,7 +12,7 @@ class UMSFServiceRegistry;
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnMSFLoginCompleteDynamic, const FMSFLoginResult&, Result);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnMSFLogoutCompleteDynamic, bool, bWasSuccessful);
 
-DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnMSFCreateSessionCompleteDynamic, const FMSFCreateSessionResult&, Result);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnMSFSessionCompleteDynamic, const FMSFSessionResult&, Result);
 
 /**
  * 
@@ -44,7 +44,7 @@ public:
 	void CreateSession(EMSFServiceType ServiceType, FMSFCreateSessionOptions Options);
 
 	UPROPERTY(BlueprintAssignable, Category = "MSF|Session")
-	FOnMSFCreateSessionCompleteDynamic OnCreateSessionComplete;
+	FOnMSFSessionCompleteDynamic OnCreateSessionComplete;
 
 protected:
 	UPROPERTY()
@@ -56,5 +56,5 @@ private:
 	void HandleLoginComplete(const FMSFLoginResult& Result);
 	void HandleLogoutComplete(bool bWasSuccessful);
 
-	void HandleCreateSessionComplete(const FMSFCreateSessionResult& Result);
+	void HandleCreateSessionComplete(const FMSFSessionResult& Result);
 };

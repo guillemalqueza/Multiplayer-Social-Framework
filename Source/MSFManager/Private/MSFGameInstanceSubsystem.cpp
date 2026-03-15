@@ -128,7 +128,7 @@ void UMSFGameInstanceSubsystem::CreateSession(EMSFServiceType ServiceType, FMSFC
 		UE_LOG(LogMSF, Warning, TEXT("MSFGameInstanceSubsystem: No session service registered for type %d"),
 		       static_cast<int32>(ServiceType));
 
-		FMSFCreateSessionResult Fail;
+		FMSFSessionResult Fail;
 		Fail.bWasSuccessful = false;
 		Fail.ServiceUsed = ServiceType;
 		Fail.ErrorMessage = TEXT("Session service not available or not enabled in project settings.");
@@ -143,7 +143,7 @@ void UMSFGameInstanceSubsystem::CreateSession(EMSFServiceType ServiceType, FMSFC
 	Service->CreateSession(Options);
 }
 
-void UMSFGameInstanceSubsystem::HandleCreateSessionComplete(const FMSFCreateSessionResult& Result)
+void UMSFGameInstanceSubsystem::HandleCreateSessionComplete(const FMSFSessionResult& Result)
 {
 	OnCreateSessionComplete.Broadcast(Result);
 }
