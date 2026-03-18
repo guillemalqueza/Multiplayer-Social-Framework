@@ -47,11 +47,17 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "MSF|Session")
 	void StartSession(EMSFServiceType ServiceType, FName SessionName);
 
+	UFUNCTION(BlueprintCallable, Category = "MSF|Session")
+	void EndSession(EMSFServiceType ServiceType, FName SessionName);
+
 	UPROPERTY(BlueprintAssignable, Category = "MSF|Session")
 	FOnMSFSessionCompleteDynamic OnCreateSessionComplete;
 
 	UPROPERTY(BlueprintAssignable, Category = "MSF|Session")
 	FOnMSFSessionCompleteDynamic OnStartSessionComplete;
+
+	UPROPERTY(BlueprintAssignable, Category = "MSF|Session")
+	FOnMSFSessionCompleteDynamic OnEndSessionComplete;
 
 protected:
 	UPROPERTY()
@@ -68,4 +74,5 @@ private:
 
 	void HandleCreateSessionComplete(const FMSFSessionResult& Result);
 	void HandleStartSessionComplete(const FMSFSessionResult& Result);
+	void HandleEndSessionComplete(const FMSFSessionResult& Result);
 };

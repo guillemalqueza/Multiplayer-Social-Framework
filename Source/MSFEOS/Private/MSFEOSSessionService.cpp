@@ -126,6 +126,34 @@ void UMSFEOSSessionService::StartSession(FName SessionName)
 	}
 }
 
+void UMSFEOSSessionService::EndSession(FName SessionName)
+{
+	const IOnlineSessionPtr SessionInterface = GetSessionInterface();
+	if (!SessionInterface.IsValid())
+	{
+		UE_LOG(LogMSFEOS, Error, TEXT("MSFEOSSessionService: Session interface not available to end session '%s'"),
+		       *SessionName.ToString());
+		OnEndSessionCompleteDelegate.Broadcast(
+			FMSFSessionResult::MakeFail(EMSFServiceType::EOS, TEXT("Session interface not available.")));
+		return;
+	}
+
+	FOnEndSessionCompleteDelegate Delegate = FOnEndSessionCompleteDelegate::CreateUObject(
+		this, &UMSFEOSSessionService::OnEndSessionComplete);
+	EndSessionDelegateHandle = SessionInterface->AddOnEndSessionCompleteDelegate_Handle(Delegate);
+
+	if (!SessionInterface->EndSession(SessionName))
+	{
+		UE_LOG(LogMSFEOS, Error,
+		       TEXT("MSFEOSSessionService: EndSession OSS call failed synchronously for session '%s'"),
+		       *SessionName.ToString());
+
+		SessionInterface->ClearOnEndSessionCompleteDelegate_Handle(EndSessionDelegateHandle);
+		OnEndSessionCompleteDelegate.Broadcast(
+			FMSFSessionResult::MakeFail(EMSFServiceType::EOS, TEXT("OSS EndSession call failed.")));
+	}
+}
+
 void UMSFEOSSessionService::OnSessionOperationComplete(FName SessionName, bool bWasSuccessful, FDelegateHandle& Handle,
 	TFunction<void(const IOnlineSessionPtr&, FDelegateHandle&)> ClearFn, FOnMSFSessionComplete& Delegate,
 	const TCHAR* ActionName)
@@ -175,3 +203,14 @@ void UMSFEOSSessionService::OnStartSessionComplete(FName SessionName, bool bWasS
 		OnStartSessionCompleteDelegate,
 		TEXT("start"));
 }
+
+void UMSFEOSSessionService::OnEndSessionComplete(FName SessionName, bool bWasSuccessful)
+{
+	OnSessionOperationComplete(
+		SessionName, bWasSuccessful,
+		EndSessionDelegateHandle,
+		[](const IOnlineSessionPtr& SI, FDelegateHandle& Handle) { SI->ClearOnEndSessionCompleteDelegate_Handle(Handle); },
+		OnEndSessionCompleteDelegate,
+		TEXT("end"));
+}
+
