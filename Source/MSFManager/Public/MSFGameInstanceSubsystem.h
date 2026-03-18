@@ -50,6 +50,9 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "MSF|Session")
 	void EndSession(EMSFServiceType ServiceType, FName SessionName);
 
+	UFUNCTION(BlueprintCallable, Category = "MSF|Session")
+	void DestroySession(EMSFServiceType ServiceType, FName SessionName);
+
 	UPROPERTY(BlueprintAssignable, Category = "MSF|Session")
 	FOnMSFSessionCompleteDynamic OnCreateSessionComplete;
 
@@ -58,6 +61,9 @@ public:
 
 	UPROPERTY(BlueprintAssignable, Category = "MSF|Session")
 	FOnMSFSessionCompleteDynamic OnEndSessionComplete;
+
+	UPROPERTY(BlueprintAssignable, Category = "MSF|Session")
+	FOnMSFSessionCompleteDynamic OnDestroySessionComplete;
 
 protected:
 	UPROPERTY()
@@ -75,4 +81,5 @@ private:
 	void HandleCreateSessionComplete(const FMSFSessionResult& Result);
 	void HandleStartSessionComplete(const FMSFSessionResult& Result);
 	void HandleEndSessionComplete(const FMSFSessionResult& Result);
+	void HandleDestroySessionComplete(const FMSFSessionResult& Result);
 };

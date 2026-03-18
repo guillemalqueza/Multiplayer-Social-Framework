@@ -165,6 +165,17 @@ void UMSFGameInstanceSubsystem::EndSession(EMSFServiceType ServiceType, FName Se
 	});
 }
 
+void UMSFGameInstanceSubsystem::DestroySession(EMSFServiceType ServiceType, FName SessionName)
+{
+	WithSessionService(ServiceType, OnDestroySessionComplete, [&](IMSFSessionInterface* Service)
+	{
+		Service->GetOnDestroySessionCompleteDelegate().RemoveAll(this);
+		Service->GetOnDestroySessionCompleteDelegate().AddUObject(
+			this, &UMSFGameInstanceSubsystem::HandleDestroySessionComplete);
+		Service->DestroySession(SessionName);
+	});
+}
+
 void UMSFGameInstanceSubsystem::HandleCreateSessionComplete(const FMSFSessionResult& Result)
 {
 	OnCreateSessionComplete.Broadcast(Result);
@@ -180,3 +191,7 @@ void UMSFGameInstanceSubsystem::HandleEndSessionComplete(const FMSFSessionResult
 	OnEndSessionComplete.Broadcast(Result);
 }
 
+void UMSFGameInstanceSubsystem::HandleDestroySessionComplete(const FMSFSessionResult& Result)
+{
+	OnDestroySessionComplete.Broadcast(Result);
+}

@@ -24,6 +24,7 @@ public:
 	virtual void CreateSession(const FMSFCreateSessionOptions& Options) override;
 	virtual void StartSession(FName SessionName) override;
 	virtual void EndSession(FName SessionName) override;
+	virtual void DestroySession(FName SessionName) override;
 	//~ End IMSFSessionInterface
  
 private:
@@ -36,8 +37,10 @@ private:
 	void OnCreateSessionComplete(FName SessionName, bool bWasSuccessful);
 	void OnStartSessionComplete(FName SessionName, bool bWasSuccessful);
 	void OnEndSessionComplete(FName SessionName, bool bWasSuccessful);
+	void OnDestroySessionComplete(FName SessionName, bool bWasSuccessful);
 
 	FDelegateHandle CreateSessionDelegateHandle;
 	FDelegateHandle StartSessionDelegateHandle;
 	FDelegateHandle EndSessionDelegateHandle;
+	FDelegateHandle DestroySessionDelegateHandle;
 };

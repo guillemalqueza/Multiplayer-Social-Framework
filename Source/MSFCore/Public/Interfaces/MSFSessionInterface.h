@@ -26,6 +26,7 @@ public:
 	virtual void CreateSession(const FMSFCreateSessionOptions& Options) = 0;
 	virtual void StartSession(FName SessionName) = 0;
 	virtual void EndSession(FName SessionName) = 0;
+	virtual void DestroySession(FName SessionName) = 0;
 
 	virtual FOnMSFSessionComplete& GetOnCreateSessionCompleteDelegate()
 	{
@@ -42,8 +43,14 @@ public:
 		return OnEndSessionCompleteDelegate;
 	}
 
+	virtual FOnMSFSessionComplete& GetOnDestroySessionCompleteDelegate()
+	{
+		return OnDestroySessionCompleteDelegate;
+	}
+
 protected:
 	FOnMSFSessionComplete OnCreateSessionCompleteDelegate;
 	FOnMSFSessionComplete OnStartSessionCompleteDelegate;
 	FOnMSFSessionComplete OnEndSessionCompleteDelegate;
+	FOnMSFSessionComplete OnDestroySessionCompleteDelegate;
 };

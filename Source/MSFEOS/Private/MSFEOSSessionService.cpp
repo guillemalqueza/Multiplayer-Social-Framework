@@ -31,6 +31,8 @@ void UMSFEOSSessionService::Shutdown()
 	{
 		SessionInterface->ClearOnCreateSessionCompleteDelegate_Handle(CreateSessionDelegateHandle);
 		SessionInterface->ClearOnStartSessionCompleteDelegate_Handle(StartSessionDelegateHandle);
+		SessionInterface->ClearOnEndSessionCompleteDelegate_Handle(EndSessionDelegateHandle);
+		SessionInterface->ClearOnDestroySessionCompleteDelegate_Handle(DestroySessionDelegateHandle);
 	}
 
 	IMSFSessionInterface::Shutdown();
@@ -154,6 +156,34 @@ void UMSFEOSSessionService::EndSession(FName SessionName)
 	}
 }
 
+void UMSFEOSSessionService::DestroySession(FName SessionName)
+{
+	const IOnlineSessionPtr SessionInterface = GetSessionInterface();
+	if (!SessionInterface.IsValid())
+	{
+		UE_LOG(LogMSFEOS, Error, TEXT("MSFEOSSessionService: Session interface not available to destroy session '%s'"),
+		       *SessionName.ToString());
+		OnDestroySessionCompleteDelegate.Broadcast(
+			FMSFSessionResult::MakeFail(EMSFServiceType::EOS, TEXT("Session interface not available.")));
+		return;
+	}
+
+	FOnDestroySessionCompleteDelegate Delegate = FOnDestroySessionCompleteDelegate::CreateUObject(
+		this, &UMSFEOSSessionService::OnDestroySessionComplete);
+	DestroySessionDelegateHandle = SessionInterface->AddOnDestroySessionCompleteDelegate_Handle(Delegate);
+
+	if (!SessionInterface->DestroySession(SessionName))
+	{
+		UE_LOG(LogMSFEOS, Error,
+		       TEXT("MSFEOSSessionService: DestroySession OSS call failed synchronously for session '%s'"),
+		       *SessionName.ToString());
+
+		SessionInterface->ClearOnDestroySessionCompleteDelegate_Handle(DestroySessionDelegateHandle);
+		OnDestroySessionCompleteDelegate.Broadcast(
+			FMSFSessionResult::MakeFail(EMSFServiceType::EOS, TEXT("OSS DestroySession call failed.")));
+	}
+}
+
 void UMSFEOSSessionService::OnSessionOperationComplete(FName SessionName, bool bWasSuccessful, FDelegateHandle& Handle,
 	TFunction<void(const IOnlineSessionPtr&, FDelegateHandle&)> ClearFn, FOnMSFSessionComplete& Delegate,
 	const TCHAR* ActionName)
@@ -189,7 +219,10 @@ void UMSFEOSSessionService::OnCreateSessionComplete(FName SessionName, bool bWas
 	OnSessionOperationComplete(
 		SessionName, bWasSuccessful,
 		CreateSessionDelegateHandle,
-		[](const IOnlineSessionPtr& SI, FDelegateHandle& Handle) { SI->ClearOnCreateSessionCompleteDelegate_Handle(Handle); },
+		[](const IOnlineSessionPtr& SI, FDelegateHandle& Handle)
+		{
+			SI->ClearOnCreateSessionCompleteDelegate_Handle(Handle);
+		},
 		OnCreateSessionCompleteDelegate,
 		TEXT("create"));
 }
@@ -199,7 +232,10 @@ void UMSFEOSSessionService::OnStartSessionComplete(FName SessionName, bool bWasS
 	OnSessionOperationComplete(
 		SessionName, bWasSuccessful,
 		StartSessionDelegateHandle,
-		[](const IOnlineSessionPtr& SI, FDelegateHandle& Handle) { SI->ClearOnStartSessionCompleteDelegate_Handle(Handle); },
+		[](const IOnlineSessionPtr& SI, FDelegateHandle& Handle)
+		{
+			SI->ClearOnStartSessionCompleteDelegate_Handle(Handle);
+		},
 		OnStartSessionCompleteDelegate,
 		TEXT("start"));
 }
@@ -209,8 +245,23 @@ void UMSFEOSSessionService::OnEndSessionComplete(FName SessionName, bool bWasSuc
 	OnSessionOperationComplete(
 		SessionName, bWasSuccessful,
 		EndSessionDelegateHandle,
-		[](const IOnlineSessionPtr& SI, FDelegateHandle& Handle) { SI->ClearOnEndSessionCompleteDelegate_Handle(Handle); },
+		[](const IOnlineSessionPtr& SI, FDelegateHandle& Handle)
+		{
+			SI->ClearOnEndSessionCompleteDelegate_Handle(Handle);
+		},
 		OnEndSessionCompleteDelegate,
 		TEXT("end"));
 }
 
+void UMSFEOSSessionService::OnDestroySessionComplete(FName SessionName, bool bWasSuccessful)
+{
+	OnSessionOperationComplete(
+		SessionName, bWasSuccessful,
+		DestroySessionDelegateHandle,
+		[](const IOnlineSessionPtr& SI, FDelegateHandle& Handle)
+		{
+			SI->ClearOnDestroySessionCompleteDelegate_Handle(Handle);
+		},
+		OnDestroySessionCompleteDelegate,
+		TEXT("destroy"));
+}
