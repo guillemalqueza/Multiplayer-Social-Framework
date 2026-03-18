@@ -7,6 +7,7 @@
 #include "MSFTypes.h"
 #include "MSFGameInstanceSubsystem.generated.h"
 
+class IMSFSessionInterface;
 class UMSFServiceRegistry;
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnMSFLoginCompleteDynamic, const FMSFLoginResult&, Result);
@@ -58,6 +59,9 @@ protected:
 	
 private:
 	void InitializeServices();
+
+	void WithSessionService(EMSFServiceType ServiceType, FOnMSFSessionCompleteDynamic& OutDelegate,
+		TFunction<void(IMSFSessionInterface*)> Action);
 
 	void HandleLoginComplete(const FMSFLoginResult& Result);
 	void HandleLogoutComplete(bool bWasSuccessful);

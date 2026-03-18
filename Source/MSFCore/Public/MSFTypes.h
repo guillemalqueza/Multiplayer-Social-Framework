@@ -110,6 +110,15 @@ struct MSFCORE_API FMSFLoginResult
 
     UPROPERTY(BlueprintReadOnly, Category = "MSF|Authentication")
     FString ErrorMessage;
+
+    static FMSFLoginResult MakeFail(EMSFServiceType Service, const FString& Msg)
+    {
+        FMSFLoginResult Result;
+        Result.bWasSuccessful = false;
+        Result.ServiceUsed = Service;
+        Result.ErrorMessage = Msg;
+        return Result;
+    }
 };
 
 USTRUCT(BlueprintType)
@@ -158,4 +167,13 @@ struct MSFCORE_API FMSFSessionResult
 
 	UPROPERTY(BlueprintReadOnly, Category = "MSF|Session")
 	FString ErrorMessage;
+
+	static FMSFSessionResult MakeFail(EMSFServiceType Service, const FString& Msg)
+	{
+		FMSFSessionResult Result;
+		Result.bWasSuccessful = false;
+		Result.ServiceUsed = Service;
+		Result.ErrorMessage = Msg;
+		return Result;
+	}
 };

@@ -43,12 +43,8 @@ void UMSFGameInstanceSubsystem::Login(EMSFServiceType ServiceType, FMSFLoginOpti
 	{
 		UE_LOG(LogMSF, Warning, TEXT("MSFGameInstanceSubsystem: No authentication service registered for type %d"),
 		       static_cast<int32>(ServiceType));
-
-		FMSFLoginResult FailResult;
-		FailResult.bWasSuccessful = false;
-		FailResult.ServiceUsed = ServiceType;
-		FailResult.ErrorMessage = TEXT("Service not available or not enabled in project settings.");
-		OnLoginComplete.Broadcast(FailResult);
+		OnLoginComplete.Broadcast(FMSFLoginResult::MakeFail(ServiceType,
+			TEXT("Service not available or not enabled in project settings.")));
 		return;
 	}
 
@@ -120,50 +116,42 @@ void UMSFGameInstanceSubsystem::HandleLogoutComplete(bool bWasSuccessful)
 	OnLogoutComplete.Broadcast(bWasSuccessful);
 }
 
-void UMSFGameInstanceSubsystem::CreateSession(EMSFServiceType ServiceType, FMSFCreateSessionOptions Options)
+void UMSFGameInstanceSubsystem::WithSessionService(EMSFServiceType ServiceType, FOnMSFSessionCompleteDynamic& OutDelegate,
+	TFunction<void(IMSFSessionInterface*)> Action)
 {
 	UObject* ServiceObject = ServiceRegistry->GetService(ServiceType, EMSFServiceCategory::Session);
 	if (!ServiceObject)
 	{
 		UE_LOG(LogMSF, Warning, TEXT("MSFGameInstanceSubsystem: No session service registered for type %d"),
 		       static_cast<int32>(ServiceType));
-
-		FMSFSessionResult Fail;
-		Fail.bWasSuccessful = false;
-		Fail.ServiceUsed = ServiceType;
-		Fail.ErrorMessage = TEXT("Session service not available or not enabled in project settings.");
-		OnCreateSessionComplete.Broadcast(Fail);
+		OutDelegate.Broadcast(FMSFSessionResult::MakeFail(ServiceType,
+			TEXT("Session service not available or not enabled in project settings.")));
 		return;
 	}
 
-	IMSFSessionInterface* Service = Cast<IMSFSessionInterface>(ServiceObject);
-	Service->GetOnCreateSessionCompleteDelegate().RemoveAll(this);
-	Service->GetOnCreateSessionCompleteDelegate().AddUObject(
-		this, &UMSFGameInstanceSubsystem::HandleCreateSessionComplete);
-	Service->CreateSession(Options);
+	Action(Cast<IMSFSessionInterface>(ServiceObject));
+}
+
+void UMSFGameInstanceSubsystem::CreateSession(EMSFServiceType ServiceType, FMSFCreateSessionOptions Options)
+{
+	WithSessionService(ServiceType, OnCreateSessionComplete, [&](IMSFSessionInterface* Service)
+	{
+		Service->GetOnCreateSessionCompleteDelegate().RemoveAll(this);
+		Service->GetOnCreateSessionCompleteDelegate().AddUObject(
+			this, &UMSFGameInstanceSubsystem::HandleCreateSessionComplete);
+		Service->CreateSession(Options);
+	});
 }
 
 void UMSFGameInstanceSubsystem::StartSession(EMSFServiceType ServiceType, FName SessionName)
 {
-	UObject* ServiceObject = ServiceRegistry->GetService(ServiceType, EMSFServiceCategory::Session);
-	if (!ServiceObject)
+	WithSessionService(ServiceType, OnStartSessionComplete, [&](IMSFSessionInterface* Service)
 	{
-		UE_LOG(LogMSF, Warning, TEXT("MSFGameInstanceSubsystem: No session service registered for type %d"),
-		       static_cast<int32>(ServiceType));
-
-		FMSFSessionResult Fail;
-		Fail.bWasSuccessful = false;
-		Fail.ServiceUsed = ServiceType;
-		Fail.ErrorMessage = TEXT("Session service not available or not enabled in project settings.");
-		OnStartSessionComplete.Broadcast(Fail);
-		return;
-	}
-
-	IMSFSessionInterface* Service = Cast<IMSFSessionInterface>(ServiceObject);
-	Service->GetOnStartSessionCompleteDelegate().RemoveAll(this);
-	Service->GetOnStartSessionCompleteDelegate().AddUObject(
-		this, &UMSFGameInstanceSubsystem::HandleStartSessionComplete);
-	Service->StartSession(SessionName);
+		Service->GetOnStartSessionCompleteDelegate().RemoveAll(this);
+		Service->GetOnStartSessionCompleteDelegate().AddUObject(
+			this, &UMSFGameInstanceSubsystem::HandleStartSessionComplete);
+		Service->StartSession(SessionName);
+	});
 }
 
 void UMSFGameInstanceSubsystem::HandleCreateSessionComplete(const FMSFSessionResult& Result)

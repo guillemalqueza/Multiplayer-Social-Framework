@@ -28,6 +28,10 @@ public:
 private:
 	IOnlineSessionPtr GetSessionInterface() const;
 
+	void OnSessionOperationComplete(FName SessionName, bool bWasSuccessful, FDelegateHandle& Handle,
+		TFunction<void(const IOnlineSessionPtr&, FDelegateHandle&)> ClearFn, FOnMSFSessionComplete& Delegate,
+		const TCHAR* ActionName);
+
 	void OnCreateSessionComplete(FName SessionName, bool bWasSuccessful);
 	void OnStartSessionComplete(FName SessionName, bool bWasSuccessful);
 
