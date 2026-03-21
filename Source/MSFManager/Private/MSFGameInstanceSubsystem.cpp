@@ -4,6 +4,7 @@
 #include "MSFGameInstanceSubsystem.h"
 
 #include "MSFDiscordAuthenticationService.h"
+#include "MSFDiscordSessionService.h"
 #include "MSFEOSAuthenticationService.h"
 #include "MSFEOSSessionService.h"
 #include "MSFLog.h"
@@ -98,6 +99,10 @@ void UMSFGameInstanceSubsystem::InitializeServices()
 		UMSFDiscordAuthenticationService* DiscordAuthService = NewObject<UMSFDiscordAuthenticationService>(this);
 		DiscordAuthService->Initialize();
 		ServiceRegistry->RegisterService(EMSFServiceType::Discord, EMSFServiceCategory::Authentication, DiscordAuthService);
+
+		UMSFDiscordSessionService* DiscordSessionService = NewObject<UMSFDiscordSessionService>(this);
+		DiscordSessionService->Initialize();
+		ServiceRegistry->RegisterService(EMSFServiceType::Discord, EMSFServiceCategory::Session, DiscordSessionService);
 	}
 
 	if (!ServiceRegistry->HasAnyService())

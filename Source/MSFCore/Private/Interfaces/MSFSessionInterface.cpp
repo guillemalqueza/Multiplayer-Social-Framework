@@ -5,3 +5,11 @@
 void IMSFSessionInterface::Shutdown()
 {
 }
+
+void IMSFSessionInterface::StartSession(FName SessionName)
+{
+}
+
+void IMSFSessionInterface::EndSession(FName SessionName)
+{
+}

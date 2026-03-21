@@ -24,8 +24,8 @@ public:
 	virtual void Shutdown();
 
 	virtual void CreateSession(const FMSFCreateSessionOptions& Options) = 0;
-	virtual void StartSession(FName SessionName) = 0;
-	virtual void EndSession(FName SessionName) = 0;
+	virtual void StartSession(FName SessionName);
+	virtual void EndSession(FName SessionName);
 	virtual void DestroySession(FName SessionName) = 0;
 
 	virtual FOnMSFSessionComplete& GetOnCreateSessionCompleteDelegate()
