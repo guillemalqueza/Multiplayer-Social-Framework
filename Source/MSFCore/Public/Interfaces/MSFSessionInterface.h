@@ -28,29 +28,21 @@ public:
 	virtual void EndSession(FName SessionName);
 	virtual void DestroySession(FName SessionName) = 0;
 
-	virtual FOnMSFSessionComplete& GetOnCreateSessionCompleteDelegate()
-	{
-		return OnCreateSessionCompleteDelegate;
-	}
-	
-	virtual FOnMSFSessionComplete& GetOnStartSessionCompleteDelegate()
-	{
-		return OnStartSessionCompleteDelegate;
-	}
+	virtual void JoinSession(const FMSFJoinSessionOptions& Options) = 0;
+	virtual void LeaveSession(FName SessionName) = 0;
 
-	virtual FOnMSFSessionComplete& GetOnEndSessionCompleteDelegate()
-	{
-		return OnEndSessionCompleteDelegate;
-	}
-
-	virtual FOnMSFSessionComplete& GetOnDestroySessionCompleteDelegate()
-	{
-		return OnDestroySessionCompleteDelegate;
-	}
+	virtual FOnMSFSessionComplete& GetOnCreateSessionCompleteDelegate() { return OnCreateSessionCompleteDelegate; }
+	virtual FOnMSFSessionComplete& GetOnStartSessionCompleteDelegate() { return OnStartSessionCompleteDelegate; }
+	virtual FOnMSFSessionComplete& GetOnEndSessionCompleteDelegate() { return OnEndSessionCompleteDelegate; }
+	virtual FOnMSFSessionComplete& GetOnDestroySessionCompleteDelegate() { return OnDestroySessionCompleteDelegate; }
+	virtual FOnMSFSessionComplete& GetOnJoinSessionCompleteDelegate() { return OnJoinSessionCompleteDelegate; }
+	virtual FOnMSFSessionComplete& GetOnLeaveSessionCompleteDelegate() { return OnLeaveSessionCompleteDelegate; }
 
 protected:
 	FOnMSFSessionComplete OnCreateSessionCompleteDelegate;
 	FOnMSFSessionComplete OnStartSessionCompleteDelegate;
 	FOnMSFSessionComplete OnEndSessionCompleteDelegate;
 	FOnMSFSessionComplete OnDestroySessionCompleteDelegate;
+	FOnMSFSessionComplete OnJoinSessionCompleteDelegate;
+	FOnMSFSessionComplete OnLeaveSessionCompleteDelegate;
 };

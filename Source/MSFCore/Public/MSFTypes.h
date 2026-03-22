@@ -155,6 +155,18 @@ struct MSFCORE_API FMSFCreateSessionOptions
 };
 
 USTRUCT(BlueprintType)
+struct MSFCORE_API FMSFJoinSessionOptions
+{
+	GENERATED_BODY()
+
+	UPROPERTY(BlueprintReadWrite, Category = "MSF|Session")
+	FName SessionName = NAME_GameSession;
+
+	UPROPERTY(BlueprintReadWrite, Category = "MSF|Session")
+	FString JoinSecret;
+};
+
+USTRUCT(BlueprintType)
 struct MSFCORE_API FMSFSessionResult
 {
 	GENERATED_BODY()

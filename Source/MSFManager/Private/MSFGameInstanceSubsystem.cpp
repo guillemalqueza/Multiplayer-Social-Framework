@@ -181,6 +181,28 @@ void UMSFGameInstanceSubsystem::DestroySession(EMSFServiceType ServiceType, FNam
 	});
 }
 
+void UMSFGameInstanceSubsystem::JoinSession(EMSFServiceType ServiceType, FMSFJoinSessionOptions Options)
+{
+	WithSessionService(ServiceType, OnJoinSessionComplete, [&](IMSFSessionInterface* Service)
+	{
+		Service->GetOnJoinSessionCompleteDelegate().RemoveAll(this);
+		Service->GetOnJoinSessionCompleteDelegate().AddUObject(
+			this, &UMSFGameInstanceSubsystem::HandleJoinSessionComplete);
+		Service->JoinSession(Options);
+	});
+}
+
+void UMSFGameInstanceSubsystem::LeaveSession(EMSFServiceType ServiceType, FName SessionName)
+{
+	WithSessionService(ServiceType, OnLeaveSessionComplete, [&](IMSFSessionInterface* Service)
+	{
+		Service->GetOnLeaveSessionCompleteDelegate().RemoveAll(this);
+		Service->GetOnLeaveSessionCompleteDelegate().AddUObject(
+			this, &UMSFGameInstanceSubsystem::HandleLeaveSessionComplete);
+		Service->LeaveSession(SessionName);
+	});
+}
+
 void UMSFGameInstanceSubsystem::HandleCreateSessionComplete(const FMSFSessionResult& Result)
 {
 	OnCreateSessionComplete.Broadcast(Result);
@@ -199,4 +221,14 @@ void UMSFGameInstanceSubsystem::HandleEndSessionComplete(const FMSFSessionResult
 void UMSFGameInstanceSubsystem::HandleDestroySessionComplete(const FMSFSessionResult& Result)
 {
 	OnDestroySessionComplete.Broadcast(Result);
+}
+
+void UMSFGameInstanceSubsystem::HandleJoinSessionComplete(const FMSFSessionResult& Result)
+{
+	OnJoinSessionComplete.Broadcast(Result);
+}
+
+void UMSFGameInstanceSubsystem::HandleLeaveSessionComplete(const FMSFSessionResult& Result)
+{
+	OnLeaveSessionComplete.Broadcast(Result);
 }

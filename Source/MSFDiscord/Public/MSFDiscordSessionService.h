@@ -20,9 +20,13 @@ public:
 	//~ Begin IMSFSessionInterface
 	virtual void CreateSession(const FMSFCreateSessionOptions& Options) override;
 	virtual void DestroySession(FName SessionName) override;
+	virtual void JoinSession(const FMSFJoinSessionOptions& Options) override;
+	virtual void LeaveSession(FName SessionName) override;
 	//~ End IMSFSessionInterface
 
 
 private:
 	UDiscordLocalPlayerSubsystem* GetDiscordSubsystem() const;
+
+	void LeaveLobbyInternal(FOnMSFSessionComplete& Delegate, const TCHAR* ActionName) const;
 };

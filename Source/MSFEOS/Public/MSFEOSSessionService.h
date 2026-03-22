@@ -25,6 +25,8 @@ public:
 	virtual void StartSession(FName SessionName) override;
 	virtual void EndSession(FName SessionName) override;
 	virtual void DestroySession(FName SessionName) override;
+	virtual void JoinSession(const FMSFJoinSessionOptions& Options) override {};
+	virtual void LeaveSession(FName SessionName) override {};
 	//~ End IMSFSessionInterface
  
 private:
