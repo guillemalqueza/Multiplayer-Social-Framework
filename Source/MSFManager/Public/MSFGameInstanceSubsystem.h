@@ -14,6 +14,7 @@ DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnMSFLoginCompleteDynamic, const FM
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnMSFLogoutCompleteDynamic, bool, bWasSuccessful);
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnMSFSessionCompleteDynamic, const FMSFSessionResult&, Result);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnMSFFindSessionsCompleteDynamic, const FMSFFindSessionsResult&, Result);
 
 /**
  * 
@@ -54,6 +55,9 @@ public:
 	void DestroySession(EMSFServiceType ServiceType, FName SessionName);
 
 	UFUNCTION(BlueprintCallable, Category = "MSF|Session")
+	void FindSessions(EMSFServiceType ServiceType, FMSFFindSessionsOptions Options);
+
+	UFUNCTION(BlueprintCallable, Category = "MSF|Session")
 	void JoinSession(EMSFServiceType ServiceType, FMSFJoinSessionOptions Options);
 
 	UFUNCTION(BlueprintCallable, Category = "MSF|Session")
@@ -70,6 +74,9 @@ public:
 
 	UPROPERTY(BlueprintAssignable, Category = "MSF|Session")
 	FOnMSFSessionCompleteDynamic OnDestroySessionComplete;
+
+	UPROPERTY(BlueprintAssignable, Category = "MSF|Session")
+	FOnMSFFindSessionsCompleteDynamic OnFindSessionsComplete;
 
 	UPROPERTY(BlueprintAssignable, Category = "MSF|Session")
 	FOnMSFSessionCompleteDynamic OnJoinSessionComplete;
@@ -94,6 +101,7 @@ private:
 	void HandleStartSessionComplete(const FMSFSessionResult& Result);
 	void HandleEndSessionComplete(const FMSFSessionResult& Result);
 	void HandleDestroySessionComplete(const FMSFSessionResult& Result);
+	void HandleFindSessionsComplete(const FMSFFindSessionsResult& Result);
 	void HandleJoinSessionComplete(const FMSFSessionResult& Result);
 	void HandleLeaveSessionComplete(const FMSFSessionResult& Result);
 };

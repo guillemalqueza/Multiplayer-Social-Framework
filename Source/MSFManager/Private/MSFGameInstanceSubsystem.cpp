@@ -181,6 +181,25 @@ void UMSFGameInstanceSubsystem::DestroySession(EMSFServiceType ServiceType, FNam
 	});
 }
 
+void UMSFGameInstanceSubsystem::FindSessions(EMSFServiceType ServiceType, FMSFFindSessionsOptions Options)
+{
+	UObject* ServiceObject = ServiceRegistry->GetService(ServiceType, EMSFServiceCategory::Session);
+	if (!ServiceObject)
+	{
+		UE_LOG(LogMSF, Warning, TEXT("MSFGameInstanceSubsystem: No session service registered for type %d"),
+		       static_cast<int32>(ServiceType));
+		OnFindSessionsComplete.Broadcast(FMSFFindSessionsResult::MakeFail(ServiceType,
+			TEXT("Session service not available or not enabled in project settings.")));
+		return;
+	}
+
+	IMSFSessionInterface* Service = Cast<IMSFSessionInterface>(ServiceObject);
+	Service->GetOnFindSessionsCompleteDelegate().RemoveAll(this);
+	Service->GetOnFindSessionsCompleteDelegate().AddUObject(
+		this, &UMSFGameInstanceSubsystem::HandleFindSessionsComplete);
+	Service->FindSessions(Options);
+}
+
 void UMSFGameInstanceSubsystem::JoinSession(EMSFServiceType ServiceType, FMSFJoinSessionOptions Options)
 {
 	WithSessionService(ServiceType, OnJoinSessionComplete, [&](IMSFSessionInterface* Service)
@@ -221,6 +240,11 @@ void UMSFGameInstanceSubsystem::HandleEndSessionComplete(const FMSFSessionResult
 void UMSFGameInstanceSubsystem::HandleDestroySessionComplete(const FMSFSessionResult& Result)
 {
 	OnDestroySessionComplete.Broadcast(Result);
+}
+
+void UMSFGameInstanceSubsystem::HandleFindSessionsComplete(const FMSFFindSessionsResult& Result)
+{
+	OnFindSessionsComplete.Broadcast(Result);
 }
 
 void UMSFGameInstanceSubsystem::HandleJoinSessionComplete(const FMSFSessionResult& Result)

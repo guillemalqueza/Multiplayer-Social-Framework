@@ -14,6 +14,7 @@ class UMSFSessionInterface : public UInterface
 };
 
 DECLARE_MULTICAST_DELEGATE_OneParam(FOnMSFSessionComplete, const FMSFSessionResult& /*Result*/);
+DECLARE_MULTICAST_DELEGATE_OneParam(FOnMSFFindSessionsComplete, const FMSFFindSessionsResult& /*Result*/);
 
 class MSFCORE_API IMSFSessionInterface
 {
@@ -28,6 +29,7 @@ public:
 	virtual void EndSession(FName SessionName);
 	virtual void DestroySession(FName SessionName) = 0;
 
+	virtual void FindSessions(const FMSFFindSessionsOptions& Options);
 	virtual void JoinSession(const FMSFJoinSessionOptions& Options) = 0;
 	virtual void LeaveSession(FName SessionName) = 0;
 
@@ -35,6 +37,7 @@ public:
 	virtual FOnMSFSessionComplete& GetOnStartSessionCompleteDelegate() { return OnStartSessionCompleteDelegate; }
 	virtual FOnMSFSessionComplete& GetOnEndSessionCompleteDelegate() { return OnEndSessionCompleteDelegate; }
 	virtual FOnMSFSessionComplete& GetOnDestroySessionCompleteDelegate() { return OnDestroySessionCompleteDelegate; }
+	virtual FOnMSFFindSessionsComplete& GetOnFindSessionsCompleteDelegate() { return OnFindSessionsCompleteDelegate; }
 	virtual FOnMSFSessionComplete& GetOnJoinSessionCompleteDelegate() { return OnJoinSessionCompleteDelegate; }
 	virtual FOnMSFSessionComplete& GetOnLeaveSessionCompleteDelegate() { return OnLeaveSessionCompleteDelegate; }
 
@@ -43,6 +46,7 @@ protected:
 	FOnMSFSessionComplete OnStartSessionCompleteDelegate;
 	FOnMSFSessionComplete OnEndSessionCompleteDelegate;
 	FOnMSFSessionComplete OnDestroySessionCompleteDelegate;
+	FOnMSFFindSessionsComplete OnFindSessionsCompleteDelegate;
 	FOnMSFSessionComplete OnJoinSessionCompleteDelegate;
 	FOnMSFSessionComplete OnLeaveSessionCompleteDelegate;
 };

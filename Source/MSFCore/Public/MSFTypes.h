@@ -136,13 +136,13 @@ struct MSFCORE_API FMSFCreateSessionOptions
 	bool bShouldAdvertise = true;
 
 	UPROPERTY(BlueprintReadWrite, Category = "MSF|Session")
-	bool bUsesPresence = false;
+	bool bUsesPresence = true;
 
 	UPROPERTY(BlueprintReadWrite, Category = "MSF|Session")
 	bool bAllowJoinInProgress = true;
 
 	UPROPERTY(BlueprintReadWrite, Category = "MSF|Session")
-	bool bAllowJoinViaPresence = false;
+	bool bAllowJoinViaPresence = true;
 
 	UPROPERTY(BlueprintReadWrite, Category = "MSF|Session")
 	bool bAllowInvites = true;
@@ -151,7 +151,69 @@ struct MSFCORE_API FMSFCreateSessionOptions
 	bool bIsDedicated = false;
 
 	UPROPERTY(BlueprintReadWrite, Category = "MSF|Session")
-	TMap<FString, FString> CustomSettings;
+	TMap<FString, FString> CustomSettings = {
+		{ TEXT("SESSIONTEMPLATENAME"), TEXT("GameSession") }
+	};
+};
+
+USTRUCT(BlueprintType)
+struct MSFCORE_API FMSFFindSessionsOptions
+{
+	GENERATED_BODY()
+
+	UPROPERTY(BlueprintReadWrite, Category = "MSF|Session")
+	int32 MaxResults = 20;
+
+	UPROPERTY(BlueprintReadWrite, Category = "MSF|Session")
+	FString SessionTemplateName = TEXT("GameSession");
+};
+
+USTRUCT(BlueprintType)
+struct MSFCORE_API FMSFSessionSearchResult
+{
+	GENERATED_BODY()
+
+	UPROPERTY(BlueprintReadOnly, Category = "MSF|Session")
+	int32 ResultHandle = INDEX_NONE;
+
+	UPROPERTY(BlueprintReadOnly, Category = "MSF|Session")
+	FString OwningUserName;
+
+	UPROPERTY(BlueprintReadOnly, Category = "MSF|Session")
+	int32 OpenPublicConnections = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "MSF|Session")
+	int32 MaxPublicConnections = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "MSF|Session")
+	int32 PingInMs = -1;
+};
+
+USTRUCT(BlueprintType)
+struct MSFCORE_API FMSFFindSessionsResult
+{
+	GENERATED_BODY()
+
+	UPROPERTY(BlueprintReadOnly, Category = "MSF|Session")
+	bool bWasSuccessful = false;
+
+	UPROPERTY(BlueprintReadOnly, Category = "MSF|Session")
+	EMSFServiceType ServiceUsed = EMSFServiceType::None;
+
+	UPROPERTY(BlueprintReadOnly, Category = "MSF|Session")
+	TArray<FMSFSessionSearchResult> Sessions;
+
+	UPROPERTY(BlueprintReadOnly, Category = "MSF|Session")
+	FString ErrorMessage;
+
+	static FMSFFindSessionsResult MakeFail(EMSFServiceType Service, const FString& Msg)
+	{
+		FMSFFindSessionsResult Result;
+		Result.bWasSuccessful = false;
+		Result.ServiceUsed = Service;
+		Result.ErrorMessage = Msg;
+		return Result;
+	}
 };
 
 USTRUCT(BlueprintType)
@@ -161,6 +223,9 @@ struct MSFCORE_API FMSFJoinSessionOptions
 
 	UPROPERTY(BlueprintReadWrite, Category = "MSF|Session")
 	FName SessionName = NAME_GameSession;
+
+	UPROPERTY(BlueprintReadWrite, Category = "MSF|Session")
+	int32 SearchResultHandle = INDEX_NONE;
 
 	UPROPERTY(BlueprintReadWrite, Category = "MSF|Session")
 	FString JoinSecret;
@@ -176,6 +241,9 @@ struct MSFCORE_API FMSFSessionResult
 
 	UPROPERTY(BlueprintReadOnly, Category = "MSF|Session")
 	EMSFServiceType ServiceUsed = EMSFServiceType::None;
+
+	UPROPERTY(BlueprintReadOnly, Category = "MSF|Session")
+	FString ConnectString;
 
 	UPROPERTY(BlueprintReadOnly, Category = "MSF|Session")
 	FString ErrorMessage;

@@ -7,6 +7,7 @@
 #include "OnlineSubsystemUtils.h"
 #include "Interfaces/OnlineSessionInterface.h"
 #include "OnlineSessionSettings.h"
+#include "Online/OnlineSessionNames.h"
 
 IOnlineSessionPtr UMSFEOSSessionService::GetSessionInterface() const
 {
@@ -33,8 +34,11 @@ void UMSFEOSSessionService::Shutdown()
 		SessionInterface->ClearOnStartSessionCompleteDelegate_Handle(StartSessionDelegateHandle);
 		SessionInterface->ClearOnEndSessionCompleteDelegate_Handle(EndSessionDelegateHandle);
 		SessionInterface->ClearOnDestroySessionCompleteDelegate_Handle(DestroySessionDelegateHandle);
+		SessionInterface->ClearOnFindSessionsCompleteDelegate_Handle(FindSessionsDelegateHandle);
+		SessionInterface->ClearOnJoinSessionCompleteDelegate_Handle(JoinSessionDelegateHandle);
 	}
 
+	SessionSearch.Reset();
 	IMSFSessionInterface::Shutdown();
 
 	UE_LOG(LogMSFEOS, Log, TEXT("MSFEOSSessionService: Shutdown"));
@@ -184,6 +188,124 @@ void UMSFEOSSessionService::DestroySession(FName SessionName)
 	}
 }
 
+void UMSFEOSSessionService::FindSessions(const FMSFFindSessionsOptions& Options)
+{
+	const IOnlineSessionPtr SessionInterface = GetSessionInterface();
+	if (!SessionInterface.IsValid())
+	{
+		UE_LOG(LogMSFEOS, Error, TEXT("MSFEOSSessionService: Session interface not available for FindSessions"));
+		OnFindSessionsCompleteDelegate.Broadcast(
+			FMSFFindSessionsResult::MakeFail(EMSFServiceType::EOS, TEXT("Session interface not available.")));
+		return;
+	}
+
+	SessionSearch = MakeShared<FOnlineSessionSearch>();
+	SessionSearch->MaxSearchResults = Options.MaxResults;
+	SessionSearch->bIsLanQuery = false;
+	SessionSearch->QuerySettings.Set(SEARCH_LOBBIES, true, EOnlineComparisonOp::Equals);
+	SessionSearch->QuerySettings.Set(SETTING_SESSION_TEMPLATE_NAME, Options.SessionTemplateName, EOnlineComparisonOp::Equals);
+
+	FindSessionsDelegateHandle = SessionInterface->AddOnFindSessionsCompleteDelegate_Handle(
+		FOnFindSessionsCompleteDelegate::CreateUObject(this, &UMSFEOSSessionService::OnFindSessionsComplete));
+
+	if (!SessionInterface->FindSessions(0, SessionSearch.ToSharedRef()))
+	{
+		UE_LOG(LogMSFEOS, Error, TEXT("MSFEOSSessionService: FindSessions call failed synchronously"));
+		SessionInterface->ClearOnFindSessionsCompleteDelegate_Handle(FindSessionsDelegateHandle);
+		SessionSearch.Reset();
+		OnFindSessionsCompleteDelegate.Broadcast(
+			FMSFFindSessionsResult::MakeFail(EMSFServiceType::EOS, TEXT("OSS FindSessions call failed.")));
+	}
+}
+
+void UMSFEOSSessionService::JoinSession(const FMSFJoinSessionOptions& Options)
+{
+	const IOnlineSessionPtr SessionInterface = GetSessionInterface();
+	if (!SessionInterface.IsValid())
+	{
+		UE_LOG(LogMSFEOS, Error, TEXT("MSFEOSSessionService: Session interface not available for JoinSession"));
+		OnJoinSessionCompleteDelegate.Broadcast(
+			FMSFSessionResult::MakeFail(EMSFServiceType::EOS, TEXT("Session interface not available.")));
+		return;
+	}
+
+	if (!SessionSearch.IsValid() || !SessionSearch->SearchResults.IsValidIndex(Options.SearchResultHandle))
+	{
+		UE_LOG(LogMSFEOS, Error,
+		       TEXT("MSFEOSSessionService: Invalid SearchResultHandle %d — call FindSessions first"),
+		       Options.SearchResultHandle);
+		OnJoinSessionCompleteDelegate.Broadcast(
+			FMSFSessionResult::MakeFail(EMSFServiceType::EOS, TEXT("Invalid search result handle.")));
+		return;
+	}
+
+	const FOnlineSessionSearchResult& SearchResult = SessionSearch->SearchResults[Options.SearchResultHandle];
+
+	PendingJoinSessionName = Options.SessionName;
+
+	UE_LOG(LogMSFEOS, Log, TEXT("MSFEOSSessionService: Joining session '%s' (handle=%d)"),
+	       *Options.SessionName.ToString(), Options.SearchResultHandle);
+
+	JoinSessionDelegateHandle = SessionInterface->AddOnJoinSessionCompleteDelegate_Handle(
+		FOnJoinSessionCompleteDelegate::CreateUObject(this, &UMSFEOSSessionService::OnJoinSessionComplete));
+
+	if (!SessionInterface->JoinSession(0, Options.SessionName, SearchResult))
+	{
+		UE_LOG(LogMSFEOS, Error, TEXT("MSFEOSSessionService: JoinSession call failed synchronously for '%s'"),
+		       *Options.SessionName.ToString());
+		SessionInterface->ClearOnJoinSessionCompleteDelegate_Handle(JoinSessionDelegateHandle);
+		OnJoinSessionCompleteDelegate.Broadcast(
+			FMSFSessionResult::MakeFail(EMSFServiceType::EOS, TEXT("OSS JoinSession call failed.")));
+	}
+}
+
+
+void UMSFEOSSessionService::LeaveSession(FName SessionName)
+{
+	const IOnlineSessionPtr SessionInterface = GetSessionInterface();
+	if (!SessionInterface.IsValid())
+	{
+		UE_LOG(LogMSFEOS, Error, TEXT("MSFEOSSessionService: Session interface not available to leave '%s'"),
+		       *SessionName.ToString());
+		OnLeaveSessionCompleteDelegate.Broadcast(
+			FMSFSessionResult::MakeFail(EMSFServiceType::EOS, TEXT("Session interface not available.")));
+		return;
+	}
+
+	DestroySessionDelegateHandle = SessionInterface->AddOnDestroySessionCompleteDelegate_Handle(
+		FOnDestroySessionCompleteDelegate::CreateLambda(
+			[this, SessionName](FName Name, bool bWasSuccessful)
+			{
+				if (const IOnlineSessionPtr SessionInterface = GetSessionInterface())
+				{
+					SessionInterface->ClearOnDestroySessionCompleteDelegate_Handle(DestroySessionDelegateHandle);
+				}
+
+				UE_LOG(LogMSFEOS, Log, TEXT("MSFEOSSessionService: LeaveSession '%s' %s"),
+				       *Name.ToString(), bWasSuccessful ? TEXT("succeeded") : TEXT("failed"));
+
+				FMSFSessionResult Result;
+				Result.bWasSuccessful = bWasSuccessful;
+				Result.ServiceUsed = EMSFServiceType::EOS;
+				if (!bWasSuccessful)
+				{
+					Result.ErrorMessage = FString::Printf(
+						TEXT("EOS failed to leave session '%s'."), *Name.ToString());
+				}
+				OnLeaveSessionCompleteDelegate.Broadcast(Result);
+			}));
+
+	if (!SessionInterface->DestroySession(SessionName))
+	{
+		UE_LOG(LogMSFEOS, Error,
+		       TEXT("MSFEOSSessionService: LeaveSession (DestroySession) failed synchronously for '%s'"),
+		       *SessionName.ToString());
+		SessionInterface->ClearOnDestroySessionCompleteDelegate_Handle(DestroySessionDelegateHandle);
+		OnLeaveSessionCompleteDelegate.Broadcast(
+			FMSFSessionResult::MakeFail(EMSFServiceType::EOS, TEXT("OSS DestroySession (leave) call failed.")));
+	}
+}
+
 void UMSFEOSSessionService::OnSessionOperationComplete(FName SessionName, bool bWasSuccessful, FDelegateHandle& Handle,
 	TFunction<void(const IOnlineSessionPtr&, FDelegateHandle&)> ClearFn, FOnMSFSessionComplete& Delegate,
 	const TCHAR* ActionName)
@@ -264,4 +386,88 @@ void UMSFEOSSessionService::OnDestroySessionComplete(FName SessionName, bool bWa
 		},
 		OnDestroySessionCompleteDelegate,
 		TEXT("destroy"));
+}
+
+void UMSFEOSSessionService::OnFindSessionsComplete(bool bWasSuccessful)
+{
+	if (const IOnlineSessionPtr SessionInterface = GetSessionInterface())
+	{
+		SessionInterface->ClearOnFindSessionsCompleteDelegate_Handle(FindSessionsDelegateHandle);
+	}
+
+	if (!bWasSuccessful || !SessionSearch.IsValid())
+	{
+		UE_LOG(LogMSFEOS, Error, TEXT("MSFEOSSessionService: FindSessions failed"));
+		OnFindSessionsCompleteDelegate.Broadcast(
+			FMSFFindSessionsResult::MakeFail(EMSFServiceType::EOS, TEXT("EOS FindSessions failed.")));
+		SessionSearch.Reset();
+		return;
+	}
+
+	UE_LOG(LogMSFEOS, Log, TEXT("MSFEOSSessionService: FindSessions succeeded — %d result(s)"),
+	       SessionSearch->SearchResults.Num());
+
+	FMSFFindSessionsResult FindResult;
+	FindResult.bWasSuccessful = true;
+	FindResult.ServiceUsed = EMSFServiceType::EOS;
+
+	for (int32 i = 0; i < SessionSearch->SearchResults.Num(); ++i)
+	{
+		const FOnlineSessionSearchResult& SR = SessionSearch->SearchResults[i];
+
+		FMSFSessionSearchResult Info;
+		Info.ResultHandle = i;
+		Info.OwningUserName = SR.Session.OwningUserName;
+		Info.OpenPublicConnections = SR.Session.NumOpenPublicConnections;
+		Info.MaxPublicConnections = SR.Session.SessionSettings.NumPublicConnections;
+		Info.PingInMs = SR.PingInMs;
+
+		FindResult.Sessions.Add(Info);
+	}
+
+	OnFindSessionsCompleteDelegate.Broadcast(FindResult);
+}
+
+void UMSFEOSSessionService::OnJoinSessionComplete(FName SessionName, EOnJoinSessionCompleteResult::Type JoinResult)
+{
+	const IOnlineSessionPtr SessionInterface = GetSessionInterface();
+	if (SessionInterface.IsValid())
+	{
+		SessionInterface->ClearOnJoinSessionCompleteDelegate_Handle(JoinSessionDelegateHandle);
+	}
+
+	const bool bSuccess = (JoinResult == EOnJoinSessionCompleteResult::Success);
+
+	if (!bSuccess)
+	{
+		UE_LOG(LogMSFEOS, Error, TEXT("MSFEOSSessionService: JoinSession failed for '%s' (result=%d)"),
+		       *SessionName.ToString(), static_cast<int32>(JoinResult));
+
+		OnJoinSessionCompleteDelegate.Broadcast(
+			FMSFSessionResult::MakeFail(EMSFServiceType::EOS,
+			                            FString::Printf(
+				                            TEXT("EOS JoinSession failed (code %d)."),
+				                            static_cast<int32>(JoinResult))));
+		return;
+	}
+
+	FString ConnectString;
+	if (SessionInterface.IsValid() && SessionInterface->GetResolvedConnectString(SessionName, ConnectString))
+	{
+		UE_LOG(LogMSFEOS, Log, TEXT("MSFEOSSessionService: Joined session '%s'. ConnectString='%s'"),
+		       *SessionName.ToString(), *ConnectString);
+	}
+	else
+	{
+		UE_LOG(LogMSFEOS, Warning,
+		       TEXT("MSFEOSSessionService: Joined session '%s' but could not resolve connect string"),
+		       *SessionName.ToString());
+	}
+
+	FMSFSessionResult Result;
+	Result.bWasSuccessful = true;
+	Result.ServiceUsed = EMSFServiceType::EOS;
+	Result.ConnectString = ConnectString;
+
+	OnJoinSessionCompleteDelegate.Broadcast(Result);
 }

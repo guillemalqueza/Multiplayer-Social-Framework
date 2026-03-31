@@ -4,6 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "OnlineSubsystem.h"
+#include "Interfaces/OnlineSessionInterface.h"
 #include "UObject/Object.h"
 #include "Interfaces/MSFSessionInterface.h"
 #include "MSFEOSSessionService.generated.h"
@@ -25,8 +26,9 @@ public:
 	virtual void StartSession(FName SessionName) override;
 	virtual void EndSession(FName SessionName) override;
 	virtual void DestroySession(FName SessionName) override;
-	virtual void JoinSession(const FMSFJoinSessionOptions& Options) override {};
-	virtual void LeaveSession(FName SessionName) override {};
+	virtual void FindSessions(const FMSFFindSessionsOptions& Options) override;
+	virtual void JoinSession(const FMSFJoinSessionOptions& Options) override;
+	virtual void LeaveSession(FName SessionName) override;
 	//~ End IMSFSessionInterface
  
 private:
@@ -40,9 +42,17 @@ private:
 	void OnStartSessionComplete(FName SessionName, bool bWasSuccessful);
 	void OnEndSessionComplete(FName SessionName, bool bWasSuccessful);
 	void OnDestroySessionComplete(FName SessionName, bool bWasSuccessful);
+	void OnFindSessionsComplete(bool bWasSuccessful);
+	void OnJoinSessionComplete(FName SessionName, EOnJoinSessionCompleteResult::Type Result);
 
 	FDelegateHandle CreateSessionDelegateHandle;
 	FDelegateHandle StartSessionDelegateHandle;
 	FDelegateHandle EndSessionDelegateHandle;
 	FDelegateHandle DestroySessionDelegateHandle;
+	FDelegateHandle FindSessionsDelegateHandle;
+	FDelegateHandle JoinSessionDelegateHandle;
+
+	TSharedPtr<FOnlineSessionSearch> SessionSearch;
+
+	FName PendingJoinSessionName;
 };
