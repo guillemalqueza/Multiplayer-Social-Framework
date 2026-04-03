@@ -16,6 +16,8 @@ DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnMSFLogoutCompleteDynamic, bool, b
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnMSFSessionCompleteDynamic, const FMSFSessionResult&, Result);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnMSFFindSessionsCompleteDynamic, const FMSFFindSessionsResult&, Result);
 
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnMSFPresenceCompleteDynamic, const FMSFPresenceResult&, Result);
+
 /**
  * 
  */
@@ -84,6 +86,18 @@ public:
 	UPROPERTY(BlueprintAssignable, Category = "MSF|Session")
 	FOnMSFSessionCompleteDynamic OnLeaveSessionComplete;
 
+	UFUNCTION(BlueprintCallable, Category = "MSF|Presence")
+	void UpdatePresence(EMSFServiceType ServiceType, FMSFPresenceOptions Options);
+
+	UFUNCTION(BlueprintCallable, Category = "MSF|Presence")
+	void ClearPresence(EMSFServiceType ServiceType);
+
+	UPROPERTY(BlueprintAssignable, Category = "MSF|Presence")
+	FOnMSFPresenceCompleteDynamic OnUpdatePresenceComplete;
+
+	UPROPERTY(BlueprintAssignable, Category = "MSF|Presence")
+	FOnMSFPresenceCompleteDynamic OnClearPresenceComplete;
+
 protected:
 	UPROPERTY()
 	TObjectPtr<UMSFServiceRegistry> ServiceRegistry;
@@ -104,4 +118,7 @@ private:
 	void HandleFindSessionsComplete(const FMSFFindSessionsResult& Result);
 	void HandleJoinSessionComplete(const FMSFSessionResult& Result);
 	void HandleLeaveSessionComplete(const FMSFSessionResult& Result);
+
+	void HandleUpdatePresenceComplete(const FMSFPresenceResult& Result);
+	void HandleClearPresenceComplete(const FMSFPresenceResult& Result);
 };

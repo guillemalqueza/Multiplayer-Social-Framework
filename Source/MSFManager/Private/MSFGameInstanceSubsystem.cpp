@@ -4,13 +4,16 @@
 #include "MSFGameInstanceSubsystem.h"
 
 #include "MSFDiscordAuthenticationService.h"
+#include "MSFDiscordPresenceService.h"
 #include "MSFDiscordSessionService.h"
 #include "MSFEOSAuthenticationService.h"
+#include "MSFEOSPresenceService.h"
 #include "MSFEOSSessionService.h"
 #include "MSFLog.h"
 #include "MSFServiceRegistry.h"
 #include "MSFSettings.h"
 #include "Interfaces/MSFAuthenticationInterface.h"
+#include "Interfaces/MSFPresenceInterface.h"
 #include "Interfaces/MSFSessionInterface.h"
 
 void UMSFGameInstanceSubsystem::Initialize(FSubsystemCollectionBase& Collection)
@@ -92,6 +95,10 @@ void UMSFGameInstanceSubsystem::InitializeServices()
 		UMSFEOSSessionService* EOSSessionService = NewObject<UMSFEOSSessionService>(this);
 		EOSSessionService->Initialize();
 		ServiceRegistry->RegisterService(EMSFServiceType::EOS, EMSFServiceCategory::Session, EOSSessionService);
+
+		UMSFEOSPresenceService* EOSPresenceService = NewObject<UMSFEOSPresenceService>(this);
+		EOSPresenceService->Initialize();
+		ServiceRegistry->RegisterService(EMSFServiceType::EOS, EMSFServiceCategory::Presence, EOSPresenceService);
 	}
 	
 	if (Settings->bEnableDiscord)
@@ -103,6 +110,10 @@ void UMSFGameInstanceSubsystem::InitializeServices()
 		UMSFDiscordSessionService* DiscordSessionService = NewObject<UMSFDiscordSessionService>(this);
 		DiscordSessionService->Initialize();
 		ServiceRegistry->RegisterService(EMSFServiceType::Discord, EMSFServiceCategory::Session, DiscordSessionService);
+
+		UMSFDiscordPresenceService* DiscordPresenceService = NewObject<UMSFDiscordPresenceService>(this);
+		DiscordPresenceService->Initialize();
+		ServiceRegistry->RegisterService(EMSFServiceType::Discord, EMSFServiceCategory::Presence, DiscordPresenceService);
 	}
 
 	if (!ServiceRegistry->HasAnyService())
@@ -222,6 +233,44 @@ void UMSFGameInstanceSubsystem::LeaveSession(EMSFServiceType ServiceType, FName 
 	});
 }
 
+void UMSFGameInstanceSubsystem::UpdatePresence(EMSFServiceType ServiceType, FMSFPresenceOptions Options)
+{
+	UObject* ServiceObject = ServiceRegistry->GetService(ServiceType, EMSFServiceCategory::Presence);
+	if (!ServiceObject)
+	{
+		UE_LOG(LogMSF, Warning, TEXT("MSFGameInstanceSubsystem: No presence service registered for type %d"),
+		       static_cast<int32>(ServiceType));
+		OnUpdatePresenceComplete.Broadcast(FMSFPresenceResult::MakeFail(ServiceType,
+			TEXT("Presence service not available or not enabled in project settings.")));
+		return;
+	}
+
+	IMSFPresenceInterface* Service = Cast<IMSFPresenceInterface>(ServiceObject);
+	Service->GetOnUpdatePresenceCompleteDelegate().RemoveAll(this);
+	Service->GetOnUpdatePresenceCompleteDelegate().AddUObject(
+		this, &UMSFGameInstanceSubsystem::HandleUpdatePresenceComplete);
+	Service->UpdatePresence(Options);
+}
+
+void UMSFGameInstanceSubsystem::ClearPresence(EMSFServiceType ServiceType)
+{
+	UObject* ServiceObject = ServiceRegistry->GetService(ServiceType, EMSFServiceCategory::Presence);
+	if (!ServiceObject)
+	{
+		UE_LOG(LogMSF, Warning, TEXT("MSFGameInstanceSubsystem: No presence service registered for type %d"),
+		       static_cast<int32>(ServiceType));
+		OnClearPresenceComplete.Broadcast(FMSFPresenceResult::MakeFail(ServiceType,
+			TEXT("Presence service not available or not enabled in project settings.")));
+		return;
+	}
+
+	IMSFPresenceInterface* Service = Cast<IMSFPresenceInterface>(ServiceObject);
+	Service->GetOnClearPresenceCompleteDelegate().RemoveAll(this);
+	Service->GetOnClearPresenceCompleteDelegate().AddUObject(
+		this, &UMSFGameInstanceSubsystem::HandleClearPresenceComplete);
+	Service->ClearPresence();
+}
+
 void UMSFGameInstanceSubsystem::HandleCreateSessionComplete(const FMSFSessionResult& Result)
 {
 	OnCreateSessionComplete.Broadcast(Result);
@@ -255,4 +304,14 @@ void UMSFGameInstanceSubsystem::HandleJoinSessionComplete(const FMSFSessionResul
 void UMSFGameInstanceSubsystem::HandleLeaveSessionComplete(const FMSFSessionResult& Result)
 {
 	OnLeaveSessionComplete.Broadcast(Result);
+}
+
+void UMSFGameInstanceSubsystem::HandleUpdatePresenceComplete(const FMSFPresenceResult& Result)
+{
+	OnUpdatePresenceComplete.Broadcast(Result);
+}
+
+void UMSFGameInstanceSubsystem::HandleClearPresenceComplete(const FMSFPresenceResult& Result)
+{
+	OnClearPresenceComplete.Broadcast(Result);
 }

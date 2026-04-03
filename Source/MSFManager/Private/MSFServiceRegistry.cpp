@@ -4,6 +4,7 @@
 #include "MSFServiceRegistry.h"
 
 #include "Interfaces/MSFAuthenticationInterface.h"
+#include "Interfaces/MSFPresenceInterface.h"
 #include "Interfaces/MSFSessionInterface.h"
 #include "MSFLog.h"
 
@@ -17,6 +18,8 @@ bool UMSFServiceRegistry::ValidateInterface(EMSFServiceCategory Category, UObjec
 		return ServiceInstance->Implements<UMSFAuthenticationInterface>();
 	case EMSFServiceCategory::Session:
 		return ServiceInstance->Implements<UMSFSessionInterface>();
+	case EMSFServiceCategory::Presence:
+		return ServiceInstance->Implements<UMSFPresenceInterface>();
 	default:
 		return false;
 	}
@@ -71,6 +74,12 @@ void UMSFServiceRegistry::Shutdown()
 			break;
 		case EMSFServiceCategory::Session:
 			if (IMSFSessionInterface* Service = Cast<IMSFSessionInterface>(Pair.Value))
+			{
+				Service->Shutdown();
+			}
+			break;
+		case EMSFServiceCategory::Presence:
+			if (IMSFPresenceInterface* Service = Cast<IMSFPresenceInterface>(Pair.Value))
 			{
 				Service->Shutdown();
 			}

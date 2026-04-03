@@ -18,6 +18,7 @@ enum class EMSFServiceCategory : uint8
 {
 	Authentication,
 	Session,
+	Presence,
 };
 
 USTRUCT()
@@ -251,6 +252,51 @@ struct MSFCORE_API FMSFSessionResult
 	static FMSFSessionResult MakeFail(EMSFServiceType Service, const FString& Msg)
 	{
 		FMSFSessionResult Result;
+		Result.bWasSuccessful = false;
+		Result.ServiceUsed = Service;
+		Result.ErrorMessage = Msg;
+		return Result;
+	}
+};
+
+USTRUCT(BlueprintType)
+struct MSFCORE_API FMSFPresenceOptions
+{
+	GENERATED_BODY()
+
+	UPROPERTY(BlueprintReadWrite, Category = "MSF|Presence")
+	FString StatusText;
+
+	UPROPERTY(BlueprintReadWrite, Category = "MSF|Presence")
+	FString Details;
+
+	UPROPERTY(BlueprintReadWrite, Category = "MSF|Presence")
+	FString JoinSecret;
+
+	UPROPERTY(BlueprintReadWrite, Category = "MSF|Presence")
+	int32 PartyCurrentSize = 1;
+
+	UPROPERTY(BlueprintReadWrite, Category = "MSF|Presence")
+	int32 PartyMaxSize = 4;
+};
+
+USTRUCT(BlueprintType)
+struct MSFCORE_API FMSFPresenceResult
+{
+	GENERATED_BODY()
+
+	UPROPERTY(BlueprintReadOnly, Category = "MSF|Presence")
+	bool bWasSuccessful = false;
+
+	UPROPERTY(BlueprintReadOnly, Category = "MSF|Presence")
+	EMSFServiceType ServiceUsed = EMSFServiceType::None;
+
+	UPROPERTY(BlueprintReadOnly, Category = "MSF|Presence")
+	FString ErrorMessage;
+
+	static FMSFPresenceResult MakeFail(EMSFServiceType Service, const FString& Msg)
+	{
+		FMSFPresenceResult Result;
 		Result.bWasSuccessful = false;
 		Result.ServiceUsed = Service;
 		Result.ErrorMessage = Msg;
