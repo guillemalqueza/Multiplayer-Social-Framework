@@ -29,6 +29,9 @@ public:
 	virtual void FindSessions(const FMSFFindSessionsOptions& Options) override;
 	virtual void JoinSession(const FMSFJoinSessionOptions& Options) override;
 	virtual void LeaveSession(FName SessionName) override;
+
+	virtual void SendInvite(FName SessionName, const FString& FriendUserId) override;
+	virtual void AcceptInvite(const FMSFSessionInvite& Invite) override;
 	//~ End IMSFSessionInterface
  
 private:
@@ -45,6 +48,9 @@ private:
 	void OnFindSessionsComplete(bool bWasSuccessful);
 	void OnJoinSessionComplete(FName SessionName, EOnJoinSessionCompleteResult::Type Result);
 
+	void OnInviteReceived(const FUniqueNetId& UserId, const FUniqueNetId& FromId, const FString& AppId,
+		const FOnlineSessionSearchResult& InviteResult);
+
 	FDelegateHandle CreateSessionDelegateHandle;
 	FDelegateHandle StartSessionDelegateHandle;
 	FDelegateHandle EndSessionDelegateHandle;
@@ -52,7 +58,12 @@ private:
 	FDelegateHandle FindSessionsDelegateHandle;
 	FDelegateHandle JoinSessionDelegateHandle;
 
+	FDelegateHandle InviteReceivedHandle;
+	TArray<FOnlineSessionSearchResult> PendingInvites;
+
 	TSharedPtr<FOnlineSessionSearch> SessionSearch;
 
 	FName PendingJoinSessionName;
+
+	static constexpr int32 LocalUserIndex = 0;
 };

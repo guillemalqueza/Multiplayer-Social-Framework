@@ -6,12 +6,13 @@
 #include "OnlineSubsystem.h"
 #include "OnlineSubsystemUtils.h"
 #include "Interfaces/OnlineSessionInterface.h"
+#include "Interfaces/OnlineIdentityInterface.h"
 #include "OnlineSessionSettings.h"
 #include "Online/OnlineSessionNames.h"
 
 IOnlineSessionPtr UMSFEOSSessionService::GetSessionInterface() const
 {
-	const IOnlineSubsystem* OSS = Online::GetSubsystem(GetWorld());
+	const IOnlineSubsystem* OSS = Online::GetSubsystem(GetWorld(), EOS_SUBSYSTEM);
 	if (!OSS)
 	{
 		UE_LOG(LogMSFEOS, Error, TEXT("MSFEOSSessionService: No Online Subsystem available"));
@@ -23,6 +24,13 @@ IOnlineSessionPtr UMSFEOSSessionService::GetSessionInterface() const
 void UMSFEOSSessionService::Initialize()
 {
 	UE_LOG(LogMSFEOS, Log, TEXT("MSFEOSSessionService: Initialized"));
+
+	const IOnlineSessionPtr SessionInterface = GetSessionInterface();
+	if (SessionInterface.IsValid())
+	{
+		InviteReceivedHandle = SessionInterface->AddOnSessionInviteReceivedDelegate_Handle(
+			FOnSessionInviteReceivedDelegate::CreateUObject(this, &UMSFEOSSessionService::OnInviteReceived));
+	}
 }
 
 void UMSFEOSSessionService::Shutdown()
@@ -36,9 +44,11 @@ void UMSFEOSSessionService::Shutdown()
 		SessionInterface->ClearOnDestroySessionCompleteDelegate_Handle(DestroySessionDelegateHandle);
 		SessionInterface->ClearOnFindSessionsCompleteDelegate_Handle(FindSessionsDelegateHandle);
 		SessionInterface->ClearOnJoinSessionCompleteDelegate_Handle(JoinSessionDelegateHandle);
+		SessionInterface->ClearOnSessionInviteReceivedDelegate_Handle(InviteReceivedHandle);
 	}
 
 	SessionSearch.Reset();
+	PendingInvites.Empty();
 	IMSFSessionInterface::Shutdown();
 
 	UE_LOG(LogMSFEOS, Log, TEXT("MSFEOSSessionService: Shutdown"));
@@ -92,7 +102,7 @@ void UMSFEOSSessionService::CreateSession(const FMSFCreateSessionOptions& Option
 		this, &UMSFEOSSessionService::OnCreateSessionComplete);
 	CreateSessionDelegateHandle = SessionInterface->AddOnCreateSessionCompleteDelegate_Handle(Delegate);
 
-	if (!SessionInterface->CreateSession(0, Options.SessionName, SessionSettings))
+	if (!SessionInterface->CreateSession(LocalUserIndex, Options.SessionName, SessionSettings))
 	{
 		UE_LOG(LogMSFEOS, Error,
 		       TEXT("MSFEOSSessionService: CreateSession OSS call failed synchronously for session '%s'"),
@@ -208,7 +218,7 @@ void UMSFEOSSessionService::FindSessions(const FMSFFindSessionsOptions& Options)
 	FindSessionsDelegateHandle = SessionInterface->AddOnFindSessionsCompleteDelegate_Handle(
 		FOnFindSessionsCompleteDelegate::CreateUObject(this, &UMSFEOSSessionService::OnFindSessionsComplete));
 
-	if (!SessionInterface->FindSessions(0, SessionSearch.ToSharedRef()))
+	if (!SessionInterface->FindSessions(LocalUserIndex, SessionSearch.ToSharedRef()))
 	{
 		UE_LOG(LogMSFEOS, Error, TEXT("MSFEOSSessionService: FindSessions call failed synchronously"));
 		SessionInterface->ClearOnFindSessionsCompleteDelegate_Handle(FindSessionsDelegateHandle);
@@ -229,7 +239,18 @@ void UMSFEOSSessionService::JoinSession(const FMSFJoinSessionOptions& Options)
 		return;
 	}
 
-	if (!SessionSearch.IsValid() || !SessionSearch->SearchResults.IsValidIndex(Options.SearchResultHandle))
+	const FOnlineSessionSearchResult* SearchResult = nullptr;
+
+	if (PendingInvites.IsValidIndex(Options.SearchResultHandle) && !SessionSearch.IsValid())
+	{
+		SearchResult = &PendingInvites[Options.SearchResultHandle];
+	}
+	else if (SessionSearch.IsValid() && SessionSearch->SearchResults.IsValidIndex(Options.SearchResultHandle))
+	{
+		SearchResult = &SessionSearch->SearchResults[Options.SearchResultHandle];
+	}
+
+	if (!SearchResult)
 	{
 		UE_LOG(LogMSFEOS, Error,
 		       TEXT("MSFEOSSessionService: Invalid SearchResultHandle %d — call FindSessions first"),
@@ -239,8 +260,6 @@ void UMSFEOSSessionService::JoinSession(const FMSFJoinSessionOptions& Options)
 		return;
 	}
 
-	const FOnlineSessionSearchResult& SearchResult = SessionSearch->SearchResults[Options.SearchResultHandle];
-
 	PendingJoinSessionName = Options.SessionName;
 
 	UE_LOG(LogMSFEOS, Log, TEXT("MSFEOSSessionService: Joining session '%s' (handle=%d)"),
@@ -249,7 +268,7 @@ void UMSFEOSSessionService::JoinSession(const FMSFJoinSessionOptions& Options)
 	JoinSessionDelegateHandle = SessionInterface->AddOnJoinSessionCompleteDelegate_Handle(
 		FOnJoinSessionCompleteDelegate::CreateUObject(this, &UMSFEOSSessionService::OnJoinSessionComplete));
 
-	if (!SessionInterface->JoinSession(0, Options.SessionName, SearchResult))
+	if (!SessionInterface->JoinSession(LocalUserIndex, Options.SessionName, *SearchResult))
 	{
 		UE_LOG(LogMSFEOS, Error, TEXT("MSFEOSSessionService: JoinSession call failed synchronously for '%s'"),
 		       *Options.SessionName.ToString());
@@ -304,6 +323,93 @@ void UMSFEOSSessionService::LeaveSession(FName SessionName)
 		OnLeaveSessionCompleteDelegate.Broadcast(
 			FMSFSessionResult::MakeFail(EMSFServiceType::EOS, TEXT("OSS DestroySession (leave) call failed.")));
 	}
+}
+
+void UMSFEOSSessionService::SendInvite(FName SessionName, const FString& FriendUserId)
+{
+	const IOnlineSessionPtr SessionInterface = GetSessionInterface();
+	if (!SessionInterface.IsValid())
+	{
+		UE_LOG(LogMSFEOS, Error, TEXT("MSFEOSSessionService: Session interface not available for SendInvite"));
+		OnSendInviteCompleteDelegate.Broadcast(
+			FMSFInviteResult::MakeFail(EMSFServiceType::EOS, TEXT("Session interface not available.")));
+		return;
+	}
+
+	const IOnlineSubsystem* OSS = Online::GetSubsystem(GetWorld(), EOS_SUBSYSTEM);
+	if (!OSS)
+	{
+		OnSendInviteCompleteDelegate.Broadcast(
+			FMSFInviteResult::MakeFail(EMSFServiceType::EOS, TEXT("Online subsystem not available.")));
+		return;
+	}
+
+	const IOnlineIdentityPtr Identity = OSS->GetIdentityInterface();
+	if (!Identity.IsValid())
+	{
+		OnSendInviteCompleteDelegate.Broadcast(
+			FMSFInviteResult::MakeFail(EMSFServiceType::EOS, TEXT("Identity interface not available.")));
+		return;
+	}
+
+	FUniqueNetIdPtr FriendId = Identity->CreateUniquePlayerId(FriendUserId);
+	if (!FriendId.IsValid())
+	{
+		UE_LOG(LogMSFEOS, Error, TEXT("MSFEOSSessionService: Could not create UniqueNetId from '%s'"), *FriendUserId);
+		OnSendInviteCompleteDelegate.Broadcast(
+			FMSFInviteResult::MakeFail(EMSFServiceType::EOS, TEXT("Invalid friend user id.")));
+		return;
+	}
+
+	const bool bOk = SessionInterface->SendSessionInviteToFriend(LocalUserIndex, SessionName, *FriendId);
+
+	UE_LOG(LogMSFEOS, Log, TEXT("MSFEOSSessionService: SendInvite to '%s' for session '%s': %s"),
+	       *FriendUserId, *SessionName.ToString(), bOk ? TEXT("sent") : TEXT("failed"));
+
+	if (bOk)
+	{
+		FMSFInviteResult Result;
+		Result.bWasSuccessful = true;
+		Result.ServiceUsed = EMSFServiceType::EOS;
+		OnSendInviteCompleteDelegate.Broadcast(Result);
+	}
+	else
+	{
+		OnSendInviteCompleteDelegate.Broadcast(
+			FMSFInviteResult::MakeFail(EMSFServiceType::EOS, TEXT("SendSessionInviteToFriend failed.")));
+	}
+}
+
+void UMSFEOSSessionService::AcceptInvite(const FMSFSessionInvite& Invite)
+{
+	if (!PendingInvites.IsValidIndex(Invite.InviteHandle))
+	{
+		UE_LOG(LogMSFEOS, Error, TEXT("MSFEOSSessionService: AcceptInvite — invalid handle %d"), Invite.InviteHandle);
+		OnJoinSessionCompleteDelegate.Broadcast(
+			FMSFSessionResult::MakeFail(EMSFServiceType::EOS, TEXT("Invalid invite handle.")));
+		return;
+	}
+
+	FMSFJoinSessionOptions Options;
+	Options.SessionName = NAME_GameSession;
+	Options.SearchResultHandle = Invite.InviteHandle;
+	JoinSession(Options);
+}
+
+void UMSFEOSSessionService::OnInviteReceived(const FUniqueNetId& UserId, const FUniqueNetId& FromId,
+	const FString& AppId, const FOnlineSessionSearchResult& InviteResult)
+{
+	const int32 Handle = PendingInvites.Add(InviteResult);
+
+	FMSFSessionInvite Invite;
+	Invite.ServiceUsed = EMSFServiceType::EOS;
+	Invite.SenderUserId = FromId.ToString();
+	Invite.InviteHandle = Handle;
+
+	UE_LOG(LogMSFEOS, Log, TEXT("MSFEOSSessionService: Invite received from '%s' (handle=%d)"),
+	       *Invite.SenderUserId, Handle);
+
+	OnSessionInviteReceivedDelegate.Broadcast(Invite);
 }
 
 void UMSFEOSSessionService::OnSessionOperationComplete(FName SessionName, bool bWasSuccessful, FDelegateHandle& Handle,

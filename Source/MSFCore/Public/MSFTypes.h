@@ -260,6 +260,48 @@ struct MSFCORE_API FMSFSessionResult
 };
 
 USTRUCT(BlueprintType)
+struct MSFCORE_API FMSFInviteResult
+{
+    GENERATED_BODY()
+
+    UPROPERTY(BlueprintReadOnly, Category = "MSF|Session")
+    bool bWasSuccessful = false;
+
+    UPROPERTY(BlueprintReadOnly, Category = "MSF|Session")
+    EMSFServiceType ServiceUsed = EMSFServiceType::None;
+
+    UPROPERTY(BlueprintReadOnly, Category = "MSF|Session")
+    FString ErrorMessage;
+
+    static FMSFInviteResult MakeFail(EMSFServiceType Service, const FString& Msg)
+    {
+        FMSFInviteResult Result;
+        Result.bWasSuccessful = false;
+        Result.ServiceUsed = Service;
+        Result.ErrorMessage = Msg;
+        return Result;
+    }
+};
+
+USTRUCT(BlueprintType)
+struct MSFCORE_API FMSFSessionInvite
+{
+    GENERATED_BODY()
+
+    UPROPERTY(BlueprintReadOnly, Category = "MSF|Session")
+    FString SenderUserId;
+
+    UPROPERTY(BlueprintReadOnly, Category = "MSF|Session")
+    FString SenderDisplayName;
+
+    UPROPERTY(BlueprintReadOnly, Category = "MSF|Session")
+    int32 InviteHandle = INDEX_NONE;
+
+    UPROPERTY(BlueprintReadOnly, Category = "MSF|Session")
+    EMSFServiceType ServiceUsed = EMSFServiceType::None;
+};
+
+USTRUCT(BlueprintType)
 struct MSFCORE_API FMSFPresenceOptions
 {
 	GENERATED_BODY()

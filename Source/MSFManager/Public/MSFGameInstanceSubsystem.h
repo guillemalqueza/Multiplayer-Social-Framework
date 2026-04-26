@@ -16,6 +16,9 @@ DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnMSFLogoutCompleteDynamic, bool, b
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnMSFSessionCompleteDynamic, const FMSFSessionResult&, Result);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnMSFFindSessionsCompleteDynamic, const FMSFFindSessionsResult&, Result);
 
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnMSFSendInviteCompleteDynamic, const FMSFInviteResult&, Result);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnMSFSessionInviteReceivedDynamic, const FMSFSessionInvite&, Invite);
+
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnMSFPresenceCompleteDynamic, const FMSFPresenceResult&, Result);
 
 /**
@@ -64,6 +67,12 @@ public:
 
 	UFUNCTION(BlueprintCallable, Category = "MSF|Session")
 	void LeaveSession(EMSFServiceType ServiceType, FName SessionName);
+	
+	UFUNCTION(BlueprintCallable, Category = "MSF|Session")
+	void SendInvite(EMSFServiceType ServiceType, FName SessionName, FString FriendUserId);
+
+	UFUNCTION(BlueprintCallable, Category = "MSF|Session")
+	void AcceptInvite(EMSFServiceType ServiceType, const FMSFSessionInvite& Invite);
 
 	UPROPERTY(BlueprintAssignable, Category = "MSF|Session")
 	FOnMSFSessionCompleteDynamic OnCreateSessionComplete;
@@ -85,6 +94,12 @@ public:
 
 	UPROPERTY(BlueprintAssignable, Category = "MSF|Session")
 	FOnMSFSessionCompleteDynamic OnLeaveSessionComplete;
+	
+	UPROPERTY(BlueprintAssignable, Category = "MSF|Session")
+	FOnMSFSendInviteCompleteDynamic OnSendInviteComplete;
+		
+	UPROPERTY(BlueprintAssignable, Category = "MSF|Session")
+	FOnMSFSessionInviteReceivedDynamic OnSessionInviteReceived;
 
 	UFUNCTION(BlueprintCallable, Category = "MSF|Presence")
 	void UpdatePresence(EMSFServiceType ServiceType, FMSFPresenceOptions Options);
@@ -118,6 +133,9 @@ private:
 	void HandleFindSessionsComplete(const FMSFFindSessionsResult& Result);
 	void HandleJoinSessionComplete(const FMSFSessionResult& Result);
 	void HandleLeaveSessionComplete(const FMSFSessionResult& Result);
+
+	void HandleSendInviteComplete(const FMSFInviteResult& Result);
+	void HandleSessionInviteReceived(const FMSFSessionInvite& Invite);
 
 	void HandleUpdatePresenceComplete(const FMSFPresenceResult& Result);
 	void HandleClearPresenceComplete(const FMSFPresenceResult& Result);

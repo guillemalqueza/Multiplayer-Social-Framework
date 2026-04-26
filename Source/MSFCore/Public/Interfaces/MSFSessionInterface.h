@@ -15,6 +15,8 @@ class UMSFSessionInterface : public UInterface
 
 DECLARE_MULTICAST_DELEGATE_OneParam(FOnMSFSessionComplete, const FMSFSessionResult& /*Result*/);
 DECLARE_MULTICAST_DELEGATE_OneParam(FOnMSFFindSessionsComplete, const FMSFFindSessionsResult& /*Result*/);
+DECLARE_MULTICAST_DELEGATE_OneParam(FOnMSFSendInviteComplete, const FMSFInviteResult& /*Result*/);
+DECLARE_MULTICAST_DELEGATE_OneParam(FOnMSFSessionInviteReceived, const FMSFSessionInvite& /*Invite*/);
 
 class MSFCORE_API IMSFSessionInterface
 {
@@ -32,6 +34,9 @@ public:
 	virtual void FindSessions(const FMSFFindSessionsOptions& Options);
 	virtual void JoinSession(const FMSFJoinSessionOptions& Options) = 0;
 	virtual void LeaveSession(FName SessionName) = 0;
+	
+	virtual void SendInvite(FName SessionName, const FString& FriendUserId) {}
+	virtual void AcceptInvite(const FMSFSessionInvite& Invite) {}
 
 	virtual FOnMSFSessionComplete& GetOnCreateSessionCompleteDelegate() { return OnCreateSessionCompleteDelegate; }
 	virtual FOnMSFSessionComplete& GetOnStartSessionCompleteDelegate() { return OnStartSessionCompleteDelegate; }
@@ -41,6 +46,9 @@ public:
 	virtual FOnMSFSessionComplete& GetOnJoinSessionCompleteDelegate() { return OnJoinSessionCompleteDelegate; }
 	virtual FOnMSFSessionComplete& GetOnLeaveSessionCompleteDelegate() { return OnLeaveSessionCompleteDelegate; }
 
+    virtual FOnMSFSendInviteComplete& GetOnSendInviteCompleteDelegate() { return OnSendInviteCompleteDelegate; }
+    virtual FOnMSFSessionInviteReceived& GetOnSessionInviteReceivedDelegate() { return OnSessionInviteReceivedDelegate; }
+
 protected:
 	FOnMSFSessionComplete OnCreateSessionCompleteDelegate;
 	FOnMSFSessionComplete OnStartSessionCompleteDelegate;
@@ -49,4 +57,7 @@ protected:
 	FOnMSFFindSessionsComplete OnFindSessionsCompleteDelegate;
 	FOnMSFSessionComplete OnJoinSessionCompleteDelegate;
 	FOnMSFSessionComplete OnLeaveSessionCompleteDelegate;
+
+	FOnMSFSendInviteComplete OnSendInviteCompleteDelegate;
+	FOnMSFSessionInviteReceived OnSessionInviteReceivedDelegate;
 };

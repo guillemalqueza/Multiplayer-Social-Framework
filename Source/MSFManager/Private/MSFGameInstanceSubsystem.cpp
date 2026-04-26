@@ -96,6 +96,9 @@ void UMSFGameInstanceSubsystem::InitializeServices()
 		EOSSessionService->Initialize();
 		ServiceRegistry->RegisterService(EMSFServiceType::EOS, EMSFServiceCategory::Session, EOSSessionService);
 
+		EOSSessionService->GetOnSessionInviteReceivedDelegate().AddUObject(
+			this, &UMSFGameInstanceSubsystem::HandleSessionInviteReceived);
+
 		UMSFEOSPresenceService* EOSPresenceService = NewObject<UMSFEOSPresenceService>(this);
 		EOSPresenceService->Initialize();
 		ServiceRegistry->RegisterService(EMSFServiceType::EOS, EMSFServiceCategory::Presence, EOSPresenceService);
@@ -233,6 +236,44 @@ void UMSFGameInstanceSubsystem::LeaveSession(EMSFServiceType ServiceType, FName 
 	});
 }
 
+void UMSFGameInstanceSubsystem::SendInvite(EMSFServiceType ServiceType, FName SessionName, FString FriendUserId)
+{
+	UObject* ServiceObject = ServiceRegistry->GetService(ServiceType, EMSFServiceCategory::Session);
+	if (!ServiceObject)
+	{
+		UE_LOG(LogMSF, Warning, TEXT("MSFGameInstanceSubsystem: No session service registered for type %d"),
+		       static_cast<int32>(ServiceType));
+		OnSendInviteComplete.Broadcast(FMSFInviteResult::MakeFail(ServiceType,
+			TEXT("Session service not available or not enabled in project settings.")));
+		return;
+	}
+
+	IMSFSessionInterface* Service = Cast<IMSFSessionInterface>(ServiceObject);
+	Service->GetOnSendInviteCompleteDelegate().RemoveAll(this);
+	Service->GetOnSendInviteCompleteDelegate().AddUObject(
+		this, &UMSFGameInstanceSubsystem::HandleSendInviteComplete);
+	Service->SendInvite(SessionName, FriendUserId);
+}
+
+void UMSFGameInstanceSubsystem::AcceptInvite(EMSFServiceType ServiceType, const FMSFSessionInvite& Invite)
+{
+	UObject* ServiceObject = ServiceRegistry->GetService(ServiceType, EMSFServiceCategory::Session);
+	if (!ServiceObject)
+	{
+		UE_LOG(LogMSF, Warning, TEXT("MSFGameInstanceSubsystem: No session service registered for type %d"),
+		       static_cast<int32>(ServiceType));
+		OnJoinSessionComplete.Broadcast(FMSFSessionResult::MakeFail(ServiceType,
+			TEXT("Session service not available or not enabled in project settings.")));
+		return;
+	}
+
+	IMSFSessionInterface* Service = Cast<IMSFSessionInterface>(ServiceObject);
+	Service->GetOnJoinSessionCompleteDelegate().RemoveAll(this);
+	Service->GetOnJoinSessionCompleteDelegate().AddUObject(
+		this, &UMSFGameInstanceSubsystem::HandleJoinSessionComplete);
+	Service->AcceptInvite(Invite);
+}
+
 void UMSFGameInstanceSubsystem::UpdatePresence(EMSFServiceType ServiceType, FMSFPresenceOptions Options)
 {
 	UObject* ServiceObject = ServiceRegistry->GetService(ServiceType, EMSFServiceCategory::Presence);
@@ -304,6 +345,16 @@ void UMSFGameInstanceSubsystem::HandleJoinSessionComplete(const FMSFSessionResul
 void UMSFGameInstanceSubsystem::HandleLeaveSessionComplete(const FMSFSessionResult& Result)
 {
 	OnLeaveSessionComplete.Broadcast(Result);
+}
+
+void UMSFGameInstanceSubsystem::HandleSendInviteComplete(const FMSFInviteResult& Result)
+{
+	OnSendInviteComplete.Broadcast(Result);
+}
+
+void UMSFGameInstanceSubsystem::HandleSessionInviteReceived(const FMSFSessionInvite& Invite)
+{
+	OnSessionInviteReceived.Broadcast(Invite);
 }
 
 void UMSFGameInstanceSubsystem::HandleUpdatePresenceComplete(const FMSFPresenceResult& Result)
