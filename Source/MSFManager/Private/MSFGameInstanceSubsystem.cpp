@@ -114,6 +114,20 @@ void UMSFGameInstanceSubsystem::InitializeServices()
 		DiscordSessionService->Initialize();
 		ServiceRegistry->RegisterService(EMSFServiceType::Discord, EMSFServiceCategory::Session, DiscordSessionService);
 
+		DiscordSessionService->GetOnLobbyMembersChangedDelegate().AddLambda(
+		[this](int32 CurrentSize, int32 MaxSize)
+		{
+			UObject* PresenceObj = ServiceRegistry->GetService(
+				EMSFServiceType::Discord, EMSFServiceCategory::Presence);
+			if (IMSFPresenceInterface* Presence = Cast<IMSFPresenceInterface>(PresenceObj))
+			{
+				FMSFPresenceOptions Options = CachedDiscordPresenceOptions;
+				Options.PartyCurrentSize = CurrentSize;
+				Options.PartyMaxSize = MaxSize;
+				Presence->UpdatePresence(Options);
+			}
+		});	
+		
 		UMSFDiscordPresenceService* DiscordPresenceService = NewObject<UMSFDiscordPresenceService>(this);
 		DiscordPresenceService->Initialize();
 		ServiceRegistry->RegisterService(EMSFServiceType::Discord, EMSFServiceCategory::Presence, DiscordPresenceService);
@@ -127,6 +141,16 @@ void UMSFGameInstanceSubsystem::InitializeServices()
 
 void UMSFGameInstanceSubsystem::HandleLoginComplete(const FMSFLoginResult& Result)
 {
+	if (Result.bWasSuccessful && Result.ServiceUsed == EMSFServiceType::Discord)
+	{
+		UObject* SessionObj = ServiceRegistry->GetService(
+			EMSFServiceType::Discord, EMSFServiceCategory::Session);
+		if (UMSFDiscordSessionService* DiscordSession = Cast<UMSFDiscordSessionService>(SessionObj))
+		{
+			DiscordSession->BindDiscordCallbacks();
+		}
+	}
+
 	OnLoginComplete.Broadcast(Result);
 }
 
@@ -284,6 +308,11 @@ void UMSFGameInstanceSubsystem::UpdatePresence(EMSFServiceType ServiceType, FMSF
 		OnUpdatePresenceComplete.Broadcast(FMSFPresenceResult::MakeFail(ServiceType,
 			TEXT("Presence service not available or not enabled in project settings.")));
 		return;
+	}
+	
+	if (ServiceType == EMSFServiceType::Discord)
+	{
+		CachedDiscordPresenceOptions = Options;
 	}
 
 	IMSFPresenceInterface* Service = Cast<IMSFPresenceInterface>(ServiceObject);

@@ -245,6 +245,9 @@ struct MSFCORE_API FMSFSessionResult
 
 	UPROPERTY(BlueprintReadOnly, Category = "MSF|Session")
 	FString ConnectString;
+	
+	UPROPERTY(BlueprintReadOnly, Category = "MSF|Session")
+	FString SessionSecret;
 
 	UPROPERTY(BlueprintReadOnly, Category = "MSF|Session")
 	FString ErrorMessage;

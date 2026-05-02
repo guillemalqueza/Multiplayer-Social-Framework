@@ -139,4 +139,6 @@ private:
 
 	void HandleUpdatePresenceComplete(const FMSFPresenceResult& Result);
 	void HandleClearPresenceComplete(const FMSFPresenceResult& Result);
+
+	FMSFPresenceOptions CachedDiscordPresenceOptions;
 };
