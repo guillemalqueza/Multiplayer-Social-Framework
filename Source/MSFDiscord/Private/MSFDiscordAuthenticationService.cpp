@@ -50,6 +50,40 @@ void UMSFDiscordAuthenticationService::Login(const FMSFLoginOptions& Options)
 		return;
 	}
 
+	if (Options.ExternalAuthType == TEXT("provisional:eos"))
+	{
+		if (Options.ExternalAuthToken.IsEmpty())
+		{
+			UE_LOG(LogMSFDiscord, Error,
+				TEXT("MSFDiscordAuthenticationService: ExternalAuthToken is required for provisional account login"));
+			OnLoginComplete.Broadcast(FMSFLoginResult::MakeFail(
+				EMSFServiceType::Discord, TEXT("ExternalAuthToken is required for provisional account login")));
+			return;
+		}
+
+		bPendingLogin = true;
+
+		if (!bIsStatusDelegateBound)
+		{
+			Discord->OnStatusChanged.AddDynamic(this, &UMSFDiscordAuthenticationService::OnStatusChanged);
+			bIsStatusDelegateBound = true;
+		}
+
+		UE_LOG(LogMSFDiscord, Log,
+			TEXT("MSFDiscordAuthenticationService: Requesting provisional token with EOS identity"));
+
+		const int64 AppId = UDiscordPartnerSDKSettings::Get()->GetApplicationIdInt64();
+
+		Discord->Client->GetProvisionalToken(
+			AppId,
+			EDiscordAuthenticationExternalAuthType::EpicOnlineServicesAccessToken,
+			Options.ExternalAuthToken,
+			FDiscordClientTokenExchangeCallback::CreateUObject(
+				this, &UMSFDiscordAuthenticationService::OnProvisionalTokenReceived)
+		);
+		return;
+	}
+
 	if (!bIsStatusDelegateBound)
 	{
 		Discord->OnStatusChanged.AddDynamic(this, &UMSFDiscordAuthenticationService::OnStatusChanged);
@@ -101,6 +135,54 @@ void UMSFDiscordAuthenticationService::Logout()
 	bPendingLogout = true;
 
 	Discord->Client->Disconnect();
+}
+
+void UMSFDiscordAuthenticationService::OnProvisionalTokenReceived(UDiscordClientResult* Result, FString AccessToken,
+	FString RefreshToken, EDiscordAuthorizationTokenType TokenType, int32 ExpiresIn, FString Scope)
+{
+	if (!Result->Successful())
+	{
+		UE_LOG(LogMSFDiscord, Error, TEXT("MSFDiscordAuthenticationService: Provisional token failed: %s"),
+			*Result->Error());
+		bPendingLogin = false;
+		CleanupDelegates();
+		OnLoginComplete.Broadcast(FMSFLoginResult::MakeFail(EMSFServiceType::Discord, Result->Error()));
+		return;
+	}
+
+	UE_LOG(LogMSFDiscord, Log, TEXT("MSFDiscordAuthenticationService: Provisional token received"));
+
+	CachedAccessToken = AccessToken;
+
+	UDiscordLocalPlayerSubsystem* Discord = GetDiscordSubsystem();
+	if (!Discord || !Discord->Client)
+	{
+		bPendingLogin = false;
+		CleanupDelegates();
+		OnLoginComplete.Broadcast(FMSFLoginResult::MakeFail(
+			EMSFServiceType::Discord, TEXT("Discord client lost after provisional token received")));
+		return;
+	}
+
+	Discord->Client->UpdateToken(
+		TokenType, AccessToken,
+		FDiscordClientUpdateTokenCallback::CreateLambda([this](UDiscordClientResult* UpdateResult)
+		{
+			if (UpdateResult->Successful())
+			{
+				GetDiscordSubsystem()->Client->Connect();
+			}
+			else
+			{
+				UE_LOG(LogMSFDiscord, Error, TEXT("MSFDiscordAuthenticationService: Token update failed: %s"),
+					*UpdateResult->Error());
+				bPendingLogin = false;
+				CleanupDelegates();
+				OnLoginComplete.Broadcast(FMSFLoginResult::MakeFail(
+					EMSFServiceType::Discord, UpdateResult->Error()));
+			}
+		})
+	);
 }
 
 void UMSFDiscordAuthenticationService::OnAuthorizeCompleted(UDiscordClientResult* Result, FString Code,

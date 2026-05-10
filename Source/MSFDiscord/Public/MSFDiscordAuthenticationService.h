@@ -33,6 +33,8 @@ private:
 	void OnAuthorizeCompleted(UDiscordClientResult* Result, FString Code, FString RedirectUri);
 	void OnTokenExchange(UDiscordClientResult* Result, FString AccessToken, FString RefreshToken,
 	                     EDiscordAuthorizationTokenType TokenType, int32 ExpiresIn, FString Scope);
+	void OnProvisionalTokenReceived(UDiscordClientResult* Result, FString AccessToken, FString RefreshToken,
+									EDiscordAuthorizationTokenType TokenType, int32 ExpiresIn, FString Scope);
 
 	UDiscordLocalPlayerSubsystem* GetDiscordSubsystem() const;
 	void CleanupDelegates();

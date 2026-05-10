@@ -101,6 +101,10 @@ void UMSFEOSAuthenticationService::OnEOSLoginComplete(int32 LocalUserNum, bool b
 		CurrentUser.UserId = FMSFUserId(EMSFServiceType::EOS, UserId.ToString());
 		CurrentUser.DisplayName = IdentityInterface->GetPlayerNickname(LocalUserNum);
 		Result.UserInfo = CurrentUser;
+		if (TSharedPtr<FUserOnlineAccount> UserAccount = IdentityInterface->GetUserAccount(UserId))
+		{
+			Result.AuthToken = UserAccount->GetAccessToken();
+		}
 		UE_LOG(LogMSFEOS, Log, TEXT("MSFEOSAuthenticationService: Login successful. User: %s"),
 		       *CurrentUser.DisplayName);
 	}
