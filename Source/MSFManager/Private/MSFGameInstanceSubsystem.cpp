@@ -6,6 +6,7 @@
 #include "MSFDiscordAuthenticationService.h"
 #include "MSFDiscordPresenceService.h"
 #include "MSFDiscordSessionService.h"
+#include "MSFDiscordVoiceService.h"
 #include "MSFEOSAuthenticationService.h"
 #include "MSFEOSPresenceService.h"
 #include "MSFEOSSessionService.h"
@@ -113,6 +114,10 @@ void UMSFGameInstanceSubsystem::InitializeServices()
 		UMSFDiscordSessionService* DiscordSessionService = NewObject<UMSFDiscordSessionService>(this);
 		DiscordSessionService->Initialize();
 		ServiceRegistry->RegisterService(EMSFServiceType::Discord, EMSFServiceCategory::Session, DiscordSessionService);
+		DiscordSessionService->GetOnJoinSessionCompleteDelegate().AddUObject(
+			this, &UMSFGameInstanceSubsystem::HandleJoinSessionComplete);
+		DiscordSessionService->GetOnSessionInviteReceivedDelegate().AddUObject(
+			this, &UMSFGameInstanceSubsystem::HandleSessionInviteReceived);
 
 		DiscordSessionService->GetOnLobbyMembersChangedDelegate().AddLambda(
 		[this](int32 CurrentSize, int32 MaxSize)
@@ -131,6 +136,10 @@ void UMSFGameInstanceSubsystem::InitializeServices()
 		UMSFDiscordPresenceService* DiscordPresenceService = NewObject<UMSFDiscordPresenceService>(this);
 		DiscordPresenceService->Initialize();
 		ServiceRegistry->RegisterService(EMSFServiceType::Discord, EMSFServiceCategory::Presence, DiscordPresenceService);
+	
+		UMSFDiscordVoiceService* DiscordVoiceService = NewObject<UMSFDiscordVoiceService>(this);
+		DiscordVoiceService->Initialize();
+		ServiceRegistry->RegisterService(EMSFServiceType::Discord, EMSFServiceCategory::Voice, DiscordVoiceService);
 	}
 
 	if (!ServiceRegistry->HasAnyService())
@@ -341,6 +350,70 @@ void UMSFGameInstanceSubsystem::ClearPresence(EMSFServiceType ServiceType)
 	Service->ClearPresence();
 }
 
+void UMSFGameInstanceSubsystem::JoinVoice(EMSFServiceType ServiceType, FMSFVoiceOptions Options)
+{
+    UObject* ServiceObject = ServiceRegistry->GetService(ServiceType, EMSFServiceCategory::Voice);
+    if (!ServiceObject)
+    {
+        UE_LOG(LogMSF, Warning, TEXT("MSFGameInstanceSubsystem: No voice service registered for type %d"),
+               static_cast<int32>(ServiceType));
+        OnJoinVoiceComplete.Broadcast(FMSFVoiceResult::MakeFail(ServiceType,
+            TEXT("Voice service not available or not enabled in project settings.")));
+        return;
+    }
+
+    IMSFVoiceInterface* Service = Cast<IMSFVoiceInterface>(ServiceObject);
+    Service->GetOnJoinVoiceCompleteDelegate().RemoveAll(this);
+    Service->GetOnJoinVoiceCompleteDelegate().AddUObject(
+        this, &UMSFGameInstanceSubsystem::HandleJoinVoiceComplete);
+    Service->JoinVoice(Options);
+}
+
+void UMSFGameInstanceSubsystem::LeaveVoice(EMSFServiceType ServiceType, FName SessionName)
+{
+    UObject* ServiceObject = ServiceRegistry->GetService(ServiceType, EMSFServiceCategory::Voice);
+    if (!ServiceObject)
+    {
+        UE_LOG(LogMSF, Warning, TEXT("MSFGameInstanceSubsystem: No voice service registered for type %d"),
+               static_cast<int32>(ServiceType));
+        OnLeaveVoiceComplete.Broadcast(FMSFVoiceResult::MakeFail(ServiceType,
+            TEXT("Voice service not available or not enabled in project settings.")));
+        return;
+    }
+
+    IMSFVoiceInterface* Service = Cast<IMSFVoiceInterface>(ServiceObject);
+    Service->GetOnLeaveVoiceCompleteDelegate().RemoveAll(this);
+    Service->GetOnLeaveVoiceCompleteDelegate().AddUObject(
+        this, &UMSFGameInstanceSubsystem::HandleLeaveVoiceComplete);
+    Service->LeaveVoice(SessionName);
+}
+
+void UMSFGameInstanceSubsystem::SetVoiceMuted(EMSFServiceType ServiceType, bool bMuted)
+{
+    UObject* ServiceObject = ServiceRegistry->GetService(ServiceType, EMSFServiceCategory::Voice);
+    if (!ServiceObject)
+    {
+        UE_LOG(LogMSF, Warning, TEXT("MSFGameInstanceSubsystem: No voice service registered for type %d"),
+               static_cast<int32>(ServiceType));
+        return;
+    }
+
+    Cast<IMSFVoiceInterface>(ServiceObject)->SetMuted(bMuted);
+}
+
+void UMSFGameInstanceSubsystem::SetVoiceDeafened(EMSFServiceType ServiceType, bool bDeafened)
+{
+    UObject* ServiceObject = ServiceRegistry->GetService(ServiceType, EMSFServiceCategory::Voice);
+    if (!ServiceObject)
+    {
+        UE_LOG(LogMSF, Warning, TEXT("MSFGameInstanceSubsystem: No voice service registered for type %d"),
+               static_cast<int32>(ServiceType));
+        return;
+    }
+
+    Cast<IMSFVoiceInterface>(ServiceObject)->SetDeafened(bDeafened);
+}
+
 void UMSFGameInstanceSubsystem::HandleCreateSessionComplete(const FMSFSessionResult& Result)
 {
 	OnCreateSessionComplete.Broadcast(Result);
@@ -394,4 +467,14 @@ void UMSFGameInstanceSubsystem::HandleUpdatePresenceComplete(const FMSFPresenceR
 void UMSFGameInstanceSubsystem::HandleClearPresenceComplete(const FMSFPresenceResult& Result)
 {
 	OnClearPresenceComplete.Broadcast(Result);
+}
+
+void UMSFGameInstanceSubsystem::HandleJoinVoiceComplete(const FMSFVoiceResult& Result)
+{
+	OnJoinVoiceComplete.Broadcast(Result);
+}
+
+void UMSFGameInstanceSubsystem::HandleLeaveVoiceComplete(const FMSFVoiceResult& Result)
+{
+	OnLeaveVoiceComplete.Broadcast(Result);
 }

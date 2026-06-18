@@ -17,6 +17,8 @@ void UMSFDiscordSessionService::Shutdown()
 	{
 		Discord->OnActivityInvite.RemoveDynamic(this, &UMSFDiscordSessionService::OnDiscordActivityInvite);
 		Discord->OnActivityJoin.RemoveDynamic(this, &UMSFDiscordSessionService::OnDiscordActivityJoin);
+		Discord->OnLobbyMemberAdded.RemoveDynamic(this, &UMSFDiscordSessionService::OnLobbyMemberAdded);
+		Discord->OnLobbyMemberRemoved.RemoveDynamic(this, &UMSFDiscordSessionService::OnLobbyMemberRemoved);
 	}
 
 	PendingDiscordInvites.Empty();

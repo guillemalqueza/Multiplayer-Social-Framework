@@ -21,6 +21,9 @@ DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnMSFSessionInviteReceivedDynamic, 
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnMSFPresenceCompleteDynamic, const FMSFPresenceResult&, Result);
 
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnMSFJoinVoiceCompleteDynamic, const FMSFVoiceResult&, Result);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnMSFLeaveVoiceCompleteDynamic, const FMSFVoiceResult&, Result);
+
 /**
  * 
  */
@@ -113,6 +116,24 @@ public:
 	UPROPERTY(BlueprintAssignable, Category = "MSF|Presence")
 	FOnMSFPresenceCompleteDynamic OnClearPresenceComplete;
 
+	UFUNCTION(BlueprintCallable, Category = "MSF|Voice")
+	void JoinVoice(EMSFServiceType ServiceType, FMSFVoiceOptions Options);
+
+	UFUNCTION(BlueprintCallable, Category = "MSF|Voice")
+	void LeaveVoice(EMSFServiceType ServiceType, FName SessionName);
+
+	UFUNCTION(BlueprintCallable, Category = "MSF|Voice")
+	void SetVoiceMuted(EMSFServiceType ServiceType, bool bMuted);
+
+	UFUNCTION(BlueprintCallable, Category = "MSF|Voice")
+	void SetVoiceDeafened(EMSFServiceType ServiceType, bool bDeafened);
+	
+	UPROPERTY(BlueprintAssignable, Category = "MSF|Voice")
+	FOnMSFJoinVoiceCompleteDynamic OnJoinVoiceComplete;
+
+	UPROPERTY(BlueprintAssignable, Category = "MSF|Voice")
+	FOnMSFLeaveVoiceCompleteDynamic OnLeaveVoiceComplete;
+
 protected:
 	UPROPERTY()
 	TObjectPtr<UMSFServiceRegistry> ServiceRegistry;
@@ -139,6 +160,9 @@ private:
 
 	void HandleUpdatePresenceComplete(const FMSFPresenceResult& Result);
 	void HandleClearPresenceComplete(const FMSFPresenceResult& Result);
+
+	void HandleJoinVoiceComplete(const FMSFVoiceResult& Result);
+	void HandleLeaveVoiceComplete(const FMSFVoiceResult& Result);
 
 	FMSFPresenceOptions CachedDiscordPresenceOptions;
 };

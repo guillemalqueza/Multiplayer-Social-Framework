@@ -19,6 +19,7 @@ enum class EMSFServiceCategory : uint8
 	Authentication,
 	Session,
 	Presence,
+	Voice
 };
 
 USTRUCT()
@@ -342,6 +343,45 @@ struct MSFCORE_API FMSFPresenceResult
 	static FMSFPresenceResult MakeFail(EMSFServiceType Service, const FString& Msg)
 	{
 		FMSFPresenceResult Result;
+		Result.bWasSuccessful = false;
+		Result.ServiceUsed = Service;
+		Result.ErrorMessage = Msg;
+		return Result;
+	}
+};
+
+USTRUCT(BlueprintType)
+struct MSFCORE_API FMSFVoiceOptions
+{
+	GENERATED_BODY()
+
+	UPROPERTY(BlueprintReadWrite, Category = "MSF|Voice")
+	FName SessionName = NAME_GameSession;
+
+	UPROPERTY(BlueprintReadWrite, Category = "MSF|Voice")
+	bool bMuted = false;
+
+	UPROPERTY(BlueprintReadWrite, Category = "MSF|Voice")
+	bool bDeafened = false;
+};
+
+USTRUCT(BlueprintType)
+struct MSFCORE_API FMSFVoiceResult
+{
+	GENERATED_BODY()
+
+	UPROPERTY(BlueprintReadOnly, Category = "MSF|Voice")
+	bool bWasSuccessful = false;
+
+	UPROPERTY(BlueprintReadOnly, Category = "MSF|Voice")
+	EMSFServiceType ServiceUsed = EMSFServiceType::None;
+
+	UPROPERTY(BlueprintReadOnly, Category = "MSF|Voice")
+	FString ErrorMessage;
+
+	static FMSFVoiceResult MakeFail(EMSFServiceType Service, const FString& Msg)
+	{
+		FMSFVoiceResult Result;
 		Result.bWasSuccessful = false;
 		Result.ServiceUsed = Service;
 		Result.ErrorMessage = Msg;
