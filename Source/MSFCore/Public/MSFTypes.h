@@ -19,7 +19,8 @@ enum class EMSFServiceCategory : uint8
 	Authentication,
 	Session,
 	Presence,
-	Voice
+	Voice,
+	Friends,
 };
 
 USTRUCT()
@@ -428,5 +429,89 @@ enum class EMSFVoiceCallStatus : uint8
 	Connected,
 	Reconnecting,
 	Error
+};
+
+USTRUCT(BlueprintType)
+struct FMSFEOSFriendInfo
+{
+	GENERATED_BODY()
+
+	UPROPERTY(BlueprintReadOnly, Category = "MSF|Friends")
+	FString DisplayName;
+
+	UPROPERTY(BlueprintReadOnly, Category = "MSF|Friends")
+	FString UniqueNetIdStr;
+};
+
+UENUM(BlueprintType)
+enum class EMSFFriendStatus : uint8
+{
+	Offline,
+	Online,
+	Idle,
+	DoNotDisturb,
+	PlayingThisGame,
+	PlayingOtherGame
+};
+
+UENUM(BlueprintType)
+enum class EMSFFriendRelationship : uint8
+{
+	None,
+	Friend,
+	PendingIncoming,
+	PendingOutgoing,
+	Blocked
+};
+
+USTRUCT(BlueprintType)
+struct MSFCORE_API FMSFFriendInfo
+{
+	GENERATED_BODY()
+
+	UPROPERTY(BlueprintReadOnly, Category = "MSF|Friends")
+	FMSFUserId UserId;
+
+	UPROPERTY(BlueprintReadOnly, Category = "MSF|Friends")
+	FString DisplayName;
+
+	UPROPERTY(BlueprintReadOnly, Category = "MSF|Friends")
+	FString Username;
+
+	UPROPERTY(BlueprintReadOnly, Category = "MSF|Friends")
+	FString AvatarUrl;
+
+	UPROPERTY(BlueprintReadOnly, Category = "MSF|Friends")
+	EMSFFriendStatus Status = EMSFFriendStatus::Offline;
+
+	UPROPERTY(BlueprintReadOnly, Category = "MSF|Friends")
+	EMSFFriendRelationship Relationship = EMSFFriendRelationship::None;
+
+	UPROPERTY(BlueprintReadOnly, Category = "MSF|Friends")
+	bool bIsProvisional = false;
+};
+
+USTRUCT(BlueprintType)
+struct MSFCORE_API FMSFFriendActionResult
+{
+	GENERATED_BODY()
+
+	UPROPERTY(BlueprintReadOnly, Category = "MSF|Friends")
+	bool bWasSuccessful = false;
+
+	UPROPERTY(BlueprintReadOnly, Category = "MSF|Friends")
+	EMSFServiceType ServiceUsed = EMSFServiceType::None;
+
+	UPROPERTY(BlueprintReadOnly, Category = "MSF|Friends")
+	FString ErrorMessage;
+
+	static FMSFFriendActionResult MakeFail(EMSFServiceType Service, const FString& Msg)
+	{
+		FMSFFriendActionResult Result;
+		Result.bWasSuccessful = false;
+		Result.ServiceUsed = Service;
+		Result.ErrorMessage = Msg;
+		return Result;
+	}
 };
 
