@@ -15,7 +15,8 @@ public class MSFEOS : ModuleRules
 				"MSFCore",
 				"OnlineSubsystem",
 				"OnlineSubsystemEOS",
-				"OnlineSubsystemUtils"
+				"OnlineSubsystemUtils",
+				"VoiceChat"
 			}
 		);
 
@@ -23,7 +24,8 @@ public class MSFEOS : ModuleRules
 			new string[]
 			{
 				"CoreUObject",
-				"Engine"
+				"Engine",
+				"AndroidPermission"
 			}
 		);
 	}

@@ -43,6 +43,11 @@
 			"Optional": true
 		},
 		{
+			"Name": "EOSVoiceChat",
+			"Enabled": true,
+			"Optional": true
+		},
+		{
 			"Name": "DiscordPartnerSDK",
 			"Enabled": true,
 			"Optional": true

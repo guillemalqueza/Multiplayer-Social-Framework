@@ -21,7 +21,8 @@ public class MSFDiscord : ModuleRules
 			new string[]
 			{
 				"CoreUObject",
-				"Engine"
+				"Engine",
+				"AndroidPermission"
 			}
 		);
 	}

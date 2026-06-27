@@ -388,3 +388,45 @@ struct MSFCORE_API FMSFVoiceResult
 		return Result;
 	}
 };
+
+USTRUCT(BlueprintType)
+struct MSFCORE_API FMSFAudioDeviceInfo
+{
+	GENERATED_BODY()
+
+	UPROPERTY(BlueprintReadOnly, Category = "MSF|Voice")
+	FString DeviceId;
+
+	UPROPERTY(BlueprintReadOnly, Category = "MSF|Voice")
+	FString DisplayName;
+};
+
+USTRUCT(BlueprintType)
+struct MSFCORE_API FMSFAdvancedVoiceSettings
+{
+	GENERATED_BODY()
+
+	UPROPERTY(BlueprintReadWrite, Category = "MSF|Voice")
+	bool bEnableNoiseSuppression = true;
+
+	UPROPERTY(BlueprintReadWrite, Category = "MSF|Voice")
+	bool bEnableEchoCancellation = true;
+
+	UPROPERTY(BlueprintReadWrite, Category = "MSF|Voice")
+	bool bEnableAutomaticGainControl = true;
+	
+	UPROPERTY(BlueprintReadWrite, Category = "MSF|Voice")
+	bool bEnableHighQualityNoiseCancellation = false;
+};
+
+UENUM(BlueprintType)
+enum class EMSFVoiceCallStatus : uint8
+{
+	Disconnected,
+	Joining,
+	Connecting,
+	Connected,
+	Reconnecting,
+	Error
+};
+
