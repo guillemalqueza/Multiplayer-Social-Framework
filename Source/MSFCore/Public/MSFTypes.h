@@ -21,6 +21,7 @@ enum class EMSFServiceCategory : uint8
 	Presence,
 	Voice,
 	Friends,
+	Chat
 };
 
 USTRUCT()
@@ -515,3 +516,23 @@ struct MSFCORE_API FMSFFriendActionResult
 	}
 };
 
+USTRUCT(BlueprintType)
+struct MSFCORE_API FMSFChatMessage
+{
+	GENERATED_BODY()
+
+	UPROPERTY(BlueprintReadOnly, Category = "MSF|Chat")
+	FString MessageId;
+
+	UPROPERTY(BlueprintReadOnly, Category = "MSF|Chat")
+	FString SenderId;
+
+	UPROPERTY(BlueprintReadOnly, Category = "MSF|Chat")
+	FString ChannelId;
+
+	UPROPERTY(BlueprintReadOnly, Category = "MSF|Chat")
+	FString Content;
+
+	UPROPERTY(BlueprintReadOnly, Category = "MSF|Chat")
+	bool bIsLobbyMessage = false;
+};

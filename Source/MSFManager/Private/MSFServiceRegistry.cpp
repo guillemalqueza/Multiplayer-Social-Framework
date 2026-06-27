@@ -8,6 +8,7 @@
 #include "Interfaces/MSFSessionInterface.h"
 #include "Interfaces/MSFVoiceInterface.h"
 #include "MSFLog.h"
+#include "Interfaces/MSFChatInterface.h"
 #include "Interfaces/MSFFriendsInterface.h"
 
 bool UMSFServiceRegistry::ValidateInterface(EMSFServiceCategory Category, UObject* ServiceInstance)
@@ -26,6 +27,8 @@ bool UMSFServiceRegistry::ValidateInterface(EMSFServiceCategory Category, UObjec
 		return ServiceInstance->Implements<UMSFVoiceInterface>();
 	case EMSFServiceCategory::Friends:
 		return ServiceInstance->Implements<UMSFFriendsInterface>();
+	case EMSFServiceCategory::Chat:
+		return ServiceInstance->Implements<UMSFChatInterface>();
 	default:
 		return false;
 	}
@@ -98,6 +101,12 @@ void UMSFServiceRegistry::Shutdown()
 			break;
 		case EMSFServiceCategory::Friends:
 			if (IMSFFriendsInterface* Service = Cast<IMSFFriendsInterface>(Pair.Value))
+			{
+				Service->Shutdown();
+			}
+			break;
+		case EMSFServiceCategory::Chat:
+			if (IMSFChatInterface* Service = Cast<IMSFChatInterface>(Pair.Value))
 			{
 				Service->Shutdown();
 			}
