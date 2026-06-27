@@ -9,6 +9,8 @@
 #include "Interfaces/MSFSessionInterface.h"
 #include "MSFEOSSessionService.generated.h"
 
+DECLARE_MULTICAST_DELEGATE_OneParam(FOnSessionUserInviteAcceptedInternal, const FMSFJoinSessionOptions&);
+
 /**
  * 
  */
@@ -34,6 +36,7 @@ public:
 	virtual void AcceptInvite(const FMSFSessionInvite& Invite) override;
 	//~ End IMSFSessionInterface
  
+	FOnSessionUserInviteAcceptedInternal OnSessionUserInviteAcceptedInternal;
 private:
 	IOnlineSessionPtr GetSessionInterface() const;
 
@@ -51,6 +54,8 @@ private:
 	void OnInviteReceived(const FUniqueNetId& UserId, const FUniqueNetId& FromId, const FString& AppId,
 		const FOnlineSessionSearchResult& InviteResult);
 
+	void OnSessionUserInviteAccepted(const bool bWasSuccessful, const int32 ControllerId, FUniqueNetIdPtr UserId, const FOnlineSessionSearchResult& InviteResult);
+
 	FDelegateHandle CreateSessionDelegateHandle;
 	FDelegateHandle StartSessionDelegateHandle;
 	FDelegateHandle EndSessionDelegateHandle;
@@ -60,6 +65,8 @@ private:
 
 	FDelegateHandle InviteReceivedHandle;
 	TArray<FOnlineSessionSearchResult> PendingInvites;
+		
+	FDelegateHandle SessionUserInviteAcceptedDelegateHandle;
 
 	TSharedPtr<FOnlineSessionSearch> SessionSearch;
 

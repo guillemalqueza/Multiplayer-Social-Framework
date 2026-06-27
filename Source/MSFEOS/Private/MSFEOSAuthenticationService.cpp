@@ -41,6 +41,7 @@ void UMSFEOSAuthenticationService::Login(const FMSFLoginOptions& Options)
 		UE_LOG(LogMSFEOS, Error, TEXT("MSFEOSAuthenticationService: Identity interface not available"));
 		FMSFLoginResult FailResult;
 		FailResult.bWasSuccessful = false;
+		FailResult.LocalUserNum = LocalUserIndex;
 		FailResult.ServiceUsed = EMSFServiceType::EOS;
 		FailResult.ErrorMessage = TEXT("EOS identity interface not available");
 		OnLoginComplete.Broadcast(FailResult);
@@ -61,6 +62,7 @@ void UMSFEOSAuthenticationService::Login(const FMSFLoginOptions& Options)
 		bIsLoggedIn = true;
 		FMSFLoginResult SuccessResult;
 		SuccessResult.bWasSuccessful = true;
+		SuccessResult.LocalUserNum = LocalUserIndex;
 		SuccessResult.ServiceUsed = EMSFServiceType::EOS;
 		SuccessResult.UserInfo = CurrentUser;
 		OnLoginComplete.Broadcast(SuccessResult);
@@ -94,6 +96,7 @@ void UMSFEOSAuthenticationService::OnEOSLoginComplete(int32 LocalUserNum, bool b
 
 	FMSFLoginResult Result;
 	Result.bWasSuccessful = bWasSuccessful;
+	Result.LocalUserNum = LocalUserNum;
 	Result.ServiceUsed = EMSFServiceType::EOS;
 
 	if (bWasSuccessful && IdentityInterface.IsValid())
@@ -128,7 +131,12 @@ void UMSFEOSAuthenticationService::Logout()
 	if (!bIsLoggedIn)
 	{
 		UE_LOG(LogMSFEOS, Warning, TEXT("MSFEOSAuthenticationService: Cannot logout, user is not logged in"));
-		OnLogoutComplete.Broadcast(false);
+
+		FMSFLogoutResult FailResult;
+		FailResult.bWasSuccessful = false;
+		FailResult.LocalUserNum = LocalUserIndex;
+		FailResult.ServiceUsed = EMSFServiceType::EOS;
+		OnLogoutComplete.Broadcast(FailResult);
 		return;
 	}
 
@@ -140,7 +148,12 @@ void UMSFEOSAuthenticationService::Logout()
 	if (!IdentityInterface.IsValid())
 	{
 		UE_LOG(LogMSFEOS, Error, TEXT("MSFEOSAuthenticationService: Identity interface not available"));
-		OnLogoutComplete.Broadcast(false);
+
+		FMSFLogoutResult FailResult;
+		FailResult.bWasSuccessful = false;
+		FailResult.LocalUserNum = LocalUserIndex;
+		FailResult.ServiceUsed = EMSFServiceType::EOS;
+		OnLogoutComplete.Broadcast(FailResult);
 		return;
 	}
 
@@ -169,6 +182,12 @@ void UMSFEOSAuthenticationService::OnEOSLogoutComplete(int32 LocalUserNum, bool 
 	}
 
 	UE_LOG(LogMSFEOS, Log, TEXT("MSFEOSAuthenticationService: Logout %s"),
-	       bWasSuccessful ? TEXT("successful") : TEXT("failed"));
-	OnLogoutComplete.Broadcast(bWasSuccessful);
+		bWasSuccessful ? TEXT("successful") : TEXT("failed"));
+
+	FMSFLogoutResult LogoutResult;
+	LogoutResult.bWasSuccessful = bWasSuccessful;
+	LogoutResult.LocalUserNum = LocalUserNum;
+	LogoutResult.ServiceUsed = EMSFServiceType::EOS;
+
+	OnLogoutComplete.Broadcast(LogoutResult);
 }

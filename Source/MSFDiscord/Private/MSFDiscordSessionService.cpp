@@ -12,14 +12,7 @@ void UMSFDiscordSessionService::Initialize()
 
 void UMSFDiscordSessionService::Shutdown()
 {
-	UDiscordLocalPlayerSubsystem* Discord = GetDiscordSubsystem();
-	if (Discord)
-	{
-		Discord->OnActivityInvite.RemoveDynamic(this, &UMSFDiscordSessionService::OnDiscordActivityInvite);
-		Discord->OnActivityJoin.RemoveDynamic(this, &UMSFDiscordSessionService::OnDiscordActivityJoin);
-		Discord->OnLobbyMemberAdded.RemoveDynamic(this, &UMSFDiscordSessionService::OnLobbyMemberAdded);
-		Discord->OnLobbyMemberRemoved.RemoveDynamic(this, &UMSFDiscordSessionService::OnLobbyMemberRemoved);
-	}
+	UnbindDiscordCallbacks();
 
 	PendingDiscordInvites.Empty();
 	IMSFSessionInterface::Shutdown();
@@ -271,13 +264,23 @@ void UMSFDiscordSessionService::OnDiscordActivityJoin(FString Secret)
 {
 	UE_LOG(LogMSFDiscord, Log, TEXT("MSFDiscordSessionService: ActivityJoin fired. Secret='%s'"), *Secret);
 
-	UDiscordLocalPlayerSubsystem* Discord = GetDiscordSubsystem();
-	if (!Discord || !Discord->Client)
+	bool bIsPlayerLoggedIn = false; 
+
+	if (!bIsPlayerLoggedIn)
 	{
-		OnJoinSessionCompleteDelegate.Broadcast(
-			FMSFSessionResult::MakeFail(EMSFServiceType::Discord, TEXT("Discord client not available")));
+		UE_LOG(LogMSFDiscord, Log,
+			TEXT("MSFDiscordSessionService: Player is not logged in. Saving secret until after login."));
+		PendingJoinSecret = Secret;
 		return;
 	}
+
+	JoinLobbyWithSecret(Secret);
+}
+
+void UMSFDiscordSessionService::JoinLobbyWithSecret(FString Secret)
+{
+	UDiscordLocalPlayerSubsystem* Discord = GetDiscordSubsystem();
+	if (!Discord || !Discord->Client) return;
 
 	Discord->Client->CreateOrJoinLobby(
 		Secret,
@@ -287,21 +290,27 @@ void UMSFDiscordSessionService::OnDiscordActivityJoin(FString Secret)
 				if (!Result->Successful())
 				{
 					UE_LOG(LogMSFDiscord, Error,
-					       TEXT("MSFDiscordSessionService: ActivityJoin lobby failed: %s"), *Result->Error());
-					OnJoinSessionCompleteDelegate.Broadcast(
-						FMSFSessionResult::MakeFail(EMSFServiceType::Discord, Result->Error()));
+						TEXT("MSFDiscordSessionService: JoinSession failed: %s"), *Result->Error());
 					return;
 				}
 
 				UE_LOG(LogMSFDiscord, Log,
-				       TEXT("MSFDiscordSessionService: ActivityJoin lobby joined. Id=%llu"), LobbyId.Value);
-
-				FMSFSessionResult Res;
-				Res.bWasSuccessful = true;
-				Res.ServiceUsed = EMSFServiceType::Discord;
-				OnJoinSessionCompleteDelegate.Broadcast(Res);
+					TEXT("MSFDiscordSessionService: Joined lobby successfully after login. Id=%llu"), LobbyId.Value);
 			})
 	);
+}
+
+void UMSFDiscordSessionService::CheckAndProcessPendingInvite()
+{
+	if (!PendingJoinSecret.IsEmpty())
+	{
+		UE_LOG(LogMSFDiscord, Log, TEXT("MSFDiscordSessionService: Processing pending Discord invite"));
+		FString SecretToUse = PendingJoinSecret;
+
+		PendingJoinSecret.Empty(); 
+		
+		JoinLobbyWithSecret(SecretToUse);
+	}
 }
 
 void UMSFDiscordSessionService::LeaveLobbyInternal(FOnMSFSessionComplete& Delegate, const TCHAR* ActionName) const
@@ -370,12 +379,15 @@ void UMSFDiscordSessionService::BindDiscordCallbacks()
 {
 	UDiscordLocalPlayerSubsystem* Discord = GetDiscordSubsystem();
 	if (!Discord) return;
+	
+	UnbindDiscordCallbacks();
 
 	Discord->OnActivityInvite.AddDynamic(this, &UMSFDiscordSessionService::OnDiscordActivityInvite);
 	Discord->OnActivityJoin.AddDynamic(this, &UMSFDiscordSessionService::OnDiscordActivityJoin);
 	Discord->OnLobbyMemberAdded.AddDynamic(this, &UMSFDiscordSessionService::OnLobbyMemberAdded);
 	Discord->OnLobbyMemberRemoved.AddDynamic(this, &UMSFDiscordSessionService::OnLobbyMemberRemoved);
 
+#if !PLATFORM_ANDROID
 	if (Discord->Client)
 	{
 		const int64 AppId = UDiscordPartnerSDKSettings::Get()->GetApplicationIdInt64();
@@ -384,6 +396,18 @@ void UMSFDiscordSessionService::BindDiscordCallbacks()
 		UE_LOG(LogMSFDiscord, Log, TEXT("MSFDiscordSessionService: RegisterLaunchCommand '%s' -> %s"),
 			   *ExecutablePath, bRegistered ? TEXT("OK") : TEXT("FAILED"));
 	}
+#endif
+}
+
+void UMSFDiscordSessionService::UnbindDiscordCallbacks()
+{
+	UDiscordLocalPlayerSubsystem* Discord = GetDiscordSubsystem();
+	if (!Discord) return;
+
+	Discord->OnActivityInvite.RemoveDynamic(this, &UMSFDiscordSessionService::OnDiscordActivityInvite);
+	Discord->OnActivityJoin.RemoveDynamic(this, &UMSFDiscordSessionService::OnDiscordActivityJoin);
+	Discord->OnLobbyMemberAdded.RemoveDynamic(this, &UMSFDiscordSessionService::OnLobbyMemberAdded);
+	Discord->OnLobbyMemberRemoved.RemoveDynamic(this, &UMSFDiscordSessionService::OnLobbyMemberRemoved);
 }
 
 void UMSFDiscordSessionService::OnLobbyMemberAdded(FDiscordUniqueID LobbyId, FDiscordUniqueID UserId)

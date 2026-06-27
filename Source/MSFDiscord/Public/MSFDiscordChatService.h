@@ -28,7 +28,7 @@ public:
 	virtual void RequestDirectMessageHistory(const FString& RecipientId, int32 Limit = 50) override;
 	virtual void EditMessage(const FString& RecipientId, const FString& MessageId, const FString& NewContent) override;
 	virtual void DeleteMessage(const FString& RecipientId, const FString& MessageId) override;
-	virtual void OpenMessageInDiscordApp(const FString& MessageId) override;
+	virtual void OpenMessageInApp(const FString& MessageId) override;
 	
 	virtual void SetChatVisible(bool bIsVisible) override;
 

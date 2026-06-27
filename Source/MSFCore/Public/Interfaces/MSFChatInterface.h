@@ -32,7 +32,7 @@ public:
     virtual void RequestDirectMessageHistory(const FString& RecipientId, int32 Limit = 50) = 0;
     virtual void EditMessage(const FString& RecipientId, const FString& MessageId, const FString& NewContent) = 0;
     virtual void DeleteMessage(const FString& RecipientId, const FString& MessageId) = 0;
-    virtual void OpenMessageInDiscordApp(const FString& MessageId) = 0;
+    virtual void OpenMessageInApp(const FString& MessageId) = 0;
 
     virtual void SetChatVisible(bool bIsVisible) = 0;
 

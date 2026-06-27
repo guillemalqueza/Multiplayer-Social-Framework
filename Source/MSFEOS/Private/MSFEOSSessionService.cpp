@@ -30,6 +30,9 @@ void UMSFEOSSessionService::Initialize()
 	{
 		InviteReceivedHandle = SessionInterface->AddOnSessionInviteReceivedDelegate_Handle(
 			FOnSessionInviteReceivedDelegate::CreateUObject(this, &UMSFEOSSessionService::OnInviteReceived));
+		
+		SessionUserInviteAcceptedDelegateHandle = SessionInterface->AddOnSessionUserInviteAcceptedDelegate_Handle(
+			FOnSessionUserInviteAcceptedDelegate::CreateUObject(this, &UMSFEOSSessionService::OnSessionUserInviteAccepted));
 	}
 }
 
@@ -45,6 +48,8 @@ void UMSFEOSSessionService::Shutdown()
 		SessionInterface->ClearOnFindSessionsCompleteDelegate_Handle(FindSessionsDelegateHandle);
 		SessionInterface->ClearOnJoinSessionCompleteDelegate_Handle(JoinSessionDelegateHandle);
 		SessionInterface->ClearOnSessionInviteReceivedDelegate_Handle(InviteReceivedHandle);
+		
+		SessionInterface->ClearOnSessionUserInviteAcceptedDelegate_Handle(SessionUserInviteAcceptedDelegateHandle);
 	}
 
 	SessionSearch.Reset();
@@ -87,7 +92,7 @@ void UMSFEOSSessionService::CreateSession(const FMSFCreateSessionOptions& Option
 	SessionSettings.bAntiCheatProtected = false;
 	SessionSettings.bUsesStats = false;
 	SessionSettings.bUseLobbiesIfAvailable = Options.bUsesPresence;
-	SessionSettings.bUseLobbiesVoiceChatIfAvailable = false;
+	SessionSettings.bUseLobbiesVoiceChatIfAvailable = Options.bUseLobbiesVoiceChatIfAvailable;
 
 	for (const auto& Pair : Options.CustomSettings)
 	{
@@ -527,6 +532,11 @@ void UMSFEOSSessionService::OnFindSessionsComplete(bool bWasSuccessful)
 		Info.OpenPublicConnections = SR.Session.NumOpenPublicConnections;
 		Info.MaxPublicConnections = SR.Session.SessionSettings.NumPublicConnections;
 		Info.PingInMs = SR.PingInMs;
+		
+		for (const auto& Kvp : SR.Session.SessionSettings.Settings)
+		{
+			Info.CustomSettings.Add(Kvp.Key.ToString(), Kvp.Value.Data.ToString());
+		}
 
 		FindResult.Sessions.Add(Info);
 	}
@@ -574,6 +584,37 @@ void UMSFEOSSessionService::OnJoinSessionComplete(FName SessionName, EOnJoinSess
 	Result.bWasSuccessful = true;
 	Result.ServiceUsed = EMSFServiceType::EOS;
 	Result.ConnectString = ConnectString;
+	
+	if (SessionInterface.IsValid())
+	{
+		if (FNamedOnlineSession* Session = SessionInterface->GetNamedSession(SessionName))
+		{
+			for (const auto& Kvp : Session->SessionSettings.Settings)
+			{
+				Result.CustomSettings.Add(Kvp.Key.ToString(), Kvp.Value.Data.ToString());
+			}
+		}
+	}
 
 	OnJoinSessionCompleteDelegate.Broadcast(Result);
+}
+
+void UMSFEOSSessionService::OnSessionUserInviteAccepted(const bool bWasSuccessful, const int32 ControllerId,
+	FUniqueNetIdPtr UserId, const FOnlineSessionSearchResult& InviteResult)
+{
+	if (!bWasSuccessful || !InviteResult.IsValid())
+	{
+		UE_LOG(LogMSFEOS, Error, TEXT("MSFEOSSessionService: Failed to process invite accepted from Overlay."));
+		return;
+	}
+
+	UE_LOG(LogMSFEOS, Log, TEXT("MSFEOSSessionService: Invite accepted from Overlay. Processing join."));
+
+	const int32 Handle = PendingInvites.Add(InviteResult);
+
+	FMSFJoinSessionOptions Options;
+	Options.SessionName = NAME_GameSession;
+	Options.SearchResultHandle = Handle;
+
+	OnSessionUserInviteAcceptedInternal.Broadcast(Options);
 }

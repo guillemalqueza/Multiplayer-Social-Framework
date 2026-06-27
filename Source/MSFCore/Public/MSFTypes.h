@@ -115,14 +115,42 @@ struct MSFCORE_API FMSFLoginResult
     UPROPERTY(BlueprintReadOnly, Category = "MSF|Authentication")
     FString ErrorMessage;
 
-    static FMSFLoginResult MakeFail(EMSFServiceType Service, const FString& Msg)
-    {
-        FMSFLoginResult Result;
-        Result.bWasSuccessful = false;
-        Result.ServiceUsed = Service;
-        Result.ErrorMessage = Msg;
-        return Result;
-    }
+    UPROPERTY(BlueprintReadOnly, Category = "MSF|Authentication")
+    int32 LocalUserNum = 0;
+
+	static FMSFLoginResult MakeFail(EMSFServiceType Service, const FString& Msg, int32 InLocalUserNum = 0)
+	{
+		FMSFLoginResult Result;
+		Result.bWasSuccessful = false;
+		Result.ServiceUsed = Service;
+		Result.ErrorMessage = Msg;
+		Result.LocalUserNum = InLocalUserNum;
+		return Result;
+	}
+};
+
+USTRUCT(BlueprintType)
+struct MSFCORE_API FMSFLogoutResult
+{
+	GENERATED_BODY()
+
+	UPROPERTY(BlueprintReadOnly, Category = "MSF|Authentication")
+	bool bWasSuccessful = false;
+
+	UPROPERTY(BlueprintReadOnly, Category = "MSF|Authentication")
+	int32 LocalUserNum = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "MSF|Authentication")
+	EMSFServiceType ServiceUsed = EMSFServiceType::None;
+
+	static FMSFLogoutResult MakeSuccess(EMSFServiceType Service, int32 InLocalUserNum = 0)
+	{
+		FMSFLogoutResult Res;
+		Res.bWasSuccessful = true;
+		Res.ServiceUsed = Service;
+		Res.LocalUserNum = InLocalUserNum;
+		return Res;
+	}
 };
 
 USTRUCT(BlueprintType)
@@ -153,6 +181,9 @@ struct MSFCORE_API FMSFCreateSessionOptions
 
 	UPROPERTY(BlueprintReadWrite, Category = "MSF|Session")
 	bool bIsDedicated = false;
+	
+	UPROPERTY(BlueprintReadWrite, Category = "MSF|Session")
+	bool bUseLobbiesVoiceChatIfAvailable = true;
 
 	UPROPERTY(BlueprintReadWrite, Category = "MSF|Session")
 	TMap<FString, FString> CustomSettings = {
@@ -191,6 +222,9 @@ struct MSFCORE_API FMSFSessionSearchResult
 
 	UPROPERTY(BlueprintReadOnly, Category = "MSF|Session")
 	int32 PingInMs = -1;
+	
+	UPROPERTY(BlueprintReadOnly, Category = "MSF|Session")
+	TMap<FString, FString> CustomSettings;
 };
 
 USTRUCT(BlueprintType)
@@ -254,6 +288,9 @@ struct MSFCORE_API FMSFSessionResult
 
 	UPROPERTY(BlueprintReadOnly, Category = "MSF|Session")
 	FString ErrorMessage;
+		
+	UPROPERTY(BlueprintReadOnly, Category = "MSF|Session")
+	TMap<FString, FString> CustomSettings;
 
 	static FMSFSessionResult MakeFail(EMSFServiceType Service, const FString& Msg)
 	{

@@ -155,7 +155,7 @@ void UMSFDiscordChatService::DeleteMessage(const FString& RecipientId, const FSt
 	}
 }
 
-void UMSFDiscordChatService::OpenMessageInDiscordApp(const FString& MessageId)
+void UMSFDiscordChatService::OpenMessageInApp(const FString& MessageId)
 {
 	if (UDiscordLocalPlayerSubsystem* Discord = GetDiscordSubsystem())
 	{

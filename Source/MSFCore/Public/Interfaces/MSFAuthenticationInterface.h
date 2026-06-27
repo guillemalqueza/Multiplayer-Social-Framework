@@ -14,7 +14,7 @@ class UMSFAuthenticationInterface : public UInterface
 };
 
 DECLARE_MULTICAST_DELEGATE_OneParam(FOnMSFLoginComplete, const FMSFLoginResult& /*Result*/);
-DECLARE_MULTICAST_DELEGATE_OneParam(FOnMSFLogoutComplete, bool /*bWasSuccessful*/);
+DECLARE_MULTICAST_DELEGATE_OneParam(FOnMSFLogoutComplete, const FMSFLogoutResult& /*Result*/);
 
 class MSFCORE_API IMSFAuthenticationInterface
 {

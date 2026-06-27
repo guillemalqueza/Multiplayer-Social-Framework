@@ -28,6 +28,7 @@ public:
 	//~ End IMSFSessionInterface
 
 	void BindDiscordCallbacks();
+	void UnbindDiscordCallbacks();
 
 private:
 	UDiscordLocalPlayerSubsystem* GetDiscordSubsystem() const;
@@ -39,7 +40,10 @@ private:
 
 	UFUNCTION()
 	void OnDiscordActivityJoin(FString Secret);
-	
+
+	void JoinLobbyWithSecret(FString Secret);
+	void CheckAndProcessPendingInvite();
+
 	UFUNCTION()
 	void OnLobbyMemberAdded(FDiscordUniqueID LobbyId, FDiscordUniqueID UserId);
 
@@ -49,5 +53,6 @@ private:
 	UPROPERTY()
 	TArray<TObjectPtr<UDiscordActivityInvite>> PendingDiscordInvites;
 
+	FString PendingJoinSecret;
 	int32 CachedMaxPlayers = 4;
 };
