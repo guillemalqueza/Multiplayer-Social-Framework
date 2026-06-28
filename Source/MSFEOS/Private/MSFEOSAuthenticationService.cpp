@@ -12,7 +12,7 @@ void UMSFEOSAuthenticationService::Initialize()
 
 void UMSFEOSAuthenticationService::Shutdown()
 {
-	IMSFAuthenticationInterface::Shutdown();
+	Super::Shutdown();
 	UE_LOG(LogMSFEOS, Log, TEXT("MSFEOSAuthenticationService: Shutdown"));
 }
 
@@ -44,7 +44,7 @@ void UMSFEOSAuthenticationService::Login(const FMSFLoginOptions& Options)
 		FailResult.LocalUserNum = LocalUserIndex;
 		FailResult.ServiceUsed = EMSFServiceType::EOS;
 		FailResult.ErrorMessage = TEXT("EOS identity interface not available");
-		OnLoginComplete.Broadcast(FailResult);
+		OnLoginCompleteDelegate.Broadcast(FailResult);
 		return;
 	}
 
@@ -65,7 +65,7 @@ void UMSFEOSAuthenticationService::Login(const FMSFLoginOptions& Options)
 		SuccessResult.LocalUserNum = LocalUserIndex;
 		SuccessResult.ServiceUsed = EMSFServiceType::EOS;
 		SuccessResult.UserInfo = CurrentUser;
-		OnLoginComplete.Broadcast(SuccessResult);
+		OnLoginCompleteDelegate.Broadcast(SuccessResult);
 		return;
 	}
 
@@ -117,7 +117,7 @@ void UMSFEOSAuthenticationService::OnEOSLoginComplete(int32 LocalUserNum, bool b
 		UE_LOG(LogMSFEOS, Error, TEXT("MSFEOSAuthenticationService: Login failed: %s"), *Error);
 	}
 
-	OnLoginComplete.Broadcast(Result);
+	OnLoginCompleteDelegate.Broadcast(Result);
 }
 
 void UMSFEOSAuthenticationService::Logout()
@@ -136,7 +136,7 @@ void UMSFEOSAuthenticationService::Logout()
 		FailResult.bWasSuccessful = false;
 		FailResult.LocalUserNum = LocalUserIndex;
 		FailResult.ServiceUsed = EMSFServiceType::EOS;
-		OnLogoutComplete.Broadcast(FailResult);
+		OnLogoutCompleteDelegate.Broadcast(FailResult);
 		return;
 	}
 
@@ -153,7 +153,7 @@ void UMSFEOSAuthenticationService::Logout()
 		FailResult.bWasSuccessful = false;
 		FailResult.LocalUserNum = LocalUserIndex;
 		FailResult.ServiceUsed = EMSFServiceType::EOS;
-		OnLogoutComplete.Broadcast(FailResult);
+		OnLogoutCompleteDelegate.Broadcast(FailResult);
 		return;
 	}
 
@@ -189,5 +189,5 @@ void UMSFEOSAuthenticationService::OnEOSLogoutComplete(int32 LocalUserNum, bool 
 	LogoutResult.LocalUserNum = LocalUserNum;
 	LogoutResult.ServiceUsed = EMSFServiceType::EOS;
 
-	OnLogoutComplete.Broadcast(LogoutResult);
+	OnLogoutCompleteDelegate.Broadcast(LogoutResult);
 }

@@ -4,15 +4,14 @@
 
 #include "CoreMinimal.h"
 #include "DiscordLocalPlayerSubsystem.h"
-#include "UObject/Object.h"
-#include "Interfaces/MSFVoiceInterface.h"
+#include "Services/Base/MSFVoiceServiceBase.h"
 #include "MSFDiscordVoiceService.generated.h"
 
 /**
  * 
  */
 UCLASS()
-class MSFDISCORD_API UMSFDiscordVoiceService : public UObject, public IMSFVoiceInterface
+class MSFDISCORD_API UMSFDiscordVoiceService : public UMSFVoiceServiceBase
 {
 	GENERATED_BODY()
  

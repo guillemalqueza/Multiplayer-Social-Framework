@@ -17,6 +17,8 @@ void UMSFDiscordChatService::Shutdown()
 {
 	UnbindDiscordEvents();
 
+	Super::Shutdown();
+
 	UE_LOG(LogMSFDiscord, Log, TEXT("MSFDiscordChatService: Shutdown"));
 }
 
@@ -247,7 +249,7 @@ void UMSFDiscordChatService::OnLobbyHistoryRetrieved(class UDiscordClientResult*
 			MSFMessages.Add(ConvertDiscordMessageToMSF(Messages[i]));
 		}
 
-		OnHistoryReceived.Broadcast(TargetChannelId, MSFMessages);
+		OnHistoryReceivedDelegate.Broadcast(TargetChannelId, MSFMessages);
 	}
 }
 
@@ -266,7 +268,7 @@ void UMSFDiscordChatService::OnDMHistoryRetrieved(class UDiscordClientResult* Re
 			MSFMessages.Add(ConvertDiscordMessageToMSF(Messages[i]));
 		}
 
-		OnHistoryReceived.Broadcast(TargetChannelId, MSFMessages);
+		OnHistoryReceivedDelegate.Broadcast(TargetChannelId, MSFMessages);
 	}
 }
 
@@ -319,7 +321,7 @@ void UMSFDiscordChatService::OnDiscordMessageCreated(FDiscordUniqueID MessageId)
 		if (auto MsgHandle = Discord->Client->GetMessageHandle(MessageId))
 		{
 			FMSFChatMessage MSFMsg = ConvertDiscordMessageToMSF(MsgHandle);
-			OnMessageReceived.Broadcast(MSFMsg);
+			OnMessageReceivedDelegate.Broadcast(MSFMsg);
 		}
 	}
 }
@@ -331,12 +333,12 @@ void UMSFDiscordChatService::OnDiscordMessageUpdated(FDiscordUniqueID MessageId)
 		if (auto MsgHandle = Discord->Client->GetMessageHandle(MessageId))
 		{
 			FMSFChatMessage MSFMsg = ConvertDiscordMessageToMSF(MsgHandle);
-			OnMessageUpdated.Broadcast(MSFMsg);
+			OnMessageUpdatedDelegate.Broadcast(MSFMsg);
 		}
 	}
 }
 
 void UMSFDiscordChatService::OnDiscordMessageDeleted(FDiscordUniqueID MessageId, FDiscordUniqueID ChannelId)
 {
-	OnMessageDeleted.Broadcast(MessageId.ToString());
+	OnMessageDeletedDelegate.Broadcast(MessageId.ToString());
 }

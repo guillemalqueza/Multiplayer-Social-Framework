@@ -4,15 +4,18 @@
 
 #include "CoreMinimal.h"
 #include "MSFTypes.h"
-#include "Interfaces/MSFChatInterface.h"
-#include "UObject/Object.h"
+#include "Services/Base/MSFChatServiceBase.h"
 #include "MSFDiscordChatService.generated.h"
+
+class UDiscordLocalPlayerSubsystem;
+class UDiscordMessageHandle;
+class UDiscordClientResult;
 
 /**
  * 
  */
 UCLASS()
-class MSFDISCORD_API UMSFDiscordChatService : public UObject, public IMSFChatInterface
+class MSFDISCORD_API UMSFDiscordChatService : public UMSFChatServiceBase
 {
 	GENERATED_BODY()
 
@@ -29,13 +32,8 @@ public:
 	virtual void EditMessage(const FString& RecipientId, const FString& MessageId, const FString& NewContent) override;
 	virtual void DeleteMessage(const FString& RecipientId, const FString& MessageId) override;
 	virtual void OpenMessageInApp(const FString& MessageId) override;
-	
-	virtual void SetChatVisible(bool bIsVisible) override;
 
-	virtual FOnMSFChatMessageReceived& GetOnMessageReceivedDelegate() override { return OnMessageReceived; }
-	virtual FOnMSFChatMessageUpdated& GetOnMessageUpdatedDelegate() override { return OnMessageUpdated; }
-	virtual FOnMSFChatMessageDeleted& GetOnMessageDeletedDelegate() override { return OnMessageDeleted; }
-	virtual FOnMSFChatHistoryReceived& GetOnHistoryReceivedDelegate() override { return OnHistoryReceived; }
+	virtual void SetChatVisible(bool bIsVisible) override;
 	//~ End IMSFChatInterface
 
 protected:
@@ -51,29 +49,24 @@ protected:
 private:
 	void BindDiscordEvents();
 	void UnbindDiscordEvents();
-	class UDiscordLocalPlayerSubsystem* GetDiscordSubsystem() const;
-	FMSFChatMessage ConvertDiscordMessageToMSF(class UDiscordMessageHandle* DiscordMsg);
+	UDiscordLocalPlayerSubsystem* GetDiscordSubsystem() const;
+	FMSFChatMessage ConvertDiscordMessageToMSF(UDiscordMessageHandle* DiscordMsg);
 
 	UFUNCTION()
-	void OnLobbyHistoryRetrieved(class UDiscordClientResult* Result, const TArray<class UDiscordMessageHandle*>& Messages);
+	void OnLobbyHistoryRetrieved(UDiscordClientResult* Result, const TArray<UDiscordMessageHandle*>& Messages);
 
 	UFUNCTION()
-	void OnDMHistoryRetrieved(class UDiscordClientResult* Result, const TArray<class UDiscordMessageHandle*>& Messages);
+	void OnDMHistoryRetrieved(UDiscordClientResult* Result, const TArray<UDiscordMessageHandle*>& Messages);
 
 	UFUNCTION()
-	void OnMessageEditComplete(class UDiscordClientResult* Result);
+	void OnMessageEditComplete(UDiscordClientResult* Result);
 
 	UFUNCTION()
-	void OnMessageDeleteComplete(class UDiscordClientResult* Result);
+	void OnMessageDeleteComplete(UDiscordClientResult* Result);
 
 	UFUNCTION()
-	void OnOpenMessageExternalComplete(class UDiscordClientResult* Result);
-    
+	void OnOpenMessageExternalComplete(UDiscordClientResult* Result);
+
 	UFUNCTION()
 	void OnProvisionalMergeRequired();
-
-	FOnMSFChatMessageReceived OnMessageReceived;
-	FOnMSFChatMessageUpdated OnMessageUpdated;
-	FOnMSFChatMessageDeleted OnMessageDeleted;
-	FOnMSFChatHistoryReceived OnHistoryReceived;
 };

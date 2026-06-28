@@ -16,7 +16,7 @@ void UMSFEOSPresenceService::Initialize()
 
 void UMSFEOSPresenceService::Shutdown()
 {
-	IMSFPresenceInterface::Shutdown();
+	Super::Shutdown();
 	UE_LOG(LogMSFEOS, Log, TEXT("MSFEOSPresenceService: Shutdown"));
 }
 

@@ -25,44 +25,29 @@ class MSFCORE_API IMSFSessionInterface
 
 public:
 	virtual void Initialize() = 0;
-	virtual void Shutdown();
+	virtual void Shutdown() = 0;
 
 	virtual void CreateSession(const FMSFCreateSessionOptions& Options) = 0;
-	virtual void StartSession(FName SessionName);
-	virtual void EndSession(FName SessionName);
+	virtual void StartSession(FName SessionName) = 0;
+	virtual void EndSession(FName SessionName) = 0;
 	virtual void DestroySession(FName SessionName) = 0;
 
-	virtual void FindSessions(const FMSFFindSessionsOptions& Options);
+	virtual void FindSessions(const FMSFFindSessionsOptions& Options) = 0;
 	virtual void JoinSession(const FMSFJoinSessionOptions& Options) = 0;
 	virtual void LeaveSession(FName SessionName) = 0;
-	
+
 	virtual void SendInvite(FName SessionName, const FString& FriendUserId) = 0;
 	virtual void AcceptInvite(const FMSFSessionInvite& Invite) = 0;
 
-	virtual FOnMSFSessionComplete& GetOnCreateSessionCompleteDelegate() { return OnCreateSessionCompleteDelegate; }
-	virtual FOnMSFSessionComplete& GetOnStartSessionCompleteDelegate() { return OnStartSessionCompleteDelegate; }
-	virtual FOnMSFSessionComplete& GetOnEndSessionCompleteDelegate() { return OnEndSessionCompleteDelegate; }
-	virtual FOnMSFSessionComplete& GetOnDestroySessionCompleteDelegate() { return OnDestroySessionCompleteDelegate; }
-	virtual FOnMSFFindSessionsComplete& GetOnFindSessionsCompleteDelegate() { return OnFindSessionsCompleteDelegate; }
-	virtual FOnMSFSessionComplete& GetOnJoinSessionCompleteDelegate() { return OnJoinSessionCompleteDelegate; }
-	virtual FOnMSFSessionComplete& GetOnLeaveSessionCompleteDelegate() { return OnLeaveSessionCompleteDelegate; }
+	virtual FOnMSFSessionComplete& GetOnCreateSessionCompleteDelegate() = 0;
+	virtual FOnMSFSessionComplete& GetOnStartSessionCompleteDelegate() = 0;
+	virtual FOnMSFSessionComplete& GetOnEndSessionCompleteDelegate() = 0;
+	virtual FOnMSFSessionComplete& GetOnDestroySessionCompleteDelegate() = 0;
+	virtual FOnMSFFindSessionsComplete& GetOnFindSessionsCompleteDelegate() = 0;
+	virtual FOnMSFSessionComplete& GetOnJoinSessionCompleteDelegate() = 0;
+	virtual FOnMSFSessionComplete& GetOnLeaveSessionCompleteDelegate() = 0;
 
-    virtual FOnMSFSendInviteComplete& GetOnSendInviteCompleteDelegate() { return OnSendInviteCompleteDelegate; }
-    virtual FOnMSFSessionInviteReceived& GetOnSessionInviteReceivedDelegate() { return OnSessionInviteReceivedDelegate; }
-
-	virtual FOnMSFLobbyMembersChanged& GetOnLobbyMembersChangedDelegate() { return OnLobbyMembersChangedDelegate; }
-
-protected:
-	FOnMSFSessionComplete OnCreateSessionCompleteDelegate;
-	FOnMSFSessionComplete OnStartSessionCompleteDelegate;
-	FOnMSFSessionComplete OnEndSessionCompleteDelegate;
-	FOnMSFSessionComplete OnDestroySessionCompleteDelegate;
-	FOnMSFFindSessionsComplete OnFindSessionsCompleteDelegate;
-	FOnMSFSessionComplete OnJoinSessionCompleteDelegate;
-	FOnMSFSessionComplete OnLeaveSessionCompleteDelegate;
-
-	FOnMSFSendInviteComplete OnSendInviteCompleteDelegate;
-	FOnMSFSessionInviteReceived OnSessionInviteReceivedDelegate;
-	
-	FOnMSFLobbyMembersChanged OnLobbyMembersChangedDelegate;
+	virtual FOnMSFSendInviteComplete& GetOnSendInviteCompleteDelegate() = 0;
+	virtual FOnMSFSessionInviteReceived& GetOnSessionInviteReceivedDelegate() = 0;
+	virtual FOnMSFLobbyMembersChanged& GetOnLobbyMembersChangedDelegate() = 0;
 };

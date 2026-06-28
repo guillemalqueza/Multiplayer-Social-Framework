@@ -4,8 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "DiscordUnreal.h"
-#include "Interfaces/MSFFriendsInterface.h"
-#include "UObject/Object.h"
+#include "Services/Base/MSFFriendsServiceBase.h"
 #include "MSFDiscordFriendsService.generated.h"
 
 class UDiscordLocalPlayerSubsystem;
@@ -14,12 +13,11 @@ class UDiscordLocalPlayerSubsystem;
  * 
  */
 UCLASS()
-class MSFDISCORD_API UMSFDiscordFriendsService : public UObject, public IMSFFriendsInterface
+class MSFDISCORD_API UMSFDiscordFriendsService : public UMSFFriendsServiceBase
 {
 	GENERATED_BODY()
 
 public:
- 
 	//~ Begin IMSFFriendsInterface
 	virtual void Initialize() override;
 	virtual void Shutdown() override;

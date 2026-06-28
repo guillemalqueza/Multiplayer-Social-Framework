@@ -27,61 +27,43 @@ class MSFCORE_API IMSFVoiceInterface
     GENERATED_BODY()
 
 public:
-    virtual void Initialize() = 0;
-    virtual void Shutdown();
+	virtual void Initialize() = 0;
+	virtual void Shutdown() = 0;
 
-    virtual void JoinVoice(const FMSFVoiceOptions& Options) = 0;
-    virtual void LeaveVoice(FName SessionName) = 0;
+	virtual void JoinVoice(const FMSFVoiceOptions& Options) = 0;
+	virtual void LeaveVoice(FName SessionName) = 0;
 
-    virtual void SetMuted(bool bMuted) = 0;
-    virtual void SetDeafened(bool bDeafened) = 0;
-    
-    virtual void SetInputDevice(const FString& DeviceId) = 0;
-    virtual void SetOutputDevice(const FString& DeviceId) = 0;
-    
-    virtual void GetAvailableInputDevices() = 0;
-    virtual void GetAvailableOutputDevices() = 0;
-    
-    virtual void ApplyAdvancedVoiceSettings(const FMSFAdvancedVoiceSettings& Settings) = 0;
-    
-    virtual void SetInputVolume(float Volume) = 0;
-    virtual void SetOutputVolume(float Volume) = 0;
-    
-    virtual void SetParticipantVolume(const FString& UserId, float Volume) = 0;
-    virtual float GetParticipantVolume(const FString& UserId) const = 0;
-    virtual void SetParticipantMuted(const FString& UserId, bool bMuted) = 0;
-    virtual bool IsParticipantMuted(const FString& UserId) const = 0;
+	virtual void SetMuted(bool bMuted) = 0;
+	virtual void SetDeafened(bool bDeafened) = 0;
 
-    virtual bool IsMuted() const { return bIsMuted; }
-    virtual bool IsDeafened() const { return bIsDeafened; }
-    virtual bool IsInVoice() const { return bIsInVoice; }
+	virtual void SetInputDevice(const FString& DeviceId) = 0;
+	virtual void SetOutputDevice(const FString& DeviceId) = 0;
 
-    virtual FOnMSFJoinVoiceComplete& GetOnJoinVoiceCompleteDelegate() { return OnJoinVoiceCompleteDelegate; }
-    virtual FOnMSFLeaveVoiceComplete& GetOnLeaveVoiceCompleteDelegate() { return OnLeaveVoiceCompleteDelegate; }
-    
-    virtual FOnMSFVoiceCallStatusChanged& GetOnVoiceCallStatusChangedDelegate() { return OnVoiceCallStatusChangedDelegate; }
-    virtual FOnMSFVoiceParticipantChanged& GetOnVoiceParticipantChangedDelegate() { return OnVoiceParticipantChangedDelegate; }
-    virtual FOnMSFVoiceSpeakingStatusChanged& GetOnVoiceSpeakingStatusChangedDelegate() { return OnVoiceSpeakingStatusChangedDelegate; }
-    virtual FOnMSFVoiceStateChanged& GetOnVoiceStateChangedDelegate() { return OnVoiceStateChangedDelegate; }
+	virtual void GetAvailableInputDevices() = 0;
+	virtual void GetAvailableOutputDevices() = 0;
 
-    virtual FOnMSFInputDevicesRetrieved& GetOnInputDevicesRetrievedDelegate() { return OnInputDevicesRetrievedDelegate; }
-    virtual FOnMSFOutputDevicesRetrieved& GetOnOutputDevicesRetrievedDelegate() { return OnOutputDevicesRetrievedDelegate; }
+	virtual void ApplyAdvancedVoiceSettings(const FMSFAdvancedVoiceSettings& Settings) = 0;
 
-protected:
-    bool bIsInVoice = false;
-    bool bIsMuted = false;
-    bool bIsDeafened = false;
-    
-    FMSFVoiceOptions PendingVoiceOptions;
+	virtual void SetInputVolume(float Volume) = 0;
+	virtual void SetOutputVolume(float Volume) = 0;
 
-    FOnMSFJoinVoiceComplete  OnJoinVoiceCompleteDelegate;
-    FOnMSFLeaveVoiceComplete OnLeaveVoiceCompleteDelegate;
-    
-    FOnMSFVoiceCallStatusChanged OnVoiceCallStatusChangedDelegate;
-    FOnMSFVoiceParticipantChanged OnVoiceParticipantChangedDelegate;
-    FOnMSFVoiceSpeakingStatusChanged OnVoiceSpeakingStatusChangedDelegate;
-    FOnMSFVoiceStateChanged OnVoiceStateChangedDelegate;
-    
-    FOnMSFInputDevicesRetrieved OnInputDevicesRetrievedDelegate;
-    FOnMSFOutputDevicesRetrieved OnOutputDevicesRetrievedDelegate;
+	virtual void SetParticipantVolume(const FString& UserId, float Volume) = 0;
+	virtual float GetParticipantVolume(const FString& UserId) const = 0;
+	virtual void SetParticipantMuted(const FString& UserId, bool bMuted) = 0;
+	virtual bool IsParticipantMuted(const FString& UserId) const = 0;
+
+	virtual bool IsMuted() const = 0;
+	virtual bool IsDeafened() const = 0;
+	virtual bool IsInVoice() const = 0;
+
+	virtual FOnMSFJoinVoiceComplete& GetOnJoinVoiceCompleteDelegate() = 0;
+	virtual FOnMSFLeaveVoiceComplete& GetOnLeaveVoiceCompleteDelegate() = 0;
+
+	virtual FOnMSFVoiceCallStatusChanged& GetOnVoiceCallStatusChangedDelegate() = 0;
+	virtual FOnMSFVoiceParticipantChanged& GetOnVoiceParticipantChangedDelegate() = 0;
+	virtual FOnMSFVoiceSpeakingStatusChanged& GetOnVoiceSpeakingStatusChangedDelegate() = 0;
+	virtual FOnMSFVoiceStateChanged& GetOnVoiceStateChangedDelegate() = 0;
+
+	virtual FOnMSFInputDevicesRetrieved& GetOnInputDevicesRetrievedDelegate() = 0;
+	virtual FOnMSFOutputDevicesRetrieved& GetOnOutputDevicesRetrievedDelegate() = 0;
 };

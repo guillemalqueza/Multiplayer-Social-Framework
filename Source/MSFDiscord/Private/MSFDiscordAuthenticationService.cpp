@@ -22,12 +22,10 @@ void UMSFDiscordAuthenticationService::Shutdown()
 		}
 	}
 
-	bIsLoggedIn = false;
-	bPendingLogin = false;
-	bPendingLogout = false;
-
 	CleanupDelegates();
-	IMSFAuthenticationInterface::Shutdown();
+
+	Super::Shutdown();
+
 	CodeVerifier = nullptr;
 	CachedAccessToken.Empty();
 	UE_LOG(LogMSFDiscord, Log, TEXT("MSFDiscordAuthenticationService: Shutdown"));
@@ -60,7 +58,7 @@ void UMSFDiscordAuthenticationService::Login(const FMSFLoginOptions& Options)
 		FailResult.LocalUserNum = 0;
 		FailResult.ServiceUsed = EMSFServiceType::Discord;
 		FailResult.ErrorMessage = TEXT("Discord subsystem not available");
-		OnLoginComplete.Broadcast(FailResult);
+		OnLoginCompleteDelegate.Broadcast(FailResult);
 		return;
 	}
 
@@ -70,7 +68,7 @@ void UMSFDiscordAuthenticationService::Login(const FMSFLoginOptions& Options)
 		{
 			UE_LOG(LogMSFDiscord, Error,
 				TEXT("MSFDiscordAuthenticationService: ExternalAuthToken is required for provisional account login"));
-			OnLoginComplete.Broadcast(FMSFLoginResult::MakeFail(
+			OnLoginCompleteDelegate.Broadcast(FMSFLoginResult::MakeFail(
 				EMSFServiceType::Discord, TEXT("ExternalAuthToken is required for provisional account login"), 0));
 			return;
 		}
@@ -137,7 +135,7 @@ void UMSFDiscordAuthenticationService::Logout()
 		FailResult.bWasSuccessful = false;
 		FailResult.LocalUserNum = 0;
 		FailResult.ServiceUsed = EMSFServiceType::Discord;
-		OnLogoutComplete.Broadcast(FailResult);
+		OnLogoutCompleteDelegate.Broadcast(FailResult);
 		return;
 	}
 
@@ -150,7 +148,7 @@ void UMSFDiscordAuthenticationService::Logout()
 		FailResult.bWasSuccessful = false;
 		FailResult.LocalUserNum = 0;
 		FailResult.ServiceUsed = EMSFServiceType::Discord;
-		OnLogoutComplete.Broadcast(FailResult);
+		OnLogoutCompleteDelegate.Broadcast(FailResult);
 		return;
 	}
 
@@ -170,7 +168,7 @@ void UMSFDiscordAuthenticationService::OnProvisionalTokenReceived(UDiscordClient
 			*Result->Error());
 		bPendingLogin = false;
 		CleanupDelegates();
-		OnLoginComplete.Broadcast(FMSFLoginResult::MakeFail(EMSFServiceType::Discord, Result->Error(), 0));
+		OnLoginCompleteDelegate.Broadcast(FMSFLoginResult::MakeFail(EMSFServiceType::Discord, Result->Error(), 0));
 		return;
 	}
 
@@ -183,7 +181,7 @@ void UMSFDiscordAuthenticationService::OnProvisionalTokenReceived(UDiscordClient
 	{
 		bPendingLogin = false;
 		CleanupDelegates();
-		OnLoginComplete.Broadcast(FMSFLoginResult::MakeFail(
+		OnLoginCompleteDelegate.Broadcast(FMSFLoginResult::MakeFail(
 			EMSFServiceType::Discord, TEXT("Discord client lost after provisional token received"), 0));
 		return;
 	}
@@ -202,7 +200,7 @@ void UMSFDiscordAuthenticationService::OnProvisionalTokenReceived(UDiscordClient
 					*UpdateResult->Error());
 				bPendingLogin = false;
 				CleanupDelegates();
-				OnLoginComplete.Broadcast(FMSFLoginResult::MakeFail(
+				OnLoginCompleteDelegate.Broadcast(FMSFLoginResult::MakeFail(
 					EMSFServiceType::Discord, UpdateResult->Error(), 0));
 			}
 		})
@@ -223,7 +221,7 @@ void UMSFDiscordAuthenticationService::OnAuthorizeCompleted(UDiscordClientResult
 		FailResult.LocalUserNum = 0;
 		FailResult.ServiceUsed = EMSFServiceType::Discord;
 		FailResult.ErrorMessage = Result->Error();
-		OnLoginComplete.Broadcast(FailResult);
+		OnLoginCompleteDelegate.Broadcast(FailResult);
 		return;
 	}
 
@@ -250,7 +248,7 @@ void UMSFDiscordAuthenticationService::OnTokenExchange(UDiscordClientResult* Res
 		FailResult.LocalUserNum = 0;
 		FailResult.ServiceUsed = EMSFServiceType::Discord;
 		FailResult.ErrorMessage = Result->Error();
-		OnLoginComplete.Broadcast(FailResult);
+		OnLoginCompleteDelegate.Broadcast(FailResult);
 		return;
 	}
 
@@ -278,7 +276,7 @@ void UMSFDiscordAuthenticationService::OnTokenExchange(UDiscordClientResult* Res
 				FailResult.LocalUserNum = 0;
 				FailResult.ServiceUsed = EMSFServiceType::Discord;
 				FailResult.ErrorMessage = UpdateResult->Error();
-				OnLoginComplete.Broadcast(FailResult);
+				OnLoginCompleteDelegate.Broadcast(FailResult);
 			}
 		})
 	);
@@ -311,7 +309,7 @@ void UMSFDiscordAuthenticationService::OnStatusChanged(EDiscordClientStatus Stat
 
 		UE_LOG(LogMSFDiscord, Log, TEXT("MSFDiscordAuthenticationService: Login successful. User: %s"),
 		       *CurrentUser.DisplayName);
-		OnLoginComplete.Broadcast(LoginResult);
+		OnLoginCompleteDelegate.Broadcast(LoginResult);
 	}
 	else if (Status == EDiscordClientStatus::Disconnected && bPendingLogout)
 	{
@@ -324,7 +322,7 @@ void UMSFDiscordAuthenticationService::OnStatusChanged(EDiscordClientStatus Stat
 		LogoutResult.LocalUserNum = 0;
 		LogoutResult.ServiceUsed = EMSFServiceType::Discord;
 
-		OnLogoutComplete.Broadcast(LogoutResult);
+		OnLogoutCompleteDelegate.Broadcast(LogoutResult);
 	}
 	else if (Error != EDiscordClientError::None && bPendingLogin)
 	{
@@ -339,7 +337,7 @@ void UMSFDiscordAuthenticationService::OnStatusChanged(EDiscordClientStatus Stat
 		FailResult.ServiceUsed = EMSFServiceType::Discord;
 		FailResult.ErrorMessage =
 			FString::Printf(TEXT("%s (Detail: %d)"), *UEnum::GetValueAsString(Error), ErrorDetail);
-		OnLoginComplete.Broadcast(FailResult);
+		OnLoginCompleteDelegate.Broadcast(FailResult);
 	}
 }
 

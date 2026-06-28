@@ -28,8 +28,8 @@ void UMSFEOSVoiceService::Shutdown()
     }
 #endif
 
+    Super::Shutdown();
     UE_LOG(LogMSFEOS, Log, TEXT("MSFEOSVoiceService: Shutdown"));
-    IMSFVoiceInterface::Shutdown();
 }
 
 IVoiceChatUser* UMSFEOSVoiceService::GetVoiceChatUser() const

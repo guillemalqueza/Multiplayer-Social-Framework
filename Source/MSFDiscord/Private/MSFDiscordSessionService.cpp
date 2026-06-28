@@ -15,7 +15,8 @@ void UMSFDiscordSessionService::Shutdown()
 	UnbindDiscordCallbacks();
 
 	PendingDiscordInvites.Empty();
-	IMSFSessionInterface::Shutdown();
+
+	Super::Shutdown();
 
 	UE_LOG(LogMSFDiscord, Log, TEXT("MSFDiscordSessionService: Shutdown"));
 }

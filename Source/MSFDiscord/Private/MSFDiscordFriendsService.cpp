@@ -14,6 +14,7 @@ void UMSFDiscordFriendsService::Initialize()
 
 void UMSFDiscordFriendsService::Shutdown()
 {
+	Super::Shutdown();
 	UE_LOG(LogMSFDiscord, Log, TEXT("MSFDiscordFriendsService: Shutdown"));
 }
 

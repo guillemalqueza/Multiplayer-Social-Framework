@@ -22,23 +22,11 @@ class MSFCORE_API IMSFPresenceInterface
 
 public:
 	virtual void Initialize() = 0;
-	virtual void Shutdown();
+	virtual void Shutdown() = 0;
 
 	virtual void UpdatePresence(const FMSFPresenceOptions& Options) = 0;
-
 	virtual void ClearPresence() = 0;
 
-	virtual FOnMSFUpdatePresenceComplete& GetOnUpdatePresenceCompleteDelegate()
-	{
-		return OnUpdatePresenceCompleteDelegate;
-	}
-
-	virtual FOnMSFClearPresenceComplete& GetOnClearPresenceCompleteDelegate()
-	{
-		return OnClearPresenceCompleteDelegate;
-	}
-
-protected:
-	FOnMSFUpdatePresenceComplete OnUpdatePresenceCompleteDelegate;
-	FOnMSFClearPresenceComplete OnClearPresenceCompleteDelegate;
+	virtual FOnMSFUpdatePresenceComplete& GetOnUpdatePresenceCompleteDelegate() = 0;
+	virtual FOnMSFClearPresenceComplete& GetOnClearPresenceCompleteDelegate() = 0;
 };

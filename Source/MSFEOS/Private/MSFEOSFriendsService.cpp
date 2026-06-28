@@ -23,6 +23,7 @@ void UMSFEOSFriendsService::Shutdown()
 		FriendsChangeDelegateHandle.Reset();
 	}
 
+	Super::Shutdown();
 	UE_LOG(LogMSFEOS, Log, TEXT("MSFEOSFriendsService: Shutdown"));
 }
 

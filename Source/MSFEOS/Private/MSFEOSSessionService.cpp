@@ -54,7 +54,8 @@ void UMSFEOSSessionService::Shutdown()
 
 	SessionSearch.Reset();
 	PendingInvites.Empty();
-	IMSFSessionInterface::Shutdown();
+	
+	Super::Shutdown();
 
 	UE_LOG(LogMSFEOS, Log, TEXT("MSFEOSSessionService: Shutdown"));
 }

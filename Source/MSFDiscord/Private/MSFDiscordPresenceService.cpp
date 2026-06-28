@@ -12,7 +12,7 @@ void UMSFDiscordPresenceService::Initialize()
 
 void UMSFDiscordPresenceService::Shutdown()
 {
-	IMSFPresenceInterface::Shutdown();
+	Super::Shutdown();
 	UE_LOG(LogMSFDiscord, Log, TEXT("MSFDiscordPresenceService: Shutdown"));
 }
 

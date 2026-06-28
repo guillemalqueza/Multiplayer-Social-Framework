@@ -32,12 +32,10 @@ void UMSFDiscordVoiceService::Shutdown()
 		}
 	}
  
-	bIsInVoice = false;
-	bIsMuted = false;
-	bIsDeafened = false;
 	ActiveLobbyId.Value = 0;
  
-	IMSFVoiceInterface::Shutdown();
+	Super::Shutdown();
+
 	UE_LOG(LogMSFDiscord, Log, TEXT("MSFDiscordVoiceService: Shutdown"));
 }
  

@@ -3,16 +3,15 @@
 #pragma once
 
 #include "CoreMinimal.h"
-#include "Interfaces/MSFFriendsInterface.h"
 #include "Interfaces/OnlineFriendsInterface.h"
-#include "UObject/Object.h"
+#include "Services/Base/MSFFriendsServiceBase.h"
 #include "MSFEOSFriendsService.generated.h"
 
 /**
  * 
  */
 UCLASS()
-class MSFEOS_API UMSFEOSFriendsService : public UObject, public IMSFFriendsInterface
+class MSFEOS_API UMSFEOSFriendsService : public UMSFFriendsServiceBase
 {
 	GENERATED_BODY()
 
@@ -22,13 +21,12 @@ public:
 	virtual void Shutdown() override;
 	
 	virtual void QueryFriendsList(int32 LocalUserNum, const FOnQueryFriendsComplete& OnComplete) override;
-	virtual TArray<FMSFFriendInfo>GetFriendsList(int32 LocalUserNum) const override;
-	
+	virtual TArray<FMSFFriendInfo> GetFriendsList(int32 LocalUserNum) const override;
+
 	virtual void SendFriendRequest(int32 LocalUserNum, const FMSFUserId& TargetUserId, bool bIsGameFriendOnly, const FOnFriendActionComplete& OnComplete) override;
 	virtual void AcceptFriendRequest(int32 LocalUserNum, const FMSFUserId& TargetUserId, const FOnFriendActionComplete& OnComplete) override;
 	virtual void RejectFriendRequest(int32 LocalUserNum, const FMSFUserId& TargetUserId, const FOnFriendActionComplete& OnComplete) override;
 	virtual void RemoveFriend(int32 LocalUserNum, const FMSFUserId& TargetUserId, const FOnFriendActionComplete& OnComplete) override;
-
 	virtual void BlockUser(int32 LocalUserNum, const FMSFUserId& TargetUserId, const FOnFriendActionComplete& OnComplete) override;
 	virtual void UnblockUser(int32 LocalUserNum, const FMSFUserId& TargetUserId, const FOnFriendActionComplete& OnComplete) override;
 	//~ End IMSFFriendsInterface

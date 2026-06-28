@@ -4,12 +4,11 @@
 
 #include "CoreMinimal.h"
 #include "DiscordLocalPlayerSubsystem.h"
-#include "UObject/Object.h"
-#include "Interfaces/MSFSessionInterface.h"
+#include "Services/Base/MSFSessionServiceBase.h"
 #include "MSFDiscordSessionService.generated.h"
 
 UCLASS()
-class MSFDISCORD_API UMSFDiscordSessionService : public UObject, public IMSFSessionInterface
+class MSFDISCORD_API UMSFDiscordSessionService : public UMSFSessionServiceBase
 {
 	GENERATED_BODY()
 
