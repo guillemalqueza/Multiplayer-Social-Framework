@@ -3,17 +3,6 @@
 
 #include "MSFGameInstanceSubsystem.h"
 
-#include "MSFDiscordAuthenticationService.h"
-#include "MSFDiscordFriendsService.h"
-#include "MSFDiscordPresenceService.h"
-#include "MSFDiscordSessionService.h"
-#include "MSFDiscordVoiceService.h"
-#include "MSFDiscordChatService.h"
-#include "MSFEOSAuthenticationService.h"
-#include "MSFEOSFriendsService.h"
-#include "MSFEOSPresenceService.h"
-#include "MSFEOSSessionService.h"
-#include "MSFEOSVoiceService.h"
 #include "MSFLog.h"
 #include "MSFServiceRegistry.h"
 #include "MSFSettings.h"
@@ -23,6 +12,7 @@
 #include "Interfaces/MSFFriendsInterface.h"
 #include "Interfaces/MSFChatInterface.h"
 #include "Interfaces/MSFVoiceInterface.h"
+#include "Services/Base/MSFServiceBase.h"
 
 void UMSFGameInstanceSubsystem::Initialize(FSubsystemCollectionBase& Collection)
 {
@@ -103,133 +93,77 @@ bool UMSFGameInstanceSubsystem::IsLoggedIn(EMSFServiceType ServiceType)
 
 void UMSFGameInstanceSubsystem::InitializeServices()
 {
-	const UMSFSettings* Settings = UMSFSettings::Get();
-	if (!Settings)
+	if (!ServiceRegistry)
 	{
-		UE_LOG(LogMSF, Warning, TEXT("MSFGameInstanceSubsystem: Failed to get settings"));
-		return;
+		ServiceRegistry = NewObject<UMSFServiceRegistry>(this);
+	}
+
+	const UMSFSettings* Settings = GetDefault<UMSFSettings>();
+	TArray<EMSFServiceType> EnabledTypes;
+
+	if (Settings->bEnableEOS)
+	{
+		EnabledTypes.Add(EMSFServiceType::EOS);
+	}
+	if (Settings->bEnableDiscord)
+	{
+		EnabledTypes.Add(EMSFServiceType::Discord);
+	}
+
+	TArray<EMSFServiceCategory> Categories = {
+		EMSFServiceCategory::Authentication,
+		EMSFServiceCategory::Session,
+		EMSFServiceCategory::Presence,
+		EMSFServiceCategory::Friends,
+		EMSFServiceCategory::Chat,
+		EMSFServiceCategory::Voice
+	};
+
+	for (EMSFServiceType Type : EnabledTypes)
+	{
+		for (EMSFServiceCategory Category : Categories)
+		{
+			if (TSubclassOf<UObject> Class = UMSFServiceRegistry::GetServiceClass(Type, Category))
+			{
+				UObject* Obj = NewObject<UObject>(this, Class);
+
+				ServiceRegistry->RegisterService(Type, Category, Obj);
+
+				if (UMSFServiceBase* BaseService = Cast<UMSFServiceBase>(Obj))
+				{
+					BaseService->Initialize();
+				}
+
+				if (auto* SessionSerivce = Cast<IMSFSessionInterface>(Obj)) 
+				{
+					SessionSerivce->GetOnJoinSessionRequestedDelegate().AddUObject(this, &UMSFGameInstanceSubsystem::JoinSessionFromOverlay);
+					SessionSerivce->GetOnSessionInviteReceivedDelegate().AddUObject(this, &UMSFGameInstanceSubsystem::HandleSessionInviteReceived);
+				}
+				else if (auto* FriendsSerivce = Cast<IMSFFriendsInterface>(Obj)) 
+				{
+					FriendsSerivce->GetOnFriendsListUpdatedDelegate().AddUObject(this, &UMSFGameInstanceSubsystem::HandleFriendsListUpdated);
+				}
+				else if (auto* ChatSerivce = Cast<IMSFChatInterface>(Obj)) 
+				{
+					ChatSerivce->GetOnMessageReceivedDelegate().AddUObject(this, &UMSFGameInstanceSubsystem::HandleChatMessageReceived);
+					ChatSerivce->GetOnMessageUpdatedDelegate().AddUObject(this, &UMSFGameInstanceSubsystem::HandleChatMessageUpdated);
+					ChatSerivce->GetOnMessageDeletedDelegate().AddUObject(this, &UMSFGameInstanceSubsystem::HandleChatMessageDeleted);
+					ChatSerivce->GetOnHistoryReceivedDelegate().AddUObject(this, &UMSFGameInstanceSubsystem::HandleChatHistoryReceived);
+				}
+			}
+		}
 	}
 	
 	UE_LOG(LogMSF, Log, TEXT("MSFGameInstanceSubsystem: Initializing services"));
-	
-	if (Settings->bEnableEOS)
-	{
-		UMSFEOSAuthenticationService* EOSAuthService = NewObject<UMSFEOSAuthenticationService>(this);
-		EOSAuthService->Initialize();
-		ServiceRegistry->RegisterService(EMSFServiceType::EOS, EMSFServiceCategory::Authentication, EOSAuthService);
-
-		UMSFEOSSessionService* EOSSessionService = NewObject<UMSFEOSSessionService>(this);
-		EOSSessionService->Initialize();
-		ServiceRegistry->RegisterService(EMSFServiceType::EOS, EMSFServiceCategory::Session, EOSSessionService);
-
-		EOSSessionService->OnSessionUserInviteAcceptedInternal.AddUObject(
-			this, &UMSFGameInstanceSubsystem::JoinSessionFromOverlay);
-		EOSSessionService->GetOnSessionInviteReceivedDelegate().AddUObject(
-			this, &UMSFGameInstanceSubsystem::HandleSessionInviteReceived);
-
-		UMSFEOSPresenceService* EOSPresenceService = NewObject<UMSFEOSPresenceService>(this);
-		EOSPresenceService->Initialize();
-		ServiceRegistry->RegisterService(EMSFServiceType::EOS, EMSFServiceCategory::Presence, EOSPresenceService);
-		
-		UMSFEOSFriendsService* EOSFriendsService = NewObject<UMSFEOSFriendsService>(this);
-		EOSFriendsService->Initialize();
-		ServiceRegistry->RegisterService(EMSFServiceType::EOS, EMSFServiceCategory::Friends, EOSFriendsService);
-		EOSFriendsService->GetOnFriendsListUpdatedDelegate().AddUObject(
-			this, &UMSFGameInstanceSubsystem::HandleFriendsListUpdated);
-
-		UMSFEOSVoiceService* EOSVoiceService = NewObject<UMSFEOSVoiceService>(this);
-		EOSVoiceService->Initialize();
-		ServiceRegistry->RegisterService(EMSFServiceType::EOS, EMSFServiceCategory::Voice, EOSVoiceService);
-	}
-	
-	if (Settings->bEnableDiscord)
-	{
-		UMSFDiscordAuthenticationService* DiscordAuthService = NewObject<UMSFDiscordAuthenticationService>(this);
-		DiscordAuthService->Initialize();
-		ServiceRegistry->RegisterService(EMSFServiceType::Discord, EMSFServiceCategory::Authentication, DiscordAuthService);
-
-		UMSFDiscordSessionService* DiscordSessionService = NewObject<UMSFDiscordSessionService>(this);
-		DiscordSessionService->Initialize();
-		ServiceRegistry->RegisterService(EMSFServiceType::Discord, EMSFServiceCategory::Session, DiscordSessionService);
-		DiscordSessionService->GetOnJoinSessionCompleteDelegate().AddUObject(
-			this, &UMSFGameInstanceSubsystem::HandleJoinSessionComplete);
-		DiscordSessionService->GetOnSessionInviteReceivedDelegate().AddUObject(
-			this, &UMSFGameInstanceSubsystem::HandleSessionInviteReceived);
-
-		DiscordSessionService->GetOnLobbyMembersChangedDelegate().AddLambda(
-		[this](int32 CurrentSize, int32 MaxSize)
-		{
-			UObject* PresenceObj = ServiceRegistry->GetService(
-				EMSFServiceType::Discord, EMSFServiceCategory::Presence);
-			if (IMSFPresenceInterface* Presence = Cast<IMSFPresenceInterface>(PresenceObj))
-			{
-				FMSFPresenceOptions Options = CachedDiscordPresenceOptions;
-				Options.PartyCurrentSize = CurrentSize;
-				Options.PartyMaxSize = MaxSize;
-				Presence->UpdatePresence(Options);
-			}
-		});	
-		
-		UMSFDiscordPresenceService* DiscordPresenceService = NewObject<UMSFDiscordPresenceService>(this);
-		DiscordPresenceService->Initialize();
-		ServiceRegistry->RegisterService(EMSFServiceType::Discord, EMSFServiceCategory::Presence, DiscordPresenceService);
-	
-		UMSFDiscordVoiceService* DiscordVoiceService = NewObject<UMSFDiscordVoiceService>(this);
-		DiscordVoiceService->Initialize();
-		ServiceRegistry->RegisterService(EMSFServiceType::Discord, EMSFServiceCategory::Voice, DiscordVoiceService);
-		
-		UMSFDiscordFriendsService* DiscordFriendsService = NewObject<UMSFDiscordFriendsService>(this);
-		DiscordFriendsService->Initialize();
-		ServiceRegistry->RegisterService(EMSFServiceType::Discord, EMSFServiceCategory::Friends, DiscordFriendsService);
-		DiscordFriendsService->GetOnFriendsListUpdatedDelegate().AddUObject(
-			this, &UMSFGameInstanceSubsystem::HandleFriendsListUpdated);
-
-		UMSFDiscordChatService* DiscordChatService = NewObject<UMSFDiscordChatService>(this);
-		DiscordChatService->Initialize();
-		ServiceRegistry->RegisterService(EMSFServiceType::Discord, EMSFServiceCategory::Chat, DiscordChatService);
-		DiscordChatService->GetOnMessageReceivedDelegate().AddUObject(
-			this, &UMSFGameInstanceSubsystem::HandleChatMessageReceived);
-		DiscordChatService->GetOnMessageUpdatedDelegate().AddUObject(
-			this, &UMSFGameInstanceSubsystem::HandleChatMessageUpdated);
-		DiscordChatService->GetOnMessageDeletedDelegate().AddUObject(
-			this, &UMSFGameInstanceSubsystem::HandleChatMessageDeleted);
-		DiscordChatService->GetOnHistoryReceivedDelegate().AddUObject(
-			this, &UMSFGameInstanceSubsystem::HandleChatHistoryReceived);
-	}
-
-	if (!ServiceRegistry->HasAnyService())
-	{
-		UE_LOG(LogMSF, Warning, TEXT("MSFGameInstanceSubsystem: No services available"));
-	}
 }
 
 void UMSFGameInstanceSubsystem::HandleLoginComplete(const FMSFLoginResult& Result)
 {
-	if (Result.bWasSuccessful && Result.ServiceUsed == EMSFServiceType::Discord)
-	{
-		UObject* SessionObj = ServiceRegistry->GetService(
-			EMSFServiceType::Discord, EMSFServiceCategory::Session);
-		if (UMSFDiscordSessionService* DiscordSession = Cast<UMSFDiscordSessionService>(SessionObj))
-		{
-			DiscordSession->BindDiscordCallbacks();
-		}
-		UObject* FriendsObj = ServiceRegistry->GetService(EMSFServiceType::Discord, EMSFServiceCategory::Friends);
-		if (UMSFDiscordFriendsService* DiscordFriends = Cast<UMSFDiscordFriendsService>(FriendsObj))
-		{
-			DiscordFriends->BindDiscordCallbacks();
-		}
-	}
-	else if (Result.ServiceUsed == EMSFServiceType::EOS)
+	if (Result.bWasSuccessful && Result.ServiceUsed == EMSFServiceType::EOS)
 	{
 		FMSFPresenceOptions DefaultEOSPresence;
 		DefaultEOSPresence.StatusText = TEXT("Online");
 		UpdatePresence(EMSFServiceType::EOS, DefaultEOSPresence);
-		
-		UObject* FriendsObj = ServiceRegistry->GetService(EMSFServiceType::EOS, EMSFServiceCategory::Friends);
-		if (UMSFEOSFriendsService* EOSFriends = Cast<UMSFEOSFriendsService>(FriendsObj))
-		{
-			EOSFriends->BindEOSCallbacks(Result.LocalUserNum);
-		}
 	}
 
 	OnLoginComplete.Broadcast(Result);
@@ -237,31 +171,6 @@ void UMSFGameInstanceSubsystem::HandleLoginComplete(const FMSFLoginResult& Resul
 
 void UMSFGameInstanceSubsystem::HandleLogoutComplete(const FMSFLogoutResult& Result)
 {
-	if (Result.bWasSuccessful)
-	{
-		if (Result.ServiceUsed == EMSFServiceType::Discord)
-		{
-			UObject* SessionObj = ServiceRegistry->GetService(EMSFServiceType::Discord, EMSFServiceCategory::Session);
-			if (UMSFDiscordSessionService* DiscordSession = Cast<UMSFDiscordSessionService>(SessionObj))
-			{
-				DiscordSession->UnbindDiscordCallbacks();
-			}
-			UObject* FriendsObj = ServiceRegistry->GetService(EMSFServiceType::Discord, EMSFServiceCategory::Friends);
-			if (UMSFDiscordFriendsService* DiscordFriends = Cast<UMSFDiscordFriendsService>(FriendsObj))
-			{
-				DiscordFriends->UnbindDiscordCallbacks();
-			}
-		}
-		else if (Result.ServiceUsed == EMSFServiceType::EOS)
-		{
-			UObject* FriendsObj = ServiceRegistry->GetService(EMSFServiceType::EOS, EMSFServiceCategory::Friends);
-			if (UMSFEOSFriendsService* EOSFriends = Cast<UMSFEOSFriendsService>(FriendsObj))
-			{
-				EOSFriends->UnbindEOSCallbacks(Result.LocalUserNum);
-			}
-		}
-	}
-	
 	OnLogoutComplete.Broadcast(Result);
 }
 

@@ -3,14 +3,23 @@
 
 #include "MSFEOSFriendsService.h"
 
+#include "MSFGameInstanceSubsystem.h"
 #include "MSFLog.h"
 #include "MSFTypes.h"
 #include "OnlineSubsystem.h"
 #include "OnlineSubsystemUtils.h"
 #include "Interfaces/OnlinePresenceInterface.h"
+#include "Engine/World.h"
+#include "TimerManager.h"
 
 void UMSFEOSFriendsService::Initialize()
 {
+	if (UMSFGameInstanceSubsystem* Subsystem = Cast<UMSFGameInstanceSubsystem>(GetOuter()))
+	{
+		Subsystem->OnLoginComplete.AddDynamic(this, &UMSFEOSFriendsService::BindEOSCallbacks);
+		Subsystem->OnLogoutComplete.AddDynamic(this, &UMSFEOSFriendsService::UnbindEOSCallbacks);
+	}
+
 	UE_LOG(LogMSFEOS, Log, TEXT("MSFEOSFriendsService: Initialized using Unreal OSS"));
 }
 
@@ -53,6 +62,22 @@ void UMSFEOSFriendsService::UnbindEOSCallbacks(int32 LocalUserNum)
 	}
 }
 
+void UMSFEOSFriendsService::BindEOSCallbacks(const FMSFLoginResult& Result)
+{
+	if (Result.bWasSuccessful && Result.ServiceUsed == EMSFServiceType::EOS)
+	{
+		BindEOSCallbacks(Result.LocalUserNum);
+	}
+}
+
+void UMSFEOSFriendsService::UnbindEOSCallbacks(const FMSFLogoutResult& Result)
+{
+	if (Result.bWasSuccessful && Result.ServiceUsed == EMSFServiceType::EOS)
+	{
+		UnbindEOSCallbacks(Result.LocalUserNum);
+	}
+}
+
 void UMSFEOSFriendsService::OnReadFriendsListComplete(int32 LocalUserNum, bool bWasSuccessful, const FString& ListName,
 		const FString& ErrorStr)
 {
@@ -61,9 +86,15 @@ void UMSFEOSFriendsService::OnReadFriendsListComplete(int32 LocalUserNum, bool b
 		UE_LOG(LogMSFEOS, Log, TEXT("MSFEOSFriendsService: OSS Friends list read successfully for LocalUser: %d"),
 		       LocalUserNum);
 
-		if (OnFriendsListUpdatedDelegate.IsBound())
+		if (UWorld* World = GetWorld())
 		{
-			OnFriendsListUpdatedDelegate.Broadcast(EMSFServiceType::EOS);
+			World->GetTimerManager().SetTimerForNextTick([WeakThis = TWeakObjectPtr<UMSFEOSFriendsService>(this)]()
+			{
+				if (WeakThis.IsValid() && WeakThis->OnFriendsListUpdatedDelegate.IsBound())
+				{
+					WeakThis->OnFriendsListUpdatedDelegate.Broadcast(EMSFServiceType::EOS);
+				}
+			});
 		}
 	}
 	else
@@ -78,9 +109,15 @@ void UMSFEOSFriendsService::OnFriendsChangeReceived(int32 LocalUserNum)
 	       TEXT("MSFEOSFriendsService: Real-time friend change notification received from EOS OSS for LocalUser: %d"),
 	       LocalUserNum);
 
-	if (OnFriendsListUpdatedDelegate.IsBound())
+	if (UWorld* World = GetWorld())
 	{
-		OnFriendsListUpdatedDelegate.Broadcast(EMSFServiceType::EOS);
+		World->GetTimerManager().SetTimerForNextTick([WeakThis = TWeakObjectPtr<UMSFEOSFriendsService>(this)]()
+		{
+			if (WeakThis.IsValid() && WeakThis->OnFriendsListUpdatedDelegate.IsBound())
+			{
+				WeakThis->OnFriendsListUpdatedDelegate.Broadcast(EMSFServiceType::EOS);
+			}
+		});
 	}
 }
 
@@ -102,28 +139,37 @@ void UMSFEOSFriendsService::QueryFriendsList(int32 LocalUserNum, const FOnQueryF
 		LocalUserNum,
 		ListName,
 		FOnReadFriendsListComplete::CreateLambda(
-			[this, OnComplete](int32 InLocalUserNum, bool bWasSuccessful, const FString& InListName,
-			                   const FString& ErrorStr)
+			[WeakThis = TWeakObjectPtr<UMSFEOSFriendsService>(this), OnComplete](int32 InLocalUserNum, bool bWasSuccessful, const FString& InListName,
+							   const FString& ErrorStr)
 			{
-				if (bWasSuccessful)
+				if (UWorld* World = WeakThis.IsValid() ? WeakThis->GetWorld() : nullptr)
 				{
-					UE_LOG(LogMSFEOS, Log,
-					       TEXT("MSFEOSFriendsService: Async QueryFriendsList completed successfully for LocalUser: %d"
-					       ), InLocalUserNum);
-
-					if (OnFriendsListUpdatedDelegate.IsBound())
+					World->GetTimerManager().SetTimerForNextTick([WeakThis, OnComplete, InLocalUserNum, bWasSuccessful, ErrorStr]()
 					{
-						OnFriendsListUpdatedDelegate.Broadcast(EMSFServiceType::EOS);
-					}
-				}
-				else
-				{
-					UE_LOG(LogMSFEOS, Error,
-					       TEXT("MSFEOSFriendsService: Async QueryFriendsList failed for LocalUser: %d. Error: %s"),
-					       InLocalUserNum, *ErrorStr);
-				}
+						if (WeakThis.IsValid())
+						{
+							if (bWasSuccessful)
+							{
+								UE_LOG(LogMSFEOS, Log,
+									   TEXT("MSFEOSFriendsService: Async QueryFriendsList completed successfully for LocalUser: %d"
+									   ), InLocalUserNum);
 
-				OnComplete.ExecuteIfBound(InLocalUserNum, bWasSuccessful, ErrorStr);
+								if (WeakThis->OnFriendsListUpdatedDelegate.IsBound())
+								{
+									WeakThis->OnFriendsListUpdatedDelegate.Broadcast(EMSFServiceType::EOS);
+								}
+							}
+							else
+							{
+								UE_LOG(LogMSFEOS, Error,
+									   TEXT("MSFEOSFriendsService: Async QueryFriendsList failed for LocalUser: %d. Error: %s"),
+									   InLocalUserNum, *ErrorStr);
+							}
+						}
+
+						OnComplete.ExecuteIfBound(InLocalUserNum, bWasSuccessful, ErrorStr);
+					});
+				}
 			})
 	);
 }
@@ -300,25 +346,32 @@ void UMSFEOSFriendsService::RejectFriendRequest(int32 LocalUserNum, const FMSFUs
 	TSharedPtr<FDelegateHandle> DelegateHandle = MakeShared<FDelegateHandle>();
 	*DelegateHandle = FriendsInterface->AddOnRejectInviteCompleteDelegate_Handle(LocalUserNum,
 		FOnRejectInviteCompleteDelegate::CreateLambda(
-			[OnComplete, TargetNetId, FriendsInterface, DelegateHandle, LocalUserNum]
+			[WeakThis = TWeakObjectPtr<UMSFEOSFriendsService>(this), OnComplete, TargetNetId, FriendsInterface, DelegateHandle, LocalUserNum]
 		(int32 InLocalUserNum, bool bWasSuccessful, const FUniqueNetId& FriendId, const FString& InListName,
 		 const FString& ErrorStr)
 			{
 				if (FriendId == *TargetNetId)
 				{
-					OnComplete.ExecuteIfBound(bWasSuccessful, ErrorStr);
-					FriendsInterface->ClearOnRejectInviteCompleteDelegate_Handle(LocalUserNum, *DelegateHandle);
-				}
-				
-				if (bWasSuccessful)
-				{
-					UE_LOG(LogMSFEOS, Log, TEXT("MSFEOSFriendsService: Friend request from %s rejected successfully"),
-						*FriendId.ToString());
-				}
-				else
-				{
-					UE_LOG(LogMSFEOS, Error, TEXT("MSFEOSFriendsService: Failed to reject friend request: %s"),
-						*ErrorStr);
+					if (bWasSuccessful)
+					{
+						UE_LOG(LogMSFEOS, Log, TEXT("MSFEOSFriendsService: Friend request from %s rejected successfully"),
+							*FriendId.ToString());
+					}
+					else
+					{
+						UE_LOG(LogMSFEOS, Error, TEXT("MSFEOSFriendsService: Failed to reject friend request: %s"),
+							*ErrorStr);
+					}
+
+					if (UWorld* World = WeakThis.IsValid() ? WeakThis->GetWorld() : nullptr)
+					{
+						World->GetTimerManager().SetTimerForNextTick(
+							[OnComplete, bWasSuccessful, ErrorStr, FriendsInterface, LocalUserNum, Handle = *DelegateHandle]() mutable
+						{
+							OnComplete.ExecuteIfBound(bWasSuccessful, ErrorStr);
+							FriendsInterface->ClearOnRejectInviteCompleteDelegate_Handle(LocalUserNum, Handle);
+						});
+					}
 				}
 			})
 	);
@@ -350,24 +403,31 @@ void UMSFEOSFriendsService::RemoveFriend(int32 LocalUserNum, const FMSFUserId& T
 	TSharedPtr<FDelegateHandle> DelegateHandle = MakeShared<FDelegateHandle>();
 	*DelegateHandle = FriendsInterface->AddOnDeleteFriendCompleteDelegate_Handle(LocalUserNum,
 		FOnDeleteFriendCompleteDelegate::CreateLambda(
-			[OnComplete, TargetNetId, FriendsInterface, DelegateHandle, LocalUserNum]
+			[WeakThis = TWeakObjectPtr<UMSFEOSFriendsService>(this), OnComplete, TargetNetId, FriendsInterface, DelegateHandle, LocalUserNum]
 		(int32 InLocalUserNum, bool bWasSuccessful, const FUniqueNetId& FriendId, const FString& InListName,
 		 const FString& ErrorStr)
 			{
 				if (FriendId == *TargetNetId)
 				{
-					OnComplete.ExecuteIfBound(bWasSuccessful, ErrorStr);
-					FriendsInterface->ClearOnDeleteFriendCompleteDelegate_Handle(LocalUserNum, *DelegateHandle);
-				}
-				
-				if (bWasSuccessful)
-				{
-					UE_LOG(LogMSFEOS, Log, TEXT("MSFEOSFriendsService: Friend %s removed successfully"),
-						*FriendId.ToString());
-				}
-				else
-				{
-					UE_LOG(LogMSFEOS, Error, TEXT("MSFEOSFriendsService: Failed to remove friend: %s"), *ErrorStr);
+					if (bWasSuccessful)
+					{
+						UE_LOG(LogMSFEOS, Log, TEXT("MSFEOSFriendsService: Friend %s removed successfully"),
+							*FriendId.ToString());
+					}
+					else
+					{
+						UE_LOG(LogMSFEOS, Error, TEXT("MSFEOSFriendsService: Failed to remove friend: %s"), *ErrorStr);
+					}
+
+					if (UWorld* World = WeakThis.IsValid() ? WeakThis->GetWorld() : nullptr)
+					{
+						World->GetTimerManager().SetTimerForNextTick(
+							[OnComplete, bWasSuccessful, ErrorStr, FriendsInterface, LocalUserNum, Handle = *DelegateHandle]() mutable
+						{
+							OnComplete.ExecuteIfBound(bWasSuccessful, ErrorStr);
+							FriendsInterface->ClearOnDeleteFriendCompleteDelegate_Handle(LocalUserNum, Handle);
+						});
+					}
 				}
 			})
 	);
@@ -399,24 +459,31 @@ void UMSFEOSFriendsService::BlockUser(int32 LocalUserNum, const FMSFUserId& Targ
 	TSharedPtr<FDelegateHandle> DelegateHandle = MakeShared<FDelegateHandle>();
 	*DelegateHandle = FriendsInterface->AddOnBlockedPlayerCompleteDelegate_Handle(LocalUserNum,
 		FOnBlockedPlayerCompleteDelegate::CreateLambda(
-			[OnComplete, TargetNetId, FriendsInterface, DelegateHandle, LocalUserNum]
+			[WeakThis = TWeakObjectPtr<UMSFEOSFriendsService>(this), OnComplete, TargetNetId, FriendsInterface, DelegateHandle, LocalUserNum]
 		(int32 InLocalUserNum, bool bWasSuccessful, const FUniqueNetId& UniqueId, const FString& InListName,
 		 const FString& ErrorStr)
 			{
 				if (UniqueId == *TargetNetId)
 				{
-					OnComplete.ExecuteIfBound(bWasSuccessful, ErrorStr);
-					FriendsInterface->ClearOnBlockedPlayerCompleteDelegate_Handle(LocalUserNum, *DelegateHandle);
-				}
+					if (bWasSuccessful)
+					{
+						UE_LOG(LogMSFEOS, Log, TEXT("MSFEOSFriendsService: User %s blocked successfully"),
+							*UniqueId.ToString());
+					}
+					else
+					{
+						UE_LOG(LogMSFEOS, Error, TEXT("MSFEOSFriendsService: Failed to block user: %s"), *ErrorStr);
+					}
 
-				if (bWasSuccessful)
-				{
-					UE_LOG(LogMSFEOS, Log, TEXT("MSFEOSFriendsService: User %s blocked successfully"),
-						*UniqueId.ToString());
-				}
-				else
-				{
-					UE_LOG(LogMSFEOS, Error, TEXT("MSFEOSFriendsService: Failed to block user: %s"), *ErrorStr);
+					if (UWorld* World = WeakThis.IsValid() ? WeakThis->GetWorld() : nullptr)
+					{
+						World->GetTimerManager().SetTimerForNextTick(
+							[OnComplete, bWasSuccessful, ErrorStr, FriendsInterface, LocalUserNum, Handle = *DelegateHandle]() mutable
+						{
+							OnComplete.ExecuteIfBound(bWasSuccessful, ErrorStr);
+							FriendsInterface->ClearOnBlockedPlayerCompleteDelegate_Handle(LocalUserNum, Handle);
+						});
+					}
 				}
 			})
 	);
@@ -448,24 +515,31 @@ void UMSFEOSFriendsService::UnblockUser(int32 LocalUserNum, const FMSFUserId& Ta
 	TSharedPtr<FDelegateHandle> DelegateHandle = MakeShared<FDelegateHandle>();
 	*DelegateHandle = FriendsInterface->AddOnUnblockedPlayerCompleteDelegate_Handle(LocalUserNum,
 		FOnUnblockedPlayerCompleteDelegate::CreateLambda(
-			[OnComplete, TargetNetId, FriendsInterface, DelegateHandle, LocalUserNum]
+			[WeakThis = TWeakObjectPtr<UMSFEOSFriendsService>(this), OnComplete, TargetNetId, FriendsInterface, DelegateHandle, LocalUserNum]
 		(int32 InLocalUserNum, bool bWasSuccessful, const FUniqueNetId& UniqueId, const FString& InListName,
 		 const FString& ErrorStr)
 			{
 				if (UniqueId == *TargetNetId)
 				{
-					OnComplete.ExecuteIfBound(bWasSuccessful, ErrorStr);
-					FriendsInterface->ClearOnUnblockedPlayerCompleteDelegate_Handle(LocalUserNum, *DelegateHandle);
-				}
-				
-				if (bWasSuccessful)
-				{
-					UE_LOG(LogMSFEOS, Log, TEXT("MSFEOSFriendsService: User %s unblocked successfully"),
-						*UniqueId.ToString());
-				}
-				else
-				{
-					UE_LOG(LogMSFEOS, Error, TEXT("MSFEOSFriendsService: Failed to unblock user: %s"), *ErrorStr);
+					if (bWasSuccessful)
+					{
+						UE_LOG(LogMSFEOS, Log, TEXT("MSFEOSFriendsService: User %s unblocked successfully"),
+							*UniqueId.ToString());
+					}
+					else
+					{
+						UE_LOG(LogMSFEOS, Error, TEXT("MSFEOSFriendsService: Failed to unblock user: %s"), *ErrorStr);
+					}
+
+					if (UWorld* World = WeakThis.IsValid() ? WeakThis->GetWorld() : nullptr)
+					{
+						World->GetTimerManager().SetTimerForNextTick(
+							[OnComplete, bWasSuccessful, ErrorStr, FriendsInterface, LocalUserNum, Handle = *DelegateHandle]() mutable
+						{
+							OnComplete.ExecuteIfBound(bWasSuccessful, ErrorStr);
+							FriendsInterface->ClearOnUnblockedPlayerCompleteDelegate_Handle(LocalUserNum, Handle);
+						});
+					}
 				}
 			})
 	);

@@ -3,6 +3,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "MSFServiceBase.h"
 #include "Interfaces/MSFFriendsInterface.h"
 #include "UObject/Object.h"
 #include "MSFFriendsServiceBase.generated.h"
@@ -11,7 +12,7 @@
  * 
  */
 UCLASS(Abstract, NotBlueprintable)
-class MSFCORE_API UMSFFriendsServiceBase : public UObject, public IMSFFriendsInterface
+class MSFCORE_API UMSFFriendsServiceBase : public UMSFServiceBase, public IMSFFriendsInterface
 {
 	GENERATED_BODY()
 

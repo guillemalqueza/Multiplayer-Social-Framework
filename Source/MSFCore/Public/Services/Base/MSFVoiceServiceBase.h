@@ -3,6 +3,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "MSFServiceBase.h"
 #include "Interfaces/MSFVoiceInterface.h"
 #include "UObject/Object.h"
 #include "MSFVoiceServiceBase.generated.h"
@@ -11,7 +12,7 @@
  * 
  */
 UCLASS(Abstract, NotBlueprintable)
-class MSFCORE_API UMSFVoiceServiceBase : public UObject, public IMSFVoiceInterface
+class MSFCORE_API UMSFVoiceServiceBase : public UMSFServiceBase, public IMSFVoiceInterface
 {
 	GENERATED_BODY()
 

@@ -3,10 +3,17 @@
 #include "MSFDiscordSessionService.h"
 
 #include "DiscordPartnerSDKSettings.h"
+#include "MSFGameInstanceSubsystem.h"
 #include "MSFLog.h"
 
 void UMSFDiscordSessionService::Initialize()
 {
+	if (UMSFGameInstanceSubsystem* Subsystem = Cast<UMSFGameInstanceSubsystem>(GetOuter()))
+	{
+		Subsystem->OnLoginComplete.AddDynamic(this, &UMSFDiscordSessionService::HandleSubsystemLogin);
+		Subsystem->OnLogoutComplete.AddDynamic(this, &UMSFDiscordSessionService::HandleSubsystemLogout);
+	}
+
 	UE_LOG(LogMSFDiscord, Log, TEXT("MSFDiscordSessionService: Initialized"));
 }
 
@@ -409,6 +416,22 @@ void UMSFDiscordSessionService::UnbindDiscordCallbacks()
 	Discord->OnActivityJoin.RemoveDynamic(this, &UMSFDiscordSessionService::OnDiscordActivityJoin);
 	Discord->OnLobbyMemberAdded.RemoveDynamic(this, &UMSFDiscordSessionService::OnLobbyMemberAdded);
 	Discord->OnLobbyMemberRemoved.RemoveDynamic(this, &UMSFDiscordSessionService::OnLobbyMemberRemoved);
+}
+
+void UMSFDiscordSessionService::HandleSubsystemLogin(const FMSFLoginResult& Result)
+{
+	if (Result.bWasSuccessful && Result.ServiceUsed == EMSFServiceType::Discord)
+	{
+		BindDiscordCallbacks();
+	}
+}
+
+void UMSFDiscordSessionService::HandleSubsystemLogout(const FMSFLogoutResult& Result)
+{
+	if (Result.bWasSuccessful && Result.ServiceUsed == EMSFServiceType::Discord)
+	{
+		UnbindDiscordCallbacks();
+	}
 }
 
 void UMSFDiscordSessionService::OnLobbyMemberAdded(FDiscordUniqueID LobbyId, FDiscordUniqueID UserId)

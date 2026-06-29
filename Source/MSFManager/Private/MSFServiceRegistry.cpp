@@ -2,117 +2,94 @@
 
 
 #include "MSFServiceRegistry.h"
-
-#include "Interfaces/MSFAuthenticationInterface.h"
-#include "Interfaces/MSFPresenceInterface.h"
-#include "Interfaces/MSFSessionInterface.h"
-#include "Interfaces/MSFVoiceInterface.h"
+#include "Services/Base/MSFServiceBase.h"
 #include "MSFLog.h"
-#include "Interfaces/MSFChatInterface.h"
-#include "Interfaces/MSFFriendsInterface.h"
 
-bool UMSFServiceRegistry::ValidateInterface(EMSFServiceCategory Category, UObject* ServiceInstance)
+TMap<uint32, TSubclassOf<UObject>> UMSFServiceRegistry::ServiceClassesMenu;
+
+uint32 UMSFServiceRegistry::GenerateServiceKey(EMSFServiceType Type, EMSFServiceCategory Category)
 {
-	if (!ServiceInstance) return false;
-
-	switch (Category)
-	{
-	case EMSFServiceCategory::Authentication:
-		return ServiceInstance->Implements<UMSFAuthenticationInterface>();
-	case EMSFServiceCategory::Session:
-		return ServiceInstance->Implements<UMSFSessionInterface>();
-	case EMSFServiceCategory::Presence:
-		return ServiceInstance->Implements<UMSFPresenceInterface>();
-	case EMSFServiceCategory::Voice:
-		return ServiceInstance->Implements<UMSFVoiceInterface>();
-	case EMSFServiceCategory::Friends:
-		return ServiceInstance->Implements<UMSFFriendsInterface>();
-	case EMSFServiceCategory::Chat:
-		return ServiceInstance->Implements<UMSFChatInterface>();
-	default:
-		return false;
-	}
+	return (static_cast<uint32>(Type) << 16) | static_cast<uint32>(Category);
 }
 
-void UMSFServiceRegistry::RegisterService(EMSFServiceType ServiceType, EMSFServiceCategory Category,
-                                          UObject* ServiceInstance)
+void UMSFServiceRegistry::RegisterServiceClass(EMSFServiceType Type, EMSFServiceCategory Category, TSubclassOf<UObject> ServiceClass)
 {
-	if (!ValidateInterface(Category, ServiceInstance))
+	if (!ServiceClass)
 	{
-		UE_LOG(LogMSF, Error, TEXT("MSFServiceRegistry: Failed to register service (type=%d, category=%d)"),
-		       static_cast<int32>(ServiceType), static_cast<int32>(Category));
+		UE_LOG(LogMSF, Error, TEXT("MSFServiceRegistry: Attempted to register a null class for Type %d, Category %d"),
+		       static_cast<int32>(Type), static_cast<int32>(Category));
 		return;
 	}
 
-	const FMSFServiceKey Key(ServiceType, Category);
-	Services.Add(Key, ServiceInstance);
+	uint32 Key = GenerateServiceKey(Type, Category);
+	ServiceClassesMenu.Add(Key, ServiceClass);
 
-	UE_LOG(LogMSF, Log,
-	       TEXT("MSFServiceRegistry: Registered service (type=%d, category=%d)"),
-	       static_cast<int32>(ServiceType), static_cast<int32>(Category));
+	UE_LOG(LogMSF, Log, TEXT("MSFServiceRegistry: Static Class Registered [%s] for Type %d, Category %d"),
+	       *ServiceClass->GetName(), static_cast<int32>(Type), static_cast<int32>(Category));
 }
 
-UObject* UMSFServiceRegistry::GetService(EMSFServiceType ServiceType, EMSFServiceCategory Category) const
+TSubclassOf<UObject> UMSFServiceRegistry::GetServiceClass(EMSFServiceType Type, EMSFServiceCategory Category)
 {
-	const FMSFServiceKey Key(ServiceType, Category);
-	if (const TObjectPtr<UObject>* Found = Services.Find(Key))
+	uint32 Key = GenerateServiceKey(Type, Category);
+
+	if (const TSubclassOf<UObject>* FoundClass = ServiceClassesMenu.Find(Key))
 	{
-		return Found->Get();
+		return *FoundClass;
 	}
+
 	return nullptr;
 }
 
-bool UMSFServiceRegistry::HasAnyService() const
+void UMSFServiceRegistry::RegisterService(EMSFServiceType Type, EMSFServiceCategory Category, UObject* ServiceInstance)
 {
-	return Services.Num() > 0;
+	if (!ServiceInstance)
+	{
+		UE_LOG(LogMSF, Error,
+		       TEXT("MSFServiceRegistry: Attempted to register a null live instance for Type %d, Category %d"),
+		       static_cast<int32>(Type), static_cast<int32>(Category));
+		return;
+	}
+
+	uint32 Key = GenerateServiceKey(Type, Category);
+	LiveInstances.Add(Key, ServiceInstance);
+
+	UE_LOG(LogMSF, Log, TEXT("MSFServiceRegistry: Live Instance Registered [%s] for Type %d, Category %d"),
+	       *ServiceInstance->GetName(), static_cast<int32>(Type), static_cast<int32>(Category));
+}
+
+UObject* UMSFServiceRegistry::GetService(EMSFServiceType Type, EMSFServiceCategory Category) const
+{
+	uint32 Key = GenerateServiceKey(Type, Category);
+
+	if (const TObjectPtr<UObject>* FoundInstance = LiveInstances.Find(Key))
+	{
+		return *FoundInstance;
+	}
+	return nullptr;
 }
 
 void UMSFServiceRegistry::Shutdown()
 {
 	UE_LOG(LogMSF, Log, TEXT("MSFServiceRegistry: Shutting down all services"));
 
-	for (auto& Pair : Services)
+	for (const auto& Pair : LiveInstances)
 	{
-		switch (Pair.Key.Category)
+		if (UObject* Instance = Pair.Value)
 		{
-		case EMSFServiceCategory::Authentication:
-			if (IMSFAuthenticationInterface* Service = Cast<IMSFAuthenticationInterface>(Pair.Value))
+			if (UMSFServiceBase* BaseService = Cast<UMSFServiceBase>(Instance))
 			{
-				Service->Shutdown();
+				BaseService->Shutdown();
 			}
-			break;
-		case EMSFServiceCategory::Session:
-			if (IMSFSessionInterface* Service = Cast<IMSFSessionInterface>(Pair.Value))
+			else
 			{
-				Service->Shutdown();
+				UE_LOG(LogMSF, Warning,
+				       TEXT("MSFServiceRegistry: Found an object [%s] that does not inherit from UMSFServiceBase"),
+				       *Instance->GetName());
 			}
-			break;
-		case EMSFServiceCategory::Presence:
-			if (IMSFPresenceInterface* Service = Cast<IMSFPresenceInterface>(Pair.Value))
-			{
-				Service->Shutdown();
-			}
-			break;
-		case EMSFServiceCategory::Voice:
-			if (IMSFVoiceInterface* Service = Cast<IMSFVoiceInterface>(Pair.Value))
-			{
-				Service->Shutdown();
-			}
-			break;
-		case EMSFServiceCategory::Friends:
-			if (IMSFFriendsInterface* Service = Cast<IMSFFriendsInterface>(Pair.Value))
-			{
-				Service->Shutdown();
-			}
-			break;
-		case EMSFServiceCategory::Chat:
-			if (IMSFChatInterface* Service = Cast<IMSFChatInterface>(Pair.Value))
-			{
-				Service->Shutdown();
-			}
-			break;
 		}
 	}
 
-	Services.Empty();
+	LiveInstances.Empty();
+
+	UE_LOG(LogMSF, Log, TEXT("MSFServiceRegistry: All services have been successfully shut down and cleared."));
 }

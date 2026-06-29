@@ -41,6 +41,12 @@ private:
 	IOnlineFriendsPtr GetOnlineFriendsInterface() const;
 	
 	FUniqueNetIdPtr ParseEOSId(const FMSFUserId& UserId) const;
+	
+	UFUNCTION()
+	void BindEOSCallbacks(const FMSFLoginResult& Result);
+
+	UFUNCTION()
+	void UnbindEOSCallbacks(const FMSFLogoutResult& Result);
 
 	FDelegateHandle FriendsChangeDelegateHandle;
 };

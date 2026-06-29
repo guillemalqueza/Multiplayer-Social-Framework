@@ -16,17 +16,17 @@ class MSFMANAGER_API UMSFServiceRegistry : public UObject
 	GENERATED_BODY()
 	
 public:
-	void RegisterService(EMSFServiceType ServiceType, EMSFServiceCategory Category, UObject* ServiceInstance);
+	static void RegisterServiceClass(EMSFServiceType Type, EMSFServiceCategory Category, TSubclassOf<UObject> ServiceClass);
+	static TSubclassOf<UObject> GetServiceClass(EMSFServiceType Type, EMSFServiceCategory Category);
+	static uint32 GenerateServiceKey(EMSFServiceType Type, EMSFServiceCategory Category);
 
-	UObject* GetService(EMSFServiceType ServiceType, EMSFServiceCategory Category) const;
-
-	bool HasAnyService() const;
-	
+	void RegisterService(EMSFServiceType Type, EMSFServiceCategory Category, UObject* ServiceInstance);
+	UObject* GetService(EMSFServiceType Type, EMSFServiceCategory Category) const;
 	void Shutdown();
 
 private:
-	static bool ValidateInterface(EMSFServiceCategory Category, UObject* ServiceInstance);
+	static TMap<uint32, TSubclassOf<UObject>> ServiceClassesMenu;
 
 	UPROPERTY()
-	TMap<FMSFServiceKey, TObjectPtr<UObject>> Services;
+	TMap<uint32, TObjectPtr<UObject>> LiveInstances;
 };

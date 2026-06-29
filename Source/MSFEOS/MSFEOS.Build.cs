@@ -11,12 +11,7 @@ public class MSFEOS : ModuleRules
 		PublicDependencyModuleNames.AddRange(
 			new string[]
 			{
-				"Core",
-				"MSFCore",
-				"OnlineSubsystem",
-				"OnlineSubsystemEOS",
-				"OnlineSubsystemUtils",
-				"VoiceChat"
+				"Core"
 			}
 		);
 
@@ -25,6 +20,12 @@ public class MSFEOS : ModuleRules
 			{
 				"CoreUObject",
 				"Engine",
+				"MSFCore",
+				"MSFManager",
+				"OnlineSubsystem",
+				"OnlineSubsystemEOS",
+				"OnlineSubsystemUtils",
+				"VoiceChat",
 				"AndroidPermission"
 			}
 		);

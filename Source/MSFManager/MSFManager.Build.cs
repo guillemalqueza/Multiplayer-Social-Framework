@@ -13,6 +13,8 @@ public class MSFManager : ModuleRules
 			new string[]
 			{
 				"Core",
+				"CoreUObject",
+				"Engine",
 				"MSFCore"
 			}
 		);
@@ -20,11 +22,7 @@ public class MSFManager : ModuleRules
 		PrivateDependencyModuleNames.AddRange(
 			new string[]
 			{
-				"CoreUObject",
-				"Engine",
-				"DeveloperSettings",
-				"MSFEOS",
-				"MSFDiscord"
+				"DeveloperSettings"
 			}
 		);
 	}

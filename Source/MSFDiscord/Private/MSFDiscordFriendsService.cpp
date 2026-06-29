@@ -4,11 +4,18 @@
 #include "MSFDiscordFriendsService.h"
 
 #include "DiscordLocalPlayerSubsystem.h"
+#include "MSFGameInstanceSubsystem.h"
 #include "MSFLog.h"
 #include "MSFTypes.h"
 
 void UMSFDiscordFriendsService::Initialize()
 {
+	if (UMSFGameInstanceSubsystem* Subsystem = Cast<UMSFGameInstanceSubsystem>(GetOuter()))
+	{
+		Subsystem->OnLoginComplete.AddDynamic(this, &UMSFDiscordFriendsService::BindDiscordCallbacks);
+		Subsystem->OnLogoutComplete.AddDynamic(this, &UMSFDiscordFriendsService::UnbindDiscordCallbacks);
+	}
+
 	UE_LOG(LogMSFDiscord, Log, TEXT("MSFDiscordFriendsService: Initialized"));
 }
 
@@ -412,6 +419,22 @@ void UMSFDiscordFriendsService::UnbindDiscordCallbacks()
 	Discord->OnRelationshipCreated.RemoveDynamic(this, &UMSFDiscordFriendsService::OnRelationshipCreatedCallback);
 	Discord->OnRelationshipDeleted.RemoveDynamic(this, &UMSFDiscordFriendsService::OnRelationshipDeletedCallback);
 	Discord->OnUserUpdated.RemoveDynamic(this, &UMSFDiscordFriendsService::OnUserUpdatedCallback);
+}
+
+void UMSFDiscordFriendsService::BindDiscordCallbacks(const FMSFLoginResult& Result)
+{
+	if (Result.bWasSuccessful && Result.ServiceUsed == EMSFServiceType::Discord)
+	{
+		BindDiscordCallbacks();
+	}
+}
+
+void UMSFDiscordFriendsService::UnbindDiscordCallbacks(const FMSFLogoutResult& Result)
+{
+	if (Result.bWasSuccessful && Result.ServiceUsed == EMSFServiceType::Discord)
+	{
+		UnbindDiscordCallbacks();
+	}
 }
 
 UDiscordLocalPlayerSubsystem* UMSFDiscordFriendsService::GetDiscordSubsystem() const

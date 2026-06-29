@@ -21,8 +21,6 @@ class MSFCORE_API IMSFAuthenticationInterface
 	GENERATED_BODY()
 
 public:
-	virtual void Initialize() = 0;
-	virtual void Shutdown() = 0;
 	virtual void Login(const FMSFLoginOptions& Options) = 0;
 	virtual void Logout() = 0;
 

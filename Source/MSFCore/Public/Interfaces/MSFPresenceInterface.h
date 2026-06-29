@@ -21,9 +21,6 @@ class MSFCORE_API IMSFPresenceInterface
 	GENERATED_BODY()
 
 public:
-	virtual void Initialize() = 0;
-	virtual void Shutdown() = 0;
-
 	virtual void UpdatePresence(const FMSFPresenceOptions& Options) = 0;
 	virtual void ClearPresence() = 0;
 

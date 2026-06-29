@@ -7,8 +7,6 @@
 #include "Services/Base/MSFSessionServiceBase.h"
 #include "MSFEOSSessionService.generated.h"
 
-DECLARE_MULTICAST_DELEGATE_OneParam(FOnSessionUserInviteAcceptedInternal, const FMSFJoinSessionOptions&);
-
 /**
  * 
  */
@@ -34,8 +32,6 @@ public:
 	virtual void SendInvite(FName SessionName, const FString& FriendUserId) override;
 	virtual void AcceptInvite(const FMSFSessionInvite& Invite) override;
 	//~ End IMSFSessionInterface
-
-	FOnSessionUserInviteAcceptedInternal OnSessionUserInviteAcceptedInternal;
 
 private:
 	IOnlineSessionPtr GetSessionInterface() const;

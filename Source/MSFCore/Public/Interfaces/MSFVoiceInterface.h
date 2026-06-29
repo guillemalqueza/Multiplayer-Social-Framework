@@ -27,9 +27,6 @@ class MSFCORE_API IMSFVoiceInterface
     GENERATED_BODY()
 
 public:
-	virtual void Initialize() = 0;
-	virtual void Shutdown() = 0;
-
 	virtual void JoinVoice(const FMSFVoiceOptions& Options) = 0;
 	virtual void LeaveVoice(FName SessionName) = 0;
 

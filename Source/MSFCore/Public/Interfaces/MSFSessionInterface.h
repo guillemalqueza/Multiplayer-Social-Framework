@@ -17,6 +17,7 @@ DECLARE_MULTICAST_DELEGATE_OneParam(FOnMSFSessionComplete, const FMSFSessionResu
 DECLARE_MULTICAST_DELEGATE_OneParam(FOnMSFFindSessionsComplete, const FMSFFindSessionsResult& /*Result*/);
 DECLARE_MULTICAST_DELEGATE_OneParam(FOnMSFSendInviteComplete, const FMSFInviteResult& /*Result*/);
 DECLARE_MULTICAST_DELEGATE_OneParam(FOnMSFSessionInviteReceived, const FMSFSessionInvite& /*Invite*/);
+DECLARE_MULTICAST_DELEGATE_OneParam(FOnMSFJoinSessionRequested, const FMSFJoinSessionOptions& /*Options*/);
 DECLARE_MULTICAST_DELEGATE_TwoParams(FOnMSFLobbyMembersChanged, int32 /*CurrentSize*/, int32 /*MaxSize*/);
 
 class MSFCORE_API IMSFSessionInterface
@@ -24,9 +25,6 @@ class MSFCORE_API IMSFSessionInterface
 	GENERATED_BODY()
 
 public:
-	virtual void Initialize() = 0;
-	virtual void Shutdown() = 0;
-
 	virtual void CreateSession(const FMSFCreateSessionOptions& Options) = 0;
 	virtual void StartSession(FName SessionName) = 0;
 	virtual void EndSession(FName SessionName) = 0;
@@ -49,5 +47,6 @@ public:
 
 	virtual FOnMSFSendInviteComplete& GetOnSendInviteCompleteDelegate() = 0;
 	virtual FOnMSFSessionInviteReceived& GetOnSessionInviteReceivedDelegate() = 0;
+	virtual FOnMSFJoinSessionRequested& GetOnJoinSessionRequestedDelegate() = 0;
 	virtual FOnMSFLobbyMembersChanged& GetOnLobbyMembersChangedDelegate() = 0;
 };

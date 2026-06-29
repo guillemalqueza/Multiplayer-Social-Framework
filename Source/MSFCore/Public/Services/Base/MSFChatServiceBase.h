@@ -3,6 +3,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "MSFServiceBase.h"
 #include "Interfaces/MSFChatInterface.h"
 #include "UObject/Object.h"
 #include "MSFChatServiceBase.generated.h"
@@ -11,7 +12,7 @@
  * 
  */
 UCLASS(Abstract, NotBlueprintable)
-class MSFCORE_API UMSFChatServiceBase : public UObject, public IMSFChatInterface
+class MSFCORE_API UMSFChatServiceBase : public UMSFServiceBase, public IMSFChatInterface
 {
 	GENERATED_BODY()
 

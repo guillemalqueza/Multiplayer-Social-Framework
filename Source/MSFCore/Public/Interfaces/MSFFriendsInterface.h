@@ -21,9 +21,6 @@ class MSFCORE_API IMSFFriendsInterface
     GENERATED_BODY()
 
 public:
-    virtual void Initialize() = 0;
-    virtual void Shutdown() = 0;
-
 	virtual void QueryFriendsList(int32 LocalUserNum, const FOnQueryFriendsComplete& OnComplete) = 0;
 	virtual TArray<FMSFFriendInfo> GetFriendsList(int32 LocalUserNum) const = 0;
 

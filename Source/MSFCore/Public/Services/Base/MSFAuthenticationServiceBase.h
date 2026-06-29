@@ -3,6 +3,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "MSFServiceBase.h"
 #include "Interfaces/MSFAuthenticationInterface.h"
 #include "UObject/Object.h"
 #include "MSFAuthenticationServiceBase.generated.h"
@@ -11,7 +12,7 @@
  * 
  */
 UCLASS(Abstract, NotBlueprintable)
-class MSFCORE_API UMSFAuthenticationServiceBase : public UObject, public IMSFAuthenticationInterface
+class MSFCORE_API UMSFAuthenticationServiceBase : public UMSFServiceBase, public IMSFAuthenticationInterface
 {
 	GENERATED_BODY()
 

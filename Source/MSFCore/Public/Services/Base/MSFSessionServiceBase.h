@@ -3,6 +3,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "MSFServiceBase.h"
 #include "Interfaces/MSFSessionInterface.h"
 #include "UObject/Object.h"
 #include "MSFSessionServiceBase.generated.h"
@@ -11,7 +12,7 @@
  * 
  */
 UCLASS(Abstract, NotBlueprintable)
-class MSFCORE_API UMSFSessionServiceBase : public UObject, public IMSFSessionInterface
+class MSFCORE_API UMSFSessionServiceBase : public UMSFServiceBase, public IMSFSessionInterface
 {
 	GENERATED_BODY()
 
@@ -40,6 +41,7 @@ public:
 
 	virtual FOnMSFSendInviteComplete& GetOnSendInviteCompleteDelegate() override { return OnSendInviteCompleteDelegate; }
 	virtual FOnMSFSessionInviteReceived& GetOnSessionInviteReceivedDelegate() override { return OnSessionInviteReceivedDelegate; }
+	virtual FOnMSFJoinSessionRequested& GetOnJoinSessionRequestedDelegate() override { return OnJoinSessionRequestedDelegate; }
 	virtual FOnMSFLobbyMembersChanged& GetOnLobbyMembersChangedDelegate() override { return OnLobbyMembersChangedDelegate; }
 	//~ End IMSFSessionInterface
 
@@ -54,6 +56,6 @@ protected:
 
 	FOnMSFSendInviteComplete OnSendInviteCompleteDelegate;
 	FOnMSFSessionInviteReceived OnSessionInviteReceivedDelegate;
-	
+	FOnMSFJoinSessionRequested OnJoinSessionRequestedDelegate;
 	FOnMSFLobbyMembersChanged OnLobbyMembersChangedDelegate;
 };

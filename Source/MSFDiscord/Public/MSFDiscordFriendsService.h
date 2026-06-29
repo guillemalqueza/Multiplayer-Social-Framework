@@ -4,6 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "DiscordUnreal.h"
+#include "MSFTypes.h"
 #include "Services/Base/MSFFriendsServiceBase.h"
 #include "MSFDiscordFriendsService.generated.h"
 
@@ -47,4 +48,10 @@ private:
 
 	UFUNCTION()
 	void OnUserUpdatedCallback(FDiscordUniqueID UserId);
+
+	UFUNCTION()
+	void BindDiscordCallbacks(const FMSFLoginResult& Result);
+
+	UFUNCTION()
+	void UnbindDiscordCallbacks(const FMSFLogoutResult& Result);
 };

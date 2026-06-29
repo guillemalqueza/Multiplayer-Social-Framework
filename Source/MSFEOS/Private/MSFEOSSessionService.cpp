@@ -617,5 +617,5 @@ void UMSFEOSSessionService::OnSessionUserInviteAccepted(const bool bWasSuccessfu
 	Options.SessionName = NAME_GameSession;
 	Options.SearchResultHandle = Handle;
 
-	OnSessionUserInviteAcceptedInternal.Broadcast(Options);
+	OnJoinSessionRequestedDelegate.Broadcast(Options);
 }

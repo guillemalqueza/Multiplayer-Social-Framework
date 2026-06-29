@@ -3,6 +3,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "MSFServiceBase.h"
 #include "Interfaces/MSFPresenceInterface.h"
 #include "UObject/Object.h"
 #include "MSFPresenceServiceBase.generated.h"
@@ -11,7 +12,7 @@
  * 
  */
 UCLASS(Abstract, NotBlueprintable)
-class MSFCORE_API UMSFPresenceServiceBase : public UObject, public IMSFPresenceInterface
+class MSFCORE_API UMSFPresenceServiceBase : public UMSFServiceBase, public IMSFPresenceInterface
 {
 	GENERATED_BODY()
 

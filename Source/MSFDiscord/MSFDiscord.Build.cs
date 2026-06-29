@@ -11,9 +11,7 @@ public class MSFDiscord : ModuleRules
 		PublicDependencyModuleNames.AddRange(
 			new string[]
 			{
-				"Core",
-				"MSFCore",
-				"DiscordPartnerSDK"
+				"Core"
 			}
 		);
 
@@ -22,6 +20,9 @@ public class MSFDiscord : ModuleRules
 			{
 				"CoreUObject",
 				"Engine",
+				"MSFCore",
+				"MSFManager",
+				"DiscordPartnerSDK",
 				"AndroidPermission"
 			}
 		);

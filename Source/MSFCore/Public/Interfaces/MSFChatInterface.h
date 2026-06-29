@@ -22,9 +22,6 @@ class MSFCORE_API IMSFChatInterface
     GENERATED_BODY()
 
 public:
-	virtual void Initialize() = 0;
-	virtual void Shutdown() = 0;
-
 	virtual void SendDirectMessage(const FString& RecipientId, const FString& Message) = 0;
 	virtual void SendLobbyMessage(const FString& LobbyId, const FString& Message) = 0;
 
