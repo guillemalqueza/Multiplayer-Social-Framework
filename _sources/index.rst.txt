@@ -1,15 +1,19 @@
-.. MSF documentation master file, created by
-   sphinx-quickstart on Mon Jan 19 20:50:07 2026.
-   You can adapt this file completely to your liking, but it should at least
-   contain the root `toctree` directive.
+============================
+Multiplayer Social Framework
+============================
 
-MSF documentation
-=================
+Welcome to the official documentation of the **Multiplayer Social Framework** plugin for Unreal Engine 5.
 
-Add your content using ``reStructuredText`` syntax. See the
-`reStructuredText <https://www.sphinx-doc.org/en/master/usage/restructuredtext/index.html>`_
-documentation for details.
+.. note::
+
+   - **Plugin Repository:** `GitHub - MSF Plugin <https://github.com/guillemalqueza/Multiplayer-Social-Framework>`_
+   - **Sample Project:** `GitHub - MSF Sample Project <https://github.com/guillemalqueza/Multiplayer-Social-Framework-Sample>`_
 
 .. toctree::
-   :maxdepth: 2
-   :caption: Contents:
+   :maxdepth: 3
+   :caption: API Reference
+
+   api/msf_core
+   api/msf_manager
+   api/msf_eos
+   api/msf_discord

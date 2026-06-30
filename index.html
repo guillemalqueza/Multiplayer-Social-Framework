@@ -3,7 +3,7 @@
   <head><meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
-<link rel="index" title="Index" href="genindex.html"><link rel="search" title="Search" href="search.html">
+<link rel="index" title="Index" href="genindex.html"><link rel="search" title="Search" href="search.html"><link rel="next" title="MSF Core Module" href="api/msf_core.html">
 
     <!-- Generated with Sphinx 9.1.0 and Furo 2025.12.19 -->
         <title>MSF 0.1.0 documentation</title>
@@ -190,7 +190,14 @@
   <input type="hidden" name="area" value="default">
 </form>
 <div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
-  
+  <p class="caption" role="heading"><span class="caption-text">API Reference</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="api/msf_core.html">MSF Core Module</a></li>
+<li class="toctree-l1"><a class="reference internal" href="api/msf_manager.html">MSF Manager Module</a></li>
+<li class="toctree-l1"><a class="reference internal" href="api/msf_eos.html">MSF EOS Module</a></li>
+<li class="toctree-l1"><a class="reference internal" href="api/msf_discord.html">MSF Discord Module</a></li>
+</ul>
+
 </div>
 </div>
 
@@ -227,12 +234,92 @@
           </label>
         </div>
         <article role="main" id="furo-main-content">
-          <section id="msf-documentation">
-<h1>MSF documentation<a class="headerlink" href="#msf-documentation" title="Link to this heading">¶</a></h1>
-<p>Add your content using <code class="docutils literal notranslate"><span class="pre">reStructuredText</span></code> syntax. See the
-<a class="reference external" href="https://www.sphinx-doc.org/en/master/usage/restructuredtext/index.html">reStructuredText</a>
-documentation for details.</p>
+          <section id="multiplayer-social-framework">
+<h1>Multiplayer Social Framework<a class="headerlink" href="#multiplayer-social-framework" title="Link to this heading">¶</a></h1>
+<p>Welcome to the official documentation of the <strong>Multiplayer Social Framework</strong> plugin for Unreal Engine 5.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<ul class="simple">
+<li><p><strong>Plugin Repository:</strong> <a class="reference external" href="https://github.com/guillemalqueza/Multiplayer-Social-Framework">GitHub - MSF Plugin</a></p></li>
+<li><p><strong>Sample Project:</strong> <a class="reference external" href="https://github.com/guillemalqueza/Multiplayer-Social-Framework-Sample">GitHub - MSF Sample Project</a></p></li>
+</ul>
+</div>
 <div class="toctree-wrapper compound">
+<p class="caption" role="heading"><span class="caption-text">API Reference</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="api/msf_core.html">MSF Core Module</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="api/msf_core.html#data-types-and-utilities">Data Types and Utilities</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="api/msf_core.html#msftypes">MSFTypes</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/msf_core.html#msfcore">MSFCore</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/msf_core.html#msflog">MSFLog</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="api/msf_core.html#framework-interfaces">Framework Interfaces</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="api/msf_core.html#authentication-interface">Authentication Interface</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/msf_core.html#chat-interface">Chat Interface</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/msf_core.html#friends-interface">Friends Interface</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/msf_core.html#presence-interface">Presence Interface</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/msf_core.html#session-interface">Session Interface</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/msf_core.html#voice-interface">Voice Interface</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="api/msf_core.html#service-base-classes">Service Base Classes</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="api/msf_core.html#service-base">Service Base</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/msf_core.html#authentication-service-base">Authentication Service Base</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/msf_core.html#chat-service-base">Chat Service Base</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/msf_core.html#friends-service-base">Friends Service Base</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/msf_core.html#presence-service-base">Presence Service Base</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/msf_core.html#session-service-base">Session Service Base</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/msf_core.html#voice-service-base">Voice Service Base</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="api/msf_manager.html">MSF Manager Module</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="api/msf_manager.html#main-subsystem">Main Subsystem</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="api/msf_manager.html#umsfgameinstancesubsystem">UMSFGameInstanceSubsystem</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="api/msf_manager.html#registry-and-settings">Registry and Settings</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="api/msf_manager.html#umsfserviceregistry">UMSFServiceRegistry</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/msf_manager.html#umsfsettings">UMSFSettings</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/msf_manager.html#msfmanager-module">MSFManager Module</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="api/msf_eos.html">MSF EOS Module</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="api/msf_eos.html#main-module">Main Module</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="api/msf_eos.html#msfeos">MSFEOS</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="api/msf_eos.html#eos-services">EOS Services</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="api/msf_eos.html#authentication-service">Authentication Service</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/msf_eos.html#friends-service">Friends Service</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/msf_eos.html#presence-service">Presence Service</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/msf_eos.html#session-service">Session Service</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/msf_eos.html#voice-service">Voice Service</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="api/msf_discord.html">MSF Discord Module</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="api/msf_discord.html#main-module">Main Module</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="api/msf_discord.html#msfdiscord">MSFDiscord</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="api/msf_discord.html#discord-services">Discord Services</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="api/msf_discord.html#authentication-service">Authentication Service</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/msf_discord.html#chat-service">Chat Service</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/msf_discord.html#friends-service">Friends Service</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/msf_discord.html#presence-service">Presence Service</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/msf_discord.html#session-service">Session Service</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/msf_discord.html#voice-service">Voice Service</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
 </div>
 </section>
 
@@ -241,7 +328,15 @@ documentation for details.</p>
       <footer>
         
         <div class="related-pages">
-          
+          <a class="next-page" href="api/msf_core.html">
+              <div class="page-info">
+                <div class="context">
+                  <span>Next</span>
+                </div>
+                <div class="title">MSF Core Module</div>
+              </div>
+              <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
+            </a>
           
         </div>
         <div class="bottom-of-page">

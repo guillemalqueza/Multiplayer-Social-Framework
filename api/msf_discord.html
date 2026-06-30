@@ -1,0 +1,1505 @@
+<!doctype html>
+<html class="no-js" lang="en" data-content_root="../">
+  <head><meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="index" title="Index" href="../genindex.html"><link rel="search" title="Search" href="../search.html"><link rel="prev" title="MSF EOS Module" href="msf_eos.html">
+
+    <!-- Generated with Sphinx 9.1.0 and Furo 2025.12.19 -->
+        <title>MSF Discord Module - MSF 0.1.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=d111a655" />
+    <link rel="stylesheet" type="text/css" href="../_static/styles/furo.css?v=7bdb33bb" />
+    <link rel="stylesheet" type="text/css" href="../_static/styles/furo-extensions.css?v=8dab3a3b" />
+    
+    
+
+
+<style>
+  body {
+    --color-code-background: #f2f2f2;
+  --color-code-foreground: #1e1e1e;
+  
+  }
+  @media not print {
+    body[data-theme="dark"] {
+      --color-code-background: #202020;
+  --color-code-foreground: #d0d0d0;
+  
+    }
+    @media (prefers-color-scheme: dark) {
+      body:not([data-theme="light"]) {
+        --color-code-background: #202020;
+  --color-code-foreground: #d0d0d0;
+  
+      }
+    }
+  }
+</style></head>
+  <body>
+    
+    <script>
+      document.body.dataset.theme = localStorage.getItem("theme") || "auto";
+    </script>
+    
+
+<svg xmlns="http://www.w3.org/2000/svg" style="display: none;">
+  <symbol id="svg-toc" viewBox="0 0 24 24">
+    <title>Contents</title>
+    <svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 1024 1024">
+      <path d="M408 442h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8zm-8 204c0 4.4 3.6 8 8 8h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56zm504-486H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zm0 632H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zM115.4 518.9L271.7 642c5.8 4.6 14.4.5 14.4-6.9V388.9c0-7.4-8.5-11.5-14.4-6.9L115.4 505.1a8.74 8.74 0 0 0 0 13.8z"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-menu" viewBox="0 0 24 24">
+    <title>Menu</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-menu">
+      <line x1="3" y1="12" x2="21" y2="12"></line>
+      <line x1="3" y1="6" x2="21" y2="6"></line>
+      <line x1="3" y1="18" x2="21" y2="18"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-arrow-right" viewBox="0 0 24 24">
+    <title>Expand</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-chevron-right">
+      <polyline points="9 18 15 12 9 6"></polyline>
+    </svg>
+  </symbol>
+  <symbol id="svg-sun" viewBox="0 0 24 24">
+    <title>Light mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="feather-sun">
+      <circle cx="12" cy="12" r="5"></circle>
+      <line x1="12" y1="1" x2="12" y2="3"></line>
+      <line x1="12" y1="21" x2="12" y2="23"></line>
+      <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+      <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+      <line x1="1" y1="12" x2="3" y2="12"></line>
+      <line x1="21" y1="12" x2="23" y2="12"></line>
+      <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+      <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-moon" viewBox="0 0 24 24">
+    <title>Dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-moon">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454z" />
+    </svg>
+  </symbol>
+  <symbol id="svg-sun-with-moon" viewBox="0 0 24 24">
+    <title>Auto light/dark, in light mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round"
+      class="icon-custom-derived-from-feather-sun-and-tabler-moon">
+      <path style="opacity: 50%" d="M 5.411 14.504 C 5.471 14.504 5.532 14.504 5.591 14.504 C 3.639 16.319 4.383 19.569 6.931 20.352 C 7.693 20.586 8.512 20.551 9.25 20.252 C 8.023 23.207 4.056 23.725 2.11 21.184 C 0.166 18.642 1.702 14.949 4.874 14.536 C 5.051 14.512 5.231 14.5 5.411 14.5 L 5.411 14.504 Z"/>
+      <line x1="14.5" y1="3.25" x2="14.5" y2="1.25"/>
+      <line x1="14.5" y1="15.85" x2="14.5" y2="17.85"/>
+      <line x1="10.044" y1="5.094" x2="8.63" y2="3.68"/>
+      <line x1="19" y1="14.05" x2="20.414" y2="15.464"/>
+      <line x1="8.2" y1="9.55" x2="6.2" y2="9.55"/>
+      <line x1="20.8" y1="9.55" x2="22.8" y2="9.55"/>
+      <line x1="10.044" y1="14.006" x2="8.63" y2="15.42"/>
+      <line x1="19" y1="5.05" x2="20.414" y2="3.636"/>
+      <circle cx="14.5" cy="9.55" r="3.6"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-moon-with-sun" viewBox="0 0 24 24">
+    <title>Auto light/dark, in dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round"
+      class="icon-custom-derived-from-feather-sun-and-tabler-moon">
+      <path d="M 8.282 7.007 C 8.385 7.007 8.494 7.007 8.595 7.007 C 5.18 10.184 6.481 15.869 10.942 17.24 C 12.275 17.648 13.706 17.589 15 17.066 C 12.851 22.236 5.91 23.143 2.505 18.696 C -0.897 14.249 1.791 7.786 7.342 7.063 C 7.652 7.021 7.965 7 8.282 7 L 8.282 7.007 Z"/>
+      <line style="opacity: 50%" x1="18" y1="3.705" x2="18" y2="2.5"/>
+      <line style="opacity: 50%" x1="18" y1="11.295" x2="18" y2="12.5"/>
+      <line style="opacity: 50%" x1="15.316" y1="4.816" x2="14.464" y2="3.964"/>
+      <line style="opacity: 50%" x1="20.711" y1="10.212" x2="21.563" y2="11.063"/>
+      <line style="opacity: 50%" x1="14.205" y1="7.5" x2="13.001" y2="7.5"/>
+      <line style="opacity: 50%" x1="21.795" y1="7.5" x2="23" y2="7.5"/>
+      <line style="opacity: 50%" x1="15.316" y1="10.184" x2="14.464" y2="11.036"/>
+      <line style="opacity: 50%" x1="20.711" y1="4.789" x2="21.563" y2="3.937"/>
+      <circle style="opacity: 50%" cx="18" cy="7.5" r="2.169"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-pencil" viewBox="0 0 24 24">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-pencil-code">
+      <path d="M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4" />
+      <path d="M13.5 6.5l4 4" />
+      <path d="M20 21l2 -2l-2 -2" />
+      <path d="M17 17l-2 2l2 2" />
+    </svg>
+  </symbol>
+  <symbol id="svg-eye" viewBox="0 0 24 24">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-eye-code">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" />
+      <path
+        d="M11.11 17.958c-3.209 -.307 -5.91 -2.293 -8.11 -5.958c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6c-.21 .352 -.427 .688 -.647 1.008" />
+      <path d="M20 21l2 -2l-2 -2" />
+      <path d="M17 17l-2 2l2 2" />
+    </svg>
+  </symbol>
+</svg>
+
+<input type="checkbox" class="sidebar-toggle" name="__navigation" id="__navigation" aria-label="Toggle site navigation sidebar">
+<input type="checkbox" class="sidebar-toggle" name="__toc" id="__toc" aria-label="Toggle table of contents sidebar">
+<label class="overlay sidebar-overlay" for="__navigation"></label>
+<label class="overlay toc-overlay" for="__toc"></label>
+
+<a class="skip-to-content muted-link" href="#furo-main-content">Skip to content</a>
+
+
+
+<div class="page">
+  <header class="mobile-header">
+    <div class="header-left">
+      <label class="nav-overlay-icon" for="__navigation">
+        <span class="icon"><svg><use href="#svg-menu"></use></svg></span>
+      </label>
+    </div>
+    <div class="header-center">
+      <a href="../index.html"><div class="brand">MSF 0.1.0 documentation</div></a>
+    </div>
+    <div class="header-right">
+      <div class="theme-toggle-container theme-toggle-header">
+        <button class="theme-toggle" aria-label="Toggle Light / Dark / Auto color theme">
+          <svg class="theme-icon-when-auto-light"><use href="#svg-sun-with-moon"></use></svg>
+          <svg class="theme-icon-when-auto-dark"><use href="#svg-moon-with-sun"></use></svg>
+          <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+          <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+        </button>
+      </div>
+      <label class="toc-overlay-icon toc-header-icon" for="__toc">
+        <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
+      </label>
+    </div>
+  </header>
+  <aside class="sidebar-drawer">
+    <div class="sidebar-container">
+      
+      <div class="sidebar-sticky"><a class="sidebar-brand" href="../index.html">
+  
+  <span class="sidebar-brand-text">MSF 0.1.0 documentation</span>
+  
+</a><form class="sidebar-search-container" method="get" action="../search.html" role="search">
+  <input class="sidebar-search" placeholder="Search" name="q" aria-label="Search">
+  <input type="hidden" name="check_keywords" value="yes">
+  <input type="hidden" name="area" value="default">
+</form>
+<div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
+  <p class="caption" role="heading"><span class="caption-text">API Reference</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="msf_core.html">MSF Core Module</a></li>
+<li class="toctree-l1"><a class="reference internal" href="msf_manager.html">MSF Manager Module</a></li>
+<li class="toctree-l1"><a class="reference internal" href="msf_eos.html">MSF EOS Module</a></li>
+<li class="toctree-l1 current current-page"><a class="current reference internal" href="#">MSF Discord Module</a></li>
+</ul>
+
+</div>
+</div>
+
+      </div>
+      
+    </div>
+  </aside>
+  <div class="main">
+    <div class="content">
+      <div class="article-container">
+        <a href="#" class="back-to-top muted-link">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+            <path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12z"></path>
+          </svg>
+          <span>Back to top</span>
+        </a>
+        <div class="content-icon-container">
+          <div class="view-this-page">
+  <a class="muted-link" href="../_sources/api/msf_discord.rst.txt" title="View this page">
+    <svg><use href="#svg-eye"></use></svg>
+    <span class="visually-hidden">View this page</span>
+  </a>
+</div>
+<div class="theme-toggle-container theme-toggle-content">
+            <button class="theme-toggle" aria-label="Toggle Light / Dark / Auto color theme">
+              <svg class="theme-icon-when-auto-light"><use href="#svg-sun-with-moon"></use></svg>
+              <svg class="theme-icon-when-auto-dark"><use href="#svg-moon-with-sun"></use></svg>
+              <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+              <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+            </button>
+          </div>
+          <label class="toc-overlay-icon toc-content-icon" for="__toc">
+            <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
+          </label>
+        </div>
+        <article role="main" id="furo-main-content">
+          <section id="msf-discord-module">
+<h1>MSF Discord Module<a class="headerlink" href="#msf-discord-module" title="Link to this heading">¶</a></h1>
+<section id="main-module">
+<h2>Main Module<a class="headerlink" href="#main-module" title="Link to this heading">¶</a></h2>
+<section id="msfdiscord">
+<h3>MSFDiscord<a class="headerlink" href="#msfdiscord" title="Link to this heading">¶</a></h3>
+<p>Main module interface for the MSF Discord plugin. </p>
+<dl class="cpp class">
+<dt class="sig sig-object cpp" id="_CPPv417FMSFDiscordModule">
+<span id="_CPPv317FMSFDiscordModule"></span><span id="_CPPv217FMSFDiscordModule"></span><span id="FMSFDiscordModule"></span><span class="target" id="classFMSFDiscordModule"></span><span class="k"><span class="pre">class</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">FMSFDiscordModule</span></span></span><span class="w"> </span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="k"><span class="pre">public</span></span><span class="w"> </span><span class="n"><span class="pre">IModuleInterface</span></span><a class="headerlink" href="#_CPPv417FMSFDiscordModule" title="Link to this definition">¶</a><br /></dt>
+<dd><div class="docutils container">
+<em>#include &lt;MSFDiscord.h&gt;</em></div>
+<p>Module class for the Discord Social SDK integration. </p>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-public-functions">Public Functions</p>
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N17FMSFDiscordModule13StartupModuleEv">
+<span id="_CPPv3N17FMSFDiscordModule13StartupModuleEv"></span><span id="_CPPv2N17FMSFDiscordModule13StartupModuleEv"></span><span id="FMSFDiscordModule::StartupModule"></span><span class="target" id="classFMSFDiscordModule_1ac7bfe2f172b449c76d37bd52bce2fb2e"></span><span class="k"><span class="pre">virtual</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">StartupModule</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N17FMSFDiscordModule13StartupModuleEv" title="Link to this definition">¶</a><br /></dt>
+<dd><p>IModuleInterface implementation </p>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N17FMSFDiscordModule14ShutdownModuleEv">
+<span id="_CPPv3N17FMSFDiscordModule14ShutdownModuleEv"></span><span id="_CPPv2N17FMSFDiscordModule14ShutdownModuleEv"></span><span id="FMSFDiscordModule::ShutdownModule"></span><span class="target" id="classFMSFDiscordModule_1a2b06a2e942ad6d2bf9b1e451217a0b7d"></span><span class="k"><span class="pre">virtual</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">ShutdownModule</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N17FMSFDiscordModule14ShutdownModuleEv" title="Link to this definition">¶</a><br /></dt>
+<dd></dd></dl>
+
+</div>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-public-static-functions">Public Static Functions</p>
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N17FMSFDiscordModule3GetEv">
+<span id="_CPPv3N17FMSFDiscordModule3GetEv"></span><span id="_CPPv2N17FMSFDiscordModule3GetEv"></span><span id="FMSFDiscordModule::Get"></span><span class="target" id="classFMSFDiscordModule_1a2818721ec0a9a953835235de4c399f78"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><a class="reference internal" href="#_CPPv417FMSFDiscordModule" title="FMSFDiscordModule"><span class="n"><span class="pre">FMSFDiscordModule</span></span></a><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="sig-name descname"><span class="n"><span class="pre">Get</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N17FMSFDiscordModule3GetEv" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Gets a reference to the MSF Discord module instance. </p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>A reference to the <a class="reference internal" href="#classFMSFDiscordModule"><span class="std std-ref">FMSFDiscordModule</span></a> instance. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N17FMSFDiscordModule11IsAvailableEv">
+<span id="_CPPv3N17FMSFDiscordModule11IsAvailableEv"></span><span id="_CPPv2N17FMSFDiscordModule11IsAvailableEv"></span><span id="FMSFDiscordModule::IsAvailable"></span><span class="target" id="classFMSFDiscordModule_1a4c50894adf925096438c54cd42e5a1ee"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">bool</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">IsAvailable</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N17FMSFDiscordModule11IsAvailableEv" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Checks if the MSF Discord module is currently loaded and available. </p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>True if the module is loaded, false otherwise. </p>
+</dd>
+</dl>
+</dd></dl>
+
+</div>
+</dd></dl>
+
+</section>
+</section>
+<section id="discord-services">
+<h2>Discord Services<a class="headerlink" href="#discord-services" title="Link to this heading">¶</a></h2>
+<section id="authentication-service">
+<h3>Authentication Service<a class="headerlink" href="#authentication-service" title="Link to this heading">¶</a></h3>
+<p>Discord implementation of the MSF Authentication service. </p>
+<dl class="cpp class">
+<dt class="sig sig-object cpp" id="_CPPv432UMSFDiscordAuthenticationService">
+<span id="_CPPv332UMSFDiscordAuthenticationService"></span><span id="_CPPv232UMSFDiscordAuthenticationService"></span><span id="UMSFDiscordAuthenticationService"></span><span class="target" id="classUMSFDiscordAuthenticationService"></span><span class="k"><span class="pre">class</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">UMSFDiscordAuthenticationService</span></span></span><span class="w"> </span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="k"><span class="pre">public</span></span><span class="w"> </span><a class="reference internal" href="msf_core.html#_CPPv429UMSFAuthenticationServiceBase" title="UMSFAuthenticationServiceBase"><span class="n"><span class="pre">UMSFAuthenticationServiceBase</span></span></a><a class="headerlink" href="#_CPPv432UMSFDiscordAuthenticationService" title="Link to this definition">¶</a><br /></dt>
+<dd><div class="docutils container">
+<em>#include &lt;MSFDiscordAuthenticationService.h&gt;</em></div>
+<p>Handles user authentication using the Discord Social SDK. </p>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-public-functions">Public Functions</p>
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N32UMSFDiscordAuthenticationService10InitializeEv">
+<span id="_CPPv3N32UMSFDiscordAuthenticationService10InitializeEv"></span><span id="_CPPv2N32UMSFDiscordAuthenticationService10InitializeEv"></span><span id="UMSFDiscordAuthenticationService::Initialize"></span><span class="target" id="classUMSFDiscordAuthenticationService_1a5647c8f868abc0e3603db24f374be656"></span><span class="k"><span class="pre">virtual</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">Initialize</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N32UMSFDiscordAuthenticationService10InitializeEv" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Initializes the service. </p>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N32UMSFDiscordAuthenticationService8ShutdownEv">
+<span id="_CPPv3N32UMSFDiscordAuthenticationService8ShutdownEv"></span><span id="_CPPv2N32UMSFDiscordAuthenticationService8ShutdownEv"></span><span id="UMSFDiscordAuthenticationService::Shutdown"></span><span class="target" id="classUMSFDiscordAuthenticationService_1a3ae52588d303b8f99d21897c7ed050e6"></span><span class="k"><span class="pre">virtual</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">Shutdown</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N32UMSFDiscordAuthenticationService8ShutdownEv" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Shuts down the service and cleans up resources. </p>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N32UMSFDiscordAuthenticationService5LoginERK16FMSFLoginOptions">
+<span id="_CPPv3N32UMSFDiscordAuthenticationService5LoginERK16FMSFLoginOptions"></span><span id="_CPPv2N32UMSFDiscordAuthenticationService5LoginERK16FMSFLoginOptions"></span><span id="UMSFDiscordAuthenticationService::Login__FMSFLoginOptionsCR"></span><span class="target" id="classUMSFDiscordAuthenticationService_1a574368bab768a03a67016122f0a6876f"></span><span class="k"><span class="pre">virtual</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">Login</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><a class="reference internal" href="msf_core.html#_CPPv416FMSFLoginOptions" title="FMSFLoginOptions"><span class="n"><span class="pre">FMSFLoginOptions</span></span></a><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">Options</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N32UMSFDiscordAuthenticationService5LoginERK16FMSFLoginOptions" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Initiates the login process. </p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>Options</strong> – Login configuration options. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N32UMSFDiscordAuthenticationService6LogoutEv">
+<span id="_CPPv3N32UMSFDiscordAuthenticationService6LogoutEv"></span><span id="_CPPv2N32UMSFDiscordAuthenticationService6LogoutEv"></span><span id="UMSFDiscordAuthenticationService::Logout"></span><span class="target" id="classUMSFDiscordAuthenticationService_1ad4fb48bd87ff9696ea64e1baccdfa632"></span><span class="k"><span class="pre">virtual</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">Logout</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N32UMSFDiscordAuthenticationService6LogoutEv" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Initiates the logout process. </p>
+</dd></dl>
+
+</div>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-private-functions">Private Functions</p>
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N32UMSFDiscordAuthenticationService15OnStatusChangedE20EDiscordClientStatus19EDiscordClientError5int32">
+<span id="_CPPv3N32UMSFDiscordAuthenticationService15OnStatusChangedE20EDiscordClientStatus19EDiscordClientError5int32"></span><span id="_CPPv2N32UMSFDiscordAuthenticationService15OnStatusChangedE20EDiscordClientStatus19EDiscordClientError5int32"></span><span id="UMSFDiscordAuthenticationService::OnStatusChanged__EDiscordClientStatus.EDiscordClientError.int32"></span><span class="target" id="classUMSFDiscordAuthenticationService_1a1c385b9367305593668e173fe9470339"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">OnStatusChanged</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">EDiscordClientStatus</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">Status</span></span>, <span class="n"><span class="pre">EDiscordClientError</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">Error</span></span>, <span class="n"><span class="pre">int32</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">ErrorDetail</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N32UMSFDiscordAuthenticationService15OnStatusChangedE20EDiscordClientStatus19EDiscordClientError5int32" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Callback triggered when the Discord client status changes. </p>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N32UMSFDiscordAuthenticationService20OnAuthorizeCompletedEP20UDiscordClientResult7FString7FString">
+<span id="_CPPv3N32UMSFDiscordAuthenticationService20OnAuthorizeCompletedEP20UDiscordClientResult7FString7FString"></span><span id="_CPPv2N32UMSFDiscordAuthenticationService20OnAuthorizeCompletedEP20UDiscordClientResult7FString7FString"></span><span id="UMSFDiscordAuthenticationService::OnAuthorizeCompleted__UDiscordClientResultP.FString.FString"></span><span class="target" id="classUMSFDiscordAuthenticationService_1a0b03234784fd73be4fd6065341ef9b20"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">OnAuthorizeCompleted</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">UDiscordClientResult</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n sig-param"><span class="pre">Result</span></span>, <span class="n"><span class="pre">FString</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">Code</span></span>, <span class="n"><span class="pre">FString</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">RedirectUri</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N32UMSFDiscordAuthenticationService20OnAuthorizeCompletedEP20UDiscordClientResult7FString7FString" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Callback triggered when Discord authorization completes. </p>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N32UMSFDiscordAuthenticationService15OnTokenExchangeEP20UDiscordClientResult7FString7FString30EDiscordAuthorizationTokenType5int327FString">
+<span id="_CPPv3N32UMSFDiscordAuthenticationService15OnTokenExchangeEP20UDiscordClientResult7FString7FString30EDiscordAuthorizationTokenType5int327FString"></span><span id="_CPPv2N32UMSFDiscordAuthenticationService15OnTokenExchangeEP20UDiscordClientResult7FString7FString30EDiscordAuthorizationTokenType5int327FString"></span><span id="UMSFDiscordAuthenticationService::OnTokenExchange__UDiscordClientResultP.FString.FString.EDiscordAuthorizationTokenType.int32.FString"></span><span class="target" id="classUMSFDiscordAuthenticationService_1ab09d11b2accd8b69840e9b9466258be5"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">OnTokenExchange</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">UDiscordClientResult</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n sig-param"><span class="pre">Result</span></span>, <span class="n"><span class="pre">FString</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">AccessToken</span></span>, <span class="n"><span class="pre">FString</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">RefreshToken</span></span>, <span class="n"><span class="pre">EDiscordAuthorizationTokenType</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">TokenType</span></span>, <span class="n"><span class="pre">int32</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">ExpiresIn</span></span>, <span class="n"><span class="pre">FString</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">Scope</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N32UMSFDiscordAuthenticationService15OnTokenExchangeEP20UDiscordClientResult7FString7FString30EDiscordAuthorizationTokenType5int327FString" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Callback triggered when token exchange completes. </p>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N32UMSFDiscordAuthenticationService26OnProvisionalTokenReceivedEP20UDiscordClientResult7FString7FString30EDiscordAuthorizationTokenType5int327FString">
+<span id="_CPPv3N32UMSFDiscordAuthenticationService26OnProvisionalTokenReceivedEP20UDiscordClientResult7FString7FString30EDiscordAuthorizationTokenType5int327FString"></span><span id="_CPPv2N32UMSFDiscordAuthenticationService26OnProvisionalTokenReceivedEP20UDiscordClientResult7FString7FString30EDiscordAuthorizationTokenType5int327FString"></span><span id="UMSFDiscordAuthenticationService::OnProvisionalTokenReceived__UDiscordClientResultP.FString.FString.EDiscordAuthorizationTokenType.int32.FString"></span><span class="target" id="classUMSFDiscordAuthenticationService_1a1440b08b5044a3fa9556c09a18cb3c90"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">OnProvisionalTokenReceived</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">UDiscordClientResult</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n sig-param"><span class="pre">Result</span></span>, <span class="n"><span class="pre">FString</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">AccessToken</span></span>, <span class="n"><span class="pre">FString</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">RefreshToken</span></span>, <span class="n"><span class="pre">EDiscordAuthorizationTokenType</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">TokenType</span></span>, <span class="n"><span class="pre">int32</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">ExpiresIn</span></span>, <span class="n"><span class="pre">FString</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">Scope</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N32UMSFDiscordAuthenticationService26OnProvisionalTokenReceivedEP20UDiscordClientResult7FString7FString30EDiscordAuthorizationTokenType5int327FString" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Callback triggered when a provisional token is received. </p>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4NK32UMSFDiscordAuthenticationService19GetDiscordSubsystemEv">
+<span id="_CPPv3NK32UMSFDiscordAuthenticationService19GetDiscordSubsystemEv"></span><span id="_CPPv2NK32UMSFDiscordAuthenticationService19GetDiscordSubsystemEv"></span><span id="UMSFDiscordAuthenticationService::GetDiscordSubsystemC"></span><span class="target" id="classUMSFDiscordAuthenticationService_1ac42a841436605037feb1f60d11214943"></span><span class="n"><span class="pre">UDiscordLocalPlayerSubsystem</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">GetDiscordSubsystem</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">const</span></span><a class="headerlink" href="#_CPPv4NK32UMSFDiscordAuthenticationService19GetDiscordSubsystemEv" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Retrieves the Discord local player subsystem. </p>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N32UMSFDiscordAuthenticationService16CleanupDelegatesEv">
+<span id="_CPPv3N32UMSFDiscordAuthenticationService16CleanupDelegatesEv"></span><span id="_CPPv2N32UMSFDiscordAuthenticationService16CleanupDelegatesEv"></span><span id="UMSFDiscordAuthenticationService::CleanupDelegates"></span><span class="target" id="classUMSFDiscordAuthenticationService_1adeaa043d09b0831e9b834bee064dce1d"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">CleanupDelegates</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N32UMSFDiscordAuthenticationService16CleanupDelegatesEv" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Unbinds active delegates. </p>
+</dd></dl>
+
+</div>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-private-members">Private Members</p>
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N32UMSFDiscordAuthenticationService22bIsStatusDelegateBoundE">
+<span id="_CPPv3N32UMSFDiscordAuthenticationService22bIsStatusDelegateBoundE"></span><span id="_CPPv2N32UMSFDiscordAuthenticationService22bIsStatusDelegateBoundE"></span><span id="UMSFDiscordAuthenticationService::bIsStatusDelegateBound__b"></span><span class="target" id="classUMSFDiscordAuthenticationService_1aeca2c4ba279b0187f0ea3828b5361dc5"></span><span class="kt"><span class="pre">bool</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">bIsStatusDelegateBound</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="k"><span class="pre">false</span></span><a class="headerlink" href="#_CPPv4N32UMSFDiscordAuthenticationService22bIsStatusDelegateBoundE" title="Link to this definition">¶</a><br /></dt>
+<dd><p>True if the status changed delegate is currently bound. </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N32UMSFDiscordAuthenticationService17CachedAccessTokenE">
+<span id="_CPPv3N32UMSFDiscordAuthenticationService17CachedAccessTokenE"></span><span id="_CPPv2N32UMSFDiscordAuthenticationService17CachedAccessTokenE"></span><span id="UMSFDiscordAuthenticationService::CachedAccessToken__FString"></span><span class="target" id="classUMSFDiscordAuthenticationService_1a3476dca2b721ebbec8c0291d525fffad"></span><span class="n"><span class="pre">FString</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">CachedAccessToken</span></span></span><a class="headerlink" href="#_CPPv4N32UMSFDiscordAuthenticationService17CachedAccessTokenE" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Cached authorization token. </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N32UMSFDiscordAuthenticationService12CodeVerifierE">
+<span id="_CPPv3N32UMSFDiscordAuthenticationService12CodeVerifierE"></span><span id="_CPPv2N32UMSFDiscordAuthenticationService12CodeVerifierE"></span><span id="UMSFDiscordAuthenticationService::CodeVerifier__TObjectPtr:UDiscordAuthorizationCodeVerifier:"></span><span class="target" id="classUMSFDiscordAuthenticationService_1a1a49d63dd7afabe8f3ac745f9b4ad026"></span><span class="n"><span class="pre">TObjectPtr</span></span><span class="p"><span class="pre">&lt;</span></span><span class="n"><span class="pre">UDiscordAuthorizationCodeVerifier</span></span><span class="p"><span class="pre">&gt;</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">CodeVerifier</span></span></span><a class="headerlink" href="#_CPPv4N32UMSFDiscordAuthenticationService12CodeVerifierE" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Discord authorization code verifier instance. </p>
+</dd></dl>
+
+</div>
+</dd></dl>
+
+</section>
+<section id="chat-service">
+<h3>Chat Service<a class="headerlink" href="#chat-service" title="Link to this heading">¶</a></h3>
+<p>Discord implementation of the MSF Chat service. </p>
+<dl class="cpp class">
+<dt class="sig sig-object cpp" id="_CPPv422UMSFDiscordChatService">
+<span id="_CPPv322UMSFDiscordChatService"></span><span id="_CPPv222UMSFDiscordChatService"></span><span id="UMSFDiscordChatService"></span><span class="target" id="classUMSFDiscordChatService"></span><span class="k"><span class="pre">class</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">UMSFDiscordChatService</span></span></span><span class="w"> </span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="k"><span class="pre">public</span></span><span class="w"> </span><a class="reference internal" href="msf_core.html#_CPPv419UMSFChatServiceBase" title="UMSFChatServiceBase"><span class="n"><span class="pre">UMSFChatServiceBase</span></span></a><a class="headerlink" href="#_CPPv422UMSFDiscordChatService" title="Link to this definition">¶</a><br /></dt>
+<dd><div class="docutils container">
+<em>#include &lt;MSFDiscordChatService.h&gt;</em></div>
+<p>Handles text chat and direct messaging using the Discord Social SDK. </p>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-public-functions">Public Functions</p>
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N22UMSFDiscordChatService10InitializeEv">
+<span id="_CPPv3N22UMSFDiscordChatService10InitializeEv"></span><span id="_CPPv2N22UMSFDiscordChatService10InitializeEv"></span><span id="UMSFDiscordChatService::Initialize"></span><span class="target" id="classUMSFDiscordChatService_1a46bfa560d01767563cad520afd1f10a3"></span><span class="k"><span class="pre">virtual</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">Initialize</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N22UMSFDiscordChatService10InitializeEv" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Initializes the service. </p>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N22UMSFDiscordChatService8ShutdownEv">
+<span id="_CPPv3N22UMSFDiscordChatService8ShutdownEv"></span><span id="_CPPv2N22UMSFDiscordChatService8ShutdownEv"></span><span id="UMSFDiscordChatService::Shutdown"></span><span class="target" id="classUMSFDiscordChatService_1a50d7ce0e5f48cd65f4b108fff4900bcd"></span><span class="k"><span class="pre">virtual</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">Shutdown</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N22UMSFDiscordChatService8ShutdownEv" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Shuts down the service and cleans up resources. </p>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N22UMSFDiscordChatService17SendDirectMessageERK7FStringRK7FString">
+<span id="_CPPv3N22UMSFDiscordChatService17SendDirectMessageERK7FStringRK7FString"></span><span id="_CPPv2N22UMSFDiscordChatService17SendDirectMessageERK7FStringRK7FString"></span><span id="UMSFDiscordChatService::SendDirectMessage__FStringCR.FStringCR"></span><span class="target" id="classUMSFDiscordChatService_1add16ab1f36bac58e5bd0851a8c36335d"></span><span class="k"><span class="pre">virtual</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">SendDirectMessage</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="n"><span class="pre">FString</span></span><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">RecipientId</span></span>, <span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="n"><span class="pre">FString</span></span><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">Message</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N22UMSFDiscordChatService17SendDirectMessageERK7FStringRK7FString" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Sends a direct message to a specific user. </p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>RecipientId</strong> – The ID of the recipient. </p></li>
+<li><p><strong>Message</strong> – The text content to send. </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N22UMSFDiscordChatService16SendLobbyMessageERK7FStringRK7FString">
+<span id="_CPPv3N22UMSFDiscordChatService16SendLobbyMessageERK7FStringRK7FString"></span><span id="_CPPv2N22UMSFDiscordChatService16SendLobbyMessageERK7FStringRK7FString"></span><span id="UMSFDiscordChatService::SendLobbyMessage__FStringCR.FStringCR"></span><span class="target" id="classUMSFDiscordChatService_1a3ad577990c7fba25c19f1628b67b089e"></span><span class="k"><span class="pre">virtual</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">SendLobbyMessage</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="n"><span class="pre">FString</span></span><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">LobbyId</span></span>, <span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="n"><span class="pre">FString</span></span><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">Message</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N22UMSFDiscordChatService16SendLobbyMessageERK7FStringRK7FString" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Sends a message to a lobby or channel. </p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>LobbyId</strong> – The ID of the lobby or channel. </p></li>
+<li><p><strong>Message</strong> – The text content to send. </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N22UMSFDiscordChatService19RequestLobbyHistoryERK7FString5int32">
+<span id="_CPPv3N22UMSFDiscordChatService19RequestLobbyHistoryERK7FString5int32"></span><span id="_CPPv2N22UMSFDiscordChatService19RequestLobbyHistoryERK7FString5int32"></span><span id="UMSFDiscordChatService::RequestLobbyHistory__FStringCR.int32"></span><span class="target" id="classUMSFDiscordChatService_1a99af611d25804da3512d880bc4803298"></span><span class="k"><span class="pre">virtual</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">RequestLobbyHistory</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="n"><span class="pre">FString</span></span><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">LobbyId</span></span>, <span class="n"><span class="pre">int32</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">Limit</span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="m"><span class="pre">50</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N22UMSFDiscordChatService19RequestLobbyHistoryERK7FString5int32" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Requests the message history for a lobby. </p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>LobbyId</strong> – The ID of the lobby. </p></li>
+<li><p><strong>Limit</strong> – Maximum number of messages to retrieve. </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N22UMSFDiscordChatService27RequestDirectMessageHistoryERK7FString5int32">
+<span id="_CPPv3N22UMSFDiscordChatService27RequestDirectMessageHistoryERK7FString5int32"></span><span id="_CPPv2N22UMSFDiscordChatService27RequestDirectMessageHistoryERK7FString5int32"></span><span id="UMSFDiscordChatService::RequestDirectMessageHistory__FStringCR.int32"></span><span class="target" id="classUMSFDiscordChatService_1abdb2a7f708d5c09ce665e68da1ac107c"></span><span class="k"><span class="pre">virtual</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">RequestDirectMessageHistory</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="n"><span class="pre">FString</span></span><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">RecipientId</span></span>, <span class="n"><span class="pre">int32</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">Limit</span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="m"><span class="pre">50</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N22UMSFDiscordChatService27RequestDirectMessageHistoryERK7FString5int32" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Requests the direct message history with a user. </p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>RecipientId</strong> – The ID of the user. </p></li>
+<li><p><strong>Limit</strong> – Maximum number of messages to retrieve. </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N22UMSFDiscordChatService11EditMessageERK7FStringRK7FStringRK7FString">
+<span id="_CPPv3N22UMSFDiscordChatService11EditMessageERK7FStringRK7FStringRK7FString"></span><span id="_CPPv2N22UMSFDiscordChatService11EditMessageERK7FStringRK7FStringRK7FString"></span><span id="UMSFDiscordChatService::EditMessage__FStringCR.FStringCR.FStringCR"></span><span class="target" id="classUMSFDiscordChatService_1a5906ba3268249fddbfc6bc88120b8fd6"></span><span class="k"><span class="pre">virtual</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">EditMessage</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="n"><span class="pre">FString</span></span><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">RecipientId</span></span>, <span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="n"><span class="pre">FString</span></span><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">MessageId</span></span>, <span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="n"><span class="pre">FString</span></span><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">NewContent</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N22UMSFDiscordChatService11EditMessageERK7FStringRK7FStringRK7FString" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Edits an existing message. </p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>RecipientId</strong> – The ID of the channel or recipient. </p></li>
+<li><p><strong>MessageId</strong> – The ID of the message to edit. </p></li>
+<li><p><strong>NewContent</strong> – The new text content. </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N22UMSFDiscordChatService13DeleteMessageERK7FStringRK7FString">
+<span id="_CPPv3N22UMSFDiscordChatService13DeleteMessageERK7FStringRK7FString"></span><span id="_CPPv2N22UMSFDiscordChatService13DeleteMessageERK7FStringRK7FString"></span><span id="UMSFDiscordChatService::DeleteMessage__FStringCR.FStringCR"></span><span class="target" id="classUMSFDiscordChatService_1a92c56523603fc93033a986bb118d945c"></span><span class="k"><span class="pre">virtual</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">DeleteMessage</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="n"><span class="pre">FString</span></span><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">RecipientId</span></span>, <span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="n"><span class="pre">FString</span></span><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">MessageId</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N22UMSFDiscordChatService13DeleteMessageERK7FStringRK7FString" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Deletes an existing message. </p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>RecipientId</strong> – The ID of the channel or recipient. </p></li>
+<li><p><strong>MessageId</strong> – The ID of the message to delete. </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N22UMSFDiscordChatService16OpenMessageInAppERK7FString">
+<span id="_CPPv3N22UMSFDiscordChatService16OpenMessageInAppERK7FString"></span><span id="_CPPv2N22UMSFDiscordChatService16OpenMessageInAppERK7FString"></span><span id="UMSFDiscordChatService::OpenMessageInApp__FStringCR"></span><span class="target" id="classUMSFDiscordChatService_1a806fed1c2e5bd95eb5573bbdbd414f34"></span><span class="k"><span class="pre">virtual</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">OpenMessageInApp</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="n"><span class="pre">FString</span></span><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">MessageId</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N22UMSFDiscordChatService16OpenMessageInAppERK7FString" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Attempts to open a specific message in the native application. </p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>MessageId</strong> – The ID of the message to open. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N22UMSFDiscordChatService14SetChatVisibleEb">
+<span id="_CPPv3N22UMSFDiscordChatService14SetChatVisibleEb"></span><span id="_CPPv2N22UMSFDiscordChatService14SetChatVisibleEb"></span><span id="UMSFDiscordChatService::SetChatVisible__b"></span><span class="target" id="classUMSFDiscordChatService_1a7f364d1f96b1b267b7f78fd90e95e23c"></span><span class="k"><span class="pre">virtual</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">SetChatVisible</span></span></span><span class="sig-paren">(</span><span class="kt"><span class="pre">bool</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">bIsVisible</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N22UMSFDiscordChatService14SetChatVisibleEb" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Sets the visibility of the external chat overlay/window. </p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>bIsVisible</strong> – True to show the chat, false to hide. </p>
+</dd>
+</dl>
+</dd></dl>
+
+</div>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-protected-functions">Protected Functions</p>
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N22UMSFDiscordChatService23OnDiscordMessageCreatedE16FDiscordUniqueID">
+<span id="_CPPv3N22UMSFDiscordChatService23OnDiscordMessageCreatedE16FDiscordUniqueID"></span><span id="_CPPv2N22UMSFDiscordChatService23OnDiscordMessageCreatedE16FDiscordUniqueID"></span><span id="UMSFDiscordChatService::OnDiscordMessageCreated__FDiscordUniqueID"></span><span class="target" id="classUMSFDiscordChatService_1abb62021aa4b740a22583af69bd1ce92c"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">OnDiscordMessageCreated</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">FDiscordUniqueID</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">MessageId</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N22UMSFDiscordChatService23OnDiscordMessageCreatedE16FDiscordUniqueID" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Callback triggered when a new Discord message is created. </p>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N22UMSFDiscordChatService23OnDiscordMessageUpdatedE16FDiscordUniqueID">
+<span id="_CPPv3N22UMSFDiscordChatService23OnDiscordMessageUpdatedE16FDiscordUniqueID"></span><span id="_CPPv2N22UMSFDiscordChatService23OnDiscordMessageUpdatedE16FDiscordUniqueID"></span><span id="UMSFDiscordChatService::OnDiscordMessageUpdated__FDiscordUniqueID"></span><span class="target" id="classUMSFDiscordChatService_1a2242d4d1aee8ddc96ffb2e87685d172f"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">OnDiscordMessageUpdated</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">FDiscordUniqueID</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">MessageId</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N22UMSFDiscordChatService23OnDiscordMessageUpdatedE16FDiscordUniqueID" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Callback triggered when a Discord message is updated. </p>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N22UMSFDiscordChatService23OnDiscordMessageDeletedE16FDiscordUniqueID16FDiscordUniqueID">
+<span id="_CPPv3N22UMSFDiscordChatService23OnDiscordMessageDeletedE16FDiscordUniqueID16FDiscordUniqueID"></span><span id="_CPPv2N22UMSFDiscordChatService23OnDiscordMessageDeletedE16FDiscordUniqueID16FDiscordUniqueID"></span><span id="UMSFDiscordChatService::OnDiscordMessageDeleted__FDiscordUniqueID.FDiscordUniqueID"></span><span class="target" id="classUMSFDiscordChatService_1aa57fa7aa496c3a5b64ccfb446d4cd8c4"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">OnDiscordMessageDeleted</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">FDiscordUniqueID</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">MessageId</span></span>, <span class="n"><span class="pre">FDiscordUniqueID</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">ChannelId</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N22UMSFDiscordChatService23OnDiscordMessageDeletedE16FDiscordUniqueID16FDiscordUniqueID" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Callback triggered when a Discord message is deleted. </p>
+</dd></dl>
+
+</div>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-private-functions">Private Functions</p>
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N22UMSFDiscordChatService17BindDiscordEventsEv">
+<span id="_CPPv3N22UMSFDiscordChatService17BindDiscordEventsEv"></span><span id="_CPPv2N22UMSFDiscordChatService17BindDiscordEventsEv"></span><span id="UMSFDiscordChatService::BindDiscordEvents"></span><span class="target" id="classUMSFDiscordChatService_1a6d9916878761fefe2760a232bcf9d0ef"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">BindDiscordEvents</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N22UMSFDiscordChatService17BindDiscordEventsEv" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Binds the Discord SDK message events. </p>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N22UMSFDiscordChatService19UnbindDiscordEventsEv">
+<span id="_CPPv3N22UMSFDiscordChatService19UnbindDiscordEventsEv"></span><span id="_CPPv2N22UMSFDiscordChatService19UnbindDiscordEventsEv"></span><span id="UMSFDiscordChatService::UnbindDiscordEvents"></span><span class="target" id="classUMSFDiscordChatService_1ac5b657161e0c78e2d850a387d645eaf4"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">UnbindDiscordEvents</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N22UMSFDiscordChatService19UnbindDiscordEventsEv" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Unbinds the Discord SDK message events. </p>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4NK22UMSFDiscordChatService19GetDiscordSubsystemEv">
+<span id="_CPPv3NK22UMSFDiscordChatService19GetDiscordSubsystemEv"></span><span id="_CPPv2NK22UMSFDiscordChatService19GetDiscordSubsystemEv"></span><span id="UMSFDiscordChatService::GetDiscordSubsystemC"></span><span class="target" id="classUMSFDiscordChatService_1af117744b48b14ebd93c334d1ca35d39d"></span><span class="n"><span class="pre">UDiscordLocalPlayerSubsystem</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">GetDiscordSubsystem</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">const</span></span><a class="headerlink" href="#_CPPv4NK22UMSFDiscordChatService19GetDiscordSubsystemEv" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Retrieves the Discord local player subsystem. </p>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N22UMSFDiscordChatService26ConvertDiscordMessageToMSFEP21UDiscordMessageHandle">
+<span id="_CPPv3N22UMSFDiscordChatService26ConvertDiscordMessageToMSFEP21UDiscordMessageHandle"></span><span id="_CPPv2N22UMSFDiscordChatService26ConvertDiscordMessageToMSFEP21UDiscordMessageHandle"></span><span id="UMSFDiscordChatService::ConvertDiscordMessageToMSF__UDiscordMessageHandleP"></span><span class="target" id="classUMSFDiscordChatService_1a24817885f21455cd4fec1d06770a7182"></span><a class="reference internal" href="msf_core.html#_CPPv415FMSFChatMessage" title="FMSFChatMessage"><span class="n"><span class="pre">FMSFChatMessage</span></span></a><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">ConvertDiscordMessageToMSF</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">UDiscordMessageHandle</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n sig-param"><span class="pre">DiscordMsg</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N22UMSFDiscordChatService26ConvertDiscordMessageToMSFEP21UDiscordMessageHandle" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Converts a Discord message handle to the standardized MSF format. </p>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N22UMSFDiscordChatService23OnLobbyHistoryRetrievedEP20UDiscordClientResultRK6TArrayIP21UDiscordMessageHandleE">
+<span id="_CPPv3N22UMSFDiscordChatService23OnLobbyHistoryRetrievedEP20UDiscordClientResultRK6TArrayIP21UDiscordMessageHandleE"></span><span id="_CPPv2N22UMSFDiscordChatService23OnLobbyHistoryRetrievedEP20UDiscordClientResultRK6TArrayIP21UDiscordMessageHandleE"></span><span id="UMSFDiscordChatService::OnLobbyHistoryRetrieved__UDiscordClientResultP.TArray:UDiscordMessageHandleP:CR"></span><span class="target" id="classUMSFDiscordChatService_1a4a68b4950d89fd008970b18e78e60a6e"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">OnLobbyHistoryRetrieved</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">UDiscordClientResult</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n sig-param"><span class="pre">Result</span></span>, <span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="n"><span class="pre">TArray</span></span><span class="p"><span class="pre">&lt;</span></span><span class="n"><span class="pre">UDiscordMessageHandle</span></span><span class="p"><span class="pre">*</span></span><span class="p"><span class="pre">&gt;</span></span><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">Messages</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N22UMSFDiscordChatService23OnLobbyHistoryRetrievedEP20UDiscordClientResultRK6TArrayIP21UDiscordMessageHandleE" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Callback triggered when lobby history is retrieved. </p>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N22UMSFDiscordChatService20OnDMHistoryRetrievedEP20UDiscordClientResultRK6TArrayIP21UDiscordMessageHandleE">
+<span id="_CPPv3N22UMSFDiscordChatService20OnDMHistoryRetrievedEP20UDiscordClientResultRK6TArrayIP21UDiscordMessageHandleE"></span><span id="_CPPv2N22UMSFDiscordChatService20OnDMHistoryRetrievedEP20UDiscordClientResultRK6TArrayIP21UDiscordMessageHandleE"></span><span id="UMSFDiscordChatService::OnDMHistoryRetrieved__UDiscordClientResultP.TArray:UDiscordMessageHandleP:CR"></span><span class="target" id="classUMSFDiscordChatService_1aec0d6e480b12a8426651f2b737fdd0c6"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">OnDMHistoryRetrieved</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">UDiscordClientResult</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n sig-param"><span class="pre">Result</span></span>, <span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="n"><span class="pre">TArray</span></span><span class="p"><span class="pre">&lt;</span></span><span class="n"><span class="pre">UDiscordMessageHandle</span></span><span class="p"><span class="pre">*</span></span><span class="p"><span class="pre">&gt;</span></span><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">Messages</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N22UMSFDiscordChatService20OnDMHistoryRetrievedEP20UDiscordClientResultRK6TArrayIP21UDiscordMessageHandleE" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Callback triggered when DM history is retrieved. </p>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N22UMSFDiscordChatService21OnMessageEditCompleteEP20UDiscordClientResult">
+<span id="_CPPv3N22UMSFDiscordChatService21OnMessageEditCompleteEP20UDiscordClientResult"></span><span id="_CPPv2N22UMSFDiscordChatService21OnMessageEditCompleteEP20UDiscordClientResult"></span><span id="UMSFDiscordChatService::OnMessageEditComplete__UDiscordClientResultP"></span><span class="target" id="classUMSFDiscordChatService_1ae3b9b339373ed42dab016e60f27b15a3"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">OnMessageEditComplete</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">UDiscordClientResult</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n sig-param"><span class="pre">Result</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N22UMSFDiscordChatService21OnMessageEditCompleteEP20UDiscordClientResult" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Callback triggered when editing a message completes. </p>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N22UMSFDiscordChatService23OnMessageDeleteCompleteEP20UDiscordClientResult">
+<span id="_CPPv3N22UMSFDiscordChatService23OnMessageDeleteCompleteEP20UDiscordClientResult"></span><span id="_CPPv2N22UMSFDiscordChatService23OnMessageDeleteCompleteEP20UDiscordClientResult"></span><span id="UMSFDiscordChatService::OnMessageDeleteComplete__UDiscordClientResultP"></span><span class="target" id="classUMSFDiscordChatService_1a31d89d9402808e7ed1376a3b27af6882"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">OnMessageDeleteComplete</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">UDiscordClientResult</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n sig-param"><span class="pre">Result</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N22UMSFDiscordChatService23OnMessageDeleteCompleteEP20UDiscordClientResult" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Callback triggered when deleting a message completes. </p>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N22UMSFDiscordChatService29OnOpenMessageExternalCompleteEP20UDiscordClientResult">
+<span id="_CPPv3N22UMSFDiscordChatService29OnOpenMessageExternalCompleteEP20UDiscordClientResult"></span><span id="_CPPv2N22UMSFDiscordChatService29OnOpenMessageExternalCompleteEP20UDiscordClientResult"></span><span id="UMSFDiscordChatService::OnOpenMessageExternalComplete__UDiscordClientResultP"></span><span class="target" id="classUMSFDiscordChatService_1a2e17f5ce74e5aa19ec5ffeb2828d0ccf"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">OnOpenMessageExternalComplete</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">UDiscordClientResult</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n sig-param"><span class="pre">Result</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N22UMSFDiscordChatService29OnOpenMessageExternalCompleteEP20UDiscordClientResult" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Callback triggered when opening a message externally completes. </p>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N22UMSFDiscordChatService26OnProvisionalMergeRequiredEv">
+<span id="_CPPv3N22UMSFDiscordChatService26OnProvisionalMergeRequiredEv"></span><span id="_CPPv2N22UMSFDiscordChatService26OnProvisionalMergeRequiredEv"></span><span id="UMSFDiscordChatService::OnProvisionalMergeRequired"></span><span class="target" id="classUMSFDiscordChatService_1aa45ffef3f3e7d55f753aa3e0f44e4e2b"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">OnProvisionalMergeRequired</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N22UMSFDiscordChatService26OnProvisionalMergeRequiredEv" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Callback triggered when a provisional merge is required. </p>
+</dd></dl>
+
+</div>
+</dd></dl>
+
+</section>
+<section id="friends-service">
+<h3>Friends Service<a class="headerlink" href="#friends-service" title="Link to this heading">¶</a></h3>
+<p>Discord implementation of the MSF Friends service. </p>
+<dl class="cpp class">
+<dt class="sig sig-object cpp" id="_CPPv425UMSFDiscordFriendsService">
+<span id="_CPPv325UMSFDiscordFriendsService"></span><span id="_CPPv225UMSFDiscordFriendsService"></span><span id="UMSFDiscordFriendsService"></span><span class="target" id="classUMSFDiscordFriendsService"></span><span class="k"><span class="pre">class</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">UMSFDiscordFriendsService</span></span></span><span class="w"> </span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="k"><span class="pre">public</span></span><span class="w"> </span><a class="reference internal" href="msf_core.html#_CPPv422UMSFFriendsServiceBase" title="UMSFFriendsServiceBase"><span class="n"><span class="pre">UMSFFriendsServiceBase</span></span></a><a class="headerlink" href="#_CPPv425UMSFDiscordFriendsService" title="Link to this definition">¶</a><br /></dt>
+<dd><div class="docutils container">
+<em>#include &lt;MSFDiscordFriendsService.h&gt;</em></div>
+<p>Handles friends list and social interactions using the Discord Social SDK. </p>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-public-functions">Public Functions</p>
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N25UMSFDiscordFriendsService10InitializeEv">
+<span id="_CPPv3N25UMSFDiscordFriendsService10InitializeEv"></span><span id="_CPPv2N25UMSFDiscordFriendsService10InitializeEv"></span><span id="UMSFDiscordFriendsService::Initialize"></span><span class="target" id="classUMSFDiscordFriendsService_1a6484d575f6ab311c56e230c17277e26c"></span><span class="k"><span class="pre">virtual</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">Initialize</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N25UMSFDiscordFriendsService10InitializeEv" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Initializes the service. </p>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N25UMSFDiscordFriendsService8ShutdownEv">
+<span id="_CPPv3N25UMSFDiscordFriendsService8ShutdownEv"></span><span id="_CPPv2N25UMSFDiscordFriendsService8ShutdownEv"></span><span id="UMSFDiscordFriendsService::Shutdown"></span><span class="target" id="classUMSFDiscordFriendsService_1a25ec821f704e4a255262614116e94a0c"></span><span class="k"><span class="pre">virtual</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">Shutdown</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N25UMSFDiscordFriendsService8ShutdownEv" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Shuts down the service and cleans up resources. </p>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N25UMSFDiscordFriendsService16QueryFriendsListE5int32RK23FOnQueryFriendsComplete">
+<span id="_CPPv3N25UMSFDiscordFriendsService16QueryFriendsListE5int32RK23FOnQueryFriendsComplete"></span><span id="_CPPv2N25UMSFDiscordFriendsService16QueryFriendsListE5int32RK23FOnQueryFriendsComplete"></span><span id="UMSFDiscordFriendsService::QueryFriendsList__int32.FOnQueryFriendsCompleteCR"></span><span class="target" id="classUMSFDiscordFriendsService_1a9a580470f1c214a7a77108aeb630fc06"></span><span class="k"><span class="pre">virtual</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">QueryFriendsList</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">int32</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">LocalUserNum</span></span>, <span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="n"><span class="pre">FOnQueryFriendsComplete</span></span><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">OnComplete</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N25UMSFDiscordFriendsService16QueryFriendsListE5int32RK23FOnQueryFriendsComplete" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Asynchronously queries the friends list from the backend. </p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>LocalUserNum</strong> – The local user index making the request. </p></li>
+<li><p><strong>OnComplete</strong> – Callback executed when the query finishes. </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4NK25UMSFDiscordFriendsService14GetFriendsListE5int32">
+<span id="_CPPv3NK25UMSFDiscordFriendsService14GetFriendsListE5int32"></span><span id="_CPPv2NK25UMSFDiscordFriendsService14GetFriendsListE5int32"></span><span id="UMSFDiscordFriendsService::GetFriendsList__int32C"></span><span class="target" id="classUMSFDiscordFriendsService_1ae5fb96438708c1fd6c8808eea74c9a59"></span><span class="k"><span class="pre">virtual</span></span><span class="w"> </span><span class="n"><span class="pre">TArray</span></span><span class="p"><span class="pre">&lt;</span></span><a class="reference internal" href="msf_core.html#_CPPv414FMSFFriendInfo" title="FMSFFriendInfo"><span class="n"><span class="pre">FMSFFriendInfo</span></span></a><span class="p"><span class="pre">&gt;</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">GetFriendsList</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">int32</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">LocalUserNum</span></span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">const</span></span><a class="headerlink" href="#_CPPv4NK25UMSFDiscordFriendsService14GetFriendsListE5int32" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Retrieves the cached friends list. </p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>LocalUserNum</strong> – The local user index. </p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>An array of friend information. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N25UMSFDiscordFriendsService17SendFriendRequestE5int32RK10FMSFUserIdbRK23FOnFriendActionComplete">
+<span id="_CPPv3N25UMSFDiscordFriendsService17SendFriendRequestE5int32RK10FMSFUserIdbRK23FOnFriendActionComplete"></span><span id="_CPPv2N25UMSFDiscordFriendsService17SendFriendRequestE5int32RK10FMSFUserIdbRK23FOnFriendActionComplete"></span><span id="UMSFDiscordFriendsService::SendFriendRequest__int32.FMSFUserIdCR.b.FOnFriendActionCompleteCR"></span><span class="target" id="classUMSFDiscordFriendsService_1ab11764de5a168eb82a5fb7fe02beb5e7"></span><span class="k"><span class="pre">virtual</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">SendFriendRequest</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">int32</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">LocalUserNum</span></span>, <span class="k"><span class="pre">const</span></span><span class="w"> </span><a class="reference internal" href="msf_core.html#_CPPv410FMSFUserId" title="FMSFUserId"><span class="n"><span class="pre">FMSFUserId</span></span></a><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">TargetUserId</span></span>, <span class="kt"><span class="pre">bool</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">bIsGameFriendOnly</span></span>, <span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="n"><span class="pre">FOnFriendActionComplete</span></span><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">OnComplete</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N25UMSFDiscordFriendsService17SendFriendRequestE5int32RK10FMSFUserIdbRK23FOnFriendActionComplete" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Sends a friend request to another user. </p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>LocalUserNum</strong> – The local user index. </p></li>
+<li><p><strong>TargetUserId</strong> – The ID of the user to send the request to. </p></li>
+<li><p><strong>bIsGameFriendOnly</strong> – If true, limits the relationship to the current game. </p></li>
+<li><p><strong>OnComplete</strong> – Callback executed when the request finishes. </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N25UMSFDiscordFriendsService19AcceptFriendRequestE5int32RK10FMSFUserIdRK23FOnFriendActionComplete">
+<span id="_CPPv3N25UMSFDiscordFriendsService19AcceptFriendRequestE5int32RK10FMSFUserIdRK23FOnFriendActionComplete"></span><span id="_CPPv2N25UMSFDiscordFriendsService19AcceptFriendRequestE5int32RK10FMSFUserIdRK23FOnFriendActionComplete"></span><span id="UMSFDiscordFriendsService::AcceptFriendRequest__int32.FMSFUserIdCR.FOnFriendActionCompleteCR"></span><span class="target" id="classUMSFDiscordFriendsService_1af90c5858b25a634f8a6a05990c204d7a"></span><span class="k"><span class="pre">virtual</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">AcceptFriendRequest</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">int32</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">LocalUserNum</span></span>, <span class="k"><span class="pre">const</span></span><span class="w"> </span><a class="reference internal" href="msf_core.html#_CPPv410FMSFUserId" title="FMSFUserId"><span class="n"><span class="pre">FMSFUserId</span></span></a><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">TargetUserId</span></span>, <span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="n"><span class="pre">FOnFriendActionComplete</span></span><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">OnComplete</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N25UMSFDiscordFriendsService19AcceptFriendRequestE5int32RK10FMSFUserIdRK23FOnFriendActionComplete" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Accepts an incoming friend request. </p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>LocalUserNum</strong> – The local user index. </p></li>
+<li><p><strong>TargetUserId</strong> – The ID of the user who sent the request. </p></li>
+<li><p><strong>OnComplete</strong> – Callback executed when the action finishes. </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N25UMSFDiscordFriendsService19RejectFriendRequestE5int32RK10FMSFUserIdRK23FOnFriendActionComplete">
+<span id="_CPPv3N25UMSFDiscordFriendsService19RejectFriendRequestE5int32RK10FMSFUserIdRK23FOnFriendActionComplete"></span><span id="_CPPv2N25UMSFDiscordFriendsService19RejectFriendRequestE5int32RK10FMSFUserIdRK23FOnFriendActionComplete"></span><span id="UMSFDiscordFriendsService::RejectFriendRequest__int32.FMSFUserIdCR.FOnFriendActionCompleteCR"></span><span class="target" id="classUMSFDiscordFriendsService_1aaad62a5f91a809f2343f682fd844525b"></span><span class="k"><span class="pre">virtual</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">RejectFriendRequest</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">int32</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">LocalUserNum</span></span>, <span class="k"><span class="pre">const</span></span><span class="w"> </span><a class="reference internal" href="msf_core.html#_CPPv410FMSFUserId" title="FMSFUserId"><span class="n"><span class="pre">FMSFUserId</span></span></a><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">TargetUserId</span></span>, <span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="n"><span class="pre">FOnFriendActionComplete</span></span><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">OnComplete</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N25UMSFDiscordFriendsService19RejectFriendRequestE5int32RK10FMSFUserIdRK23FOnFriendActionComplete" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Rejects an incoming friend request. </p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>LocalUserNum</strong> – The local user index. </p></li>
+<li><p><strong>TargetUserId</strong> – The ID of the user who sent the request. </p></li>
+<li><p><strong>OnComplete</strong> – Callback executed when the action finishes. </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N25UMSFDiscordFriendsService12RemoveFriendE5int32RK10FMSFUserIdRK23FOnFriendActionComplete">
+<span id="_CPPv3N25UMSFDiscordFriendsService12RemoveFriendE5int32RK10FMSFUserIdRK23FOnFriendActionComplete"></span><span id="_CPPv2N25UMSFDiscordFriendsService12RemoveFriendE5int32RK10FMSFUserIdRK23FOnFriendActionComplete"></span><span id="UMSFDiscordFriendsService::RemoveFriend__int32.FMSFUserIdCR.FOnFriendActionCompleteCR"></span><span class="target" id="classUMSFDiscordFriendsService_1ae92482db949519d6a7f4690316eaff58"></span><span class="k"><span class="pre">virtual</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">RemoveFriend</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">int32</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">LocalUserNum</span></span>, <span class="k"><span class="pre">const</span></span><span class="w"> </span><a class="reference internal" href="msf_core.html#_CPPv410FMSFUserId" title="FMSFUserId"><span class="n"><span class="pre">FMSFUserId</span></span></a><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">TargetUserId</span></span>, <span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="n"><span class="pre">FOnFriendActionComplete</span></span><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">OnComplete</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N25UMSFDiscordFriendsService12RemoveFriendE5int32RK10FMSFUserIdRK23FOnFriendActionComplete" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Removes a user from the friends list. </p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>LocalUserNum</strong> – The local user index. </p></li>
+<li><p><strong>TargetUserId</strong> – The ID of the user to remove. </p></li>
+<li><p><strong>OnComplete</strong> – Callback executed when the action finishes. </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N25UMSFDiscordFriendsService9BlockUserE5int32RK10FMSFUserIdRK23FOnFriendActionComplete">
+<span id="_CPPv3N25UMSFDiscordFriendsService9BlockUserE5int32RK10FMSFUserIdRK23FOnFriendActionComplete"></span><span id="_CPPv2N25UMSFDiscordFriendsService9BlockUserE5int32RK10FMSFUserIdRK23FOnFriendActionComplete"></span><span id="UMSFDiscordFriendsService::BlockUser__int32.FMSFUserIdCR.FOnFriendActionCompleteCR"></span><span class="target" id="classUMSFDiscordFriendsService_1ab1241cbe4f41ba5d46945439f5e6f582"></span><span class="k"><span class="pre">virtual</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">BlockUser</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">int32</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">LocalUserNum</span></span>, <span class="k"><span class="pre">const</span></span><span class="w"> </span><a class="reference internal" href="msf_core.html#_CPPv410FMSFUserId" title="FMSFUserId"><span class="n"><span class="pre">FMSFUserId</span></span></a><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">TargetUserId</span></span>, <span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="n"><span class="pre">FOnFriendActionComplete</span></span><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">OnComplete</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N25UMSFDiscordFriendsService9BlockUserE5int32RK10FMSFUserIdRK23FOnFriendActionComplete" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Blocks a user. </p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>LocalUserNum</strong> – The local user index. </p></li>
+<li><p><strong>TargetUserId</strong> – The ID of the user to block. </p></li>
+<li><p><strong>OnComplete</strong> – Callback executed when the action finishes. </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N25UMSFDiscordFriendsService11UnblockUserE5int32RK10FMSFUserIdRK23FOnFriendActionComplete">
+<span id="_CPPv3N25UMSFDiscordFriendsService11UnblockUserE5int32RK10FMSFUserIdRK23FOnFriendActionComplete"></span><span id="_CPPv2N25UMSFDiscordFriendsService11UnblockUserE5int32RK10FMSFUserIdRK23FOnFriendActionComplete"></span><span id="UMSFDiscordFriendsService::UnblockUser__int32.FMSFUserIdCR.FOnFriendActionCompleteCR"></span><span class="target" id="classUMSFDiscordFriendsService_1a367066f79771ba7012ecac2dc9d0c26e"></span><span class="k"><span class="pre">virtual</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">UnblockUser</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">int32</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">LocalUserNum</span></span>, <span class="k"><span class="pre">const</span></span><span class="w"> </span><a class="reference internal" href="msf_core.html#_CPPv410FMSFUserId" title="FMSFUserId"><span class="n"><span class="pre">FMSFUserId</span></span></a><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">TargetUserId</span></span>, <span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="n"><span class="pre">FOnFriendActionComplete</span></span><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">OnComplete</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N25UMSFDiscordFriendsService11UnblockUserE5int32RK10FMSFUserIdRK23FOnFriendActionComplete" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Unblocks a previously blocked user. </p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>LocalUserNum</strong> – The local user index. </p></li>
+<li><p><strong>TargetUserId</strong> – The ID of the user to unblock. </p></li>
+<li><p><strong>OnComplete</strong> – Callback executed when the action finishes. </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N25UMSFDiscordFriendsService20BindDiscordCallbacksEv">
+<span id="_CPPv3N25UMSFDiscordFriendsService20BindDiscordCallbacksEv"></span><span id="_CPPv2N25UMSFDiscordFriendsService20BindDiscordCallbacksEv"></span><span id="UMSFDiscordFriendsService::BindDiscordCallbacks"></span><span class="target" id="classUMSFDiscordFriendsService_1a5799c7f5f523ae5555e9b71064850bcb"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">BindDiscordCallbacks</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N25UMSFDiscordFriendsService20BindDiscordCallbacksEv" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Binds Discord-specific relationship callbacks. </p>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N25UMSFDiscordFriendsService22UnbindDiscordCallbacksEv">
+<span id="_CPPv3N25UMSFDiscordFriendsService22UnbindDiscordCallbacksEv"></span><span id="_CPPv2N25UMSFDiscordFriendsService22UnbindDiscordCallbacksEv"></span><span id="UMSFDiscordFriendsService::UnbindDiscordCallbacks"></span><span class="target" id="classUMSFDiscordFriendsService_1af701efb729635d5ff4abe8420a8704a9"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">UnbindDiscordCallbacks</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N25UMSFDiscordFriendsService22UnbindDiscordCallbacksEv" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Unbinds Discord-specific relationship callbacks. </p>
+</dd></dl>
+
+</div>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-private-functions">Private Functions</p>
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4NK25UMSFDiscordFriendsService19GetDiscordSubsystemEv">
+<span id="_CPPv3NK25UMSFDiscordFriendsService19GetDiscordSubsystemEv"></span><span id="_CPPv2NK25UMSFDiscordFriendsService19GetDiscordSubsystemEv"></span><span id="UMSFDiscordFriendsService::GetDiscordSubsystemC"></span><span class="target" id="classUMSFDiscordFriendsService_1a88417f25f4b5151f34ccbdfaf89bd6a3"></span><span class="n"><span class="pre">UDiscordLocalPlayerSubsystem</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">GetDiscordSubsystem</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">const</span></span><a class="headerlink" href="#_CPPv4NK25UMSFDiscordFriendsService19GetDiscordSubsystemEv" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Retrieves the Discord local player subsystem. </p>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4NK25UMSFDiscordFriendsService14ParseDiscordIdERK10FMSFUserId">
+<span id="_CPPv3NK25UMSFDiscordFriendsService14ParseDiscordIdERK10FMSFUserId"></span><span id="_CPPv2NK25UMSFDiscordFriendsService14ParseDiscordIdERK10FMSFUserId"></span><span id="UMSFDiscordFriendsService::ParseDiscordId__FMSFUserIdCRC"></span><span class="target" id="classUMSFDiscordFriendsService_1aad8b6b59fa95e86db799d82c0c99d44c"></span><span class="n"><span class="pre">uint64</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">ParseDiscordId</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><a class="reference internal" href="msf_core.html#_CPPv410FMSFUserId" title="FMSFUserId"><span class="n"><span class="pre">FMSFUserId</span></span></a><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">UserId</span></span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">const</span></span><a class="headerlink" href="#_CPPv4NK25UMSFDiscordFriendsService14ParseDiscordIdERK10FMSFUserId" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Converts an MSF User ID into a Discord snowflake ID. </p>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N25UMSFDiscordFriendsService29OnRelationshipCreatedCallbackE16FDiscordUniqueIDb">
+<span id="_CPPv3N25UMSFDiscordFriendsService29OnRelationshipCreatedCallbackE16FDiscordUniqueIDb"></span><span id="_CPPv2N25UMSFDiscordFriendsService29OnRelationshipCreatedCallbackE16FDiscordUniqueIDb"></span><span id="UMSFDiscordFriendsService::OnRelationshipCreatedCallback__FDiscordUniqueID.b"></span><span class="target" id="classUMSFDiscordFriendsService_1a34b416c66efb6e5209868369582c1d90"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">OnRelationshipCreatedCallback</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">FDiscordUniqueID</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">UserId</span></span>, <span class="kt"><span class="pre">bool</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">bIsDiscordRelationship</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N25UMSFDiscordFriendsService29OnRelationshipCreatedCallbackE16FDiscordUniqueIDb" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Callback triggered when a Discord relationship is created. </p>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N25UMSFDiscordFriendsService29OnRelationshipDeletedCallbackE16FDiscordUniqueIDb">
+<span id="_CPPv3N25UMSFDiscordFriendsService29OnRelationshipDeletedCallbackE16FDiscordUniqueIDb"></span><span id="_CPPv2N25UMSFDiscordFriendsService29OnRelationshipDeletedCallbackE16FDiscordUniqueIDb"></span><span id="UMSFDiscordFriendsService::OnRelationshipDeletedCallback__FDiscordUniqueID.b"></span><span class="target" id="classUMSFDiscordFriendsService_1a17660e8ea275c3d3fa3f3caf7c97a4d6"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">OnRelationshipDeletedCallback</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">FDiscordUniqueID</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">UserId</span></span>, <span class="kt"><span class="pre">bool</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">bIsDiscordRelationship</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N25UMSFDiscordFriendsService29OnRelationshipDeletedCallbackE16FDiscordUniqueIDb" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Callback triggered when a Discord relationship is deleted. </p>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N25UMSFDiscordFriendsService21OnUserUpdatedCallbackE16FDiscordUniqueID">
+<span id="_CPPv3N25UMSFDiscordFriendsService21OnUserUpdatedCallbackE16FDiscordUniqueID"></span><span id="_CPPv2N25UMSFDiscordFriendsService21OnUserUpdatedCallbackE16FDiscordUniqueID"></span><span id="UMSFDiscordFriendsService::OnUserUpdatedCallback__FDiscordUniqueID"></span><span class="target" id="classUMSFDiscordFriendsService_1a5ddfd1b626532d4c7a3fd792144a525a"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">OnUserUpdatedCallback</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">FDiscordUniqueID</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">UserId</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N25UMSFDiscordFriendsService21OnUserUpdatedCallbackE16FDiscordUniqueID" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Callback triggered when a Discord user is updated. </p>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N25UMSFDiscordFriendsService20BindDiscordCallbacksERK15FMSFLoginResult">
+<span id="_CPPv3N25UMSFDiscordFriendsService20BindDiscordCallbacksERK15FMSFLoginResult"></span><span id="_CPPv2N25UMSFDiscordFriendsService20BindDiscordCallbacksERK15FMSFLoginResult"></span><span id="UMSFDiscordFriendsService::BindDiscordCallbacks__FMSFLoginResultCR"></span><span class="target" id="classUMSFDiscordFriendsService_1ab0361de7d80c416750584a708a79b3f4"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">BindDiscordCallbacks</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><a class="reference internal" href="msf_core.html#_CPPv415FMSFLoginResult" title="FMSFLoginResult"><span class="n"><span class="pre">FMSFLoginResult</span></span></a><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">Result</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N25UMSFDiscordFriendsService20BindDiscordCallbacksERK15FMSFLoginResult" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Helper to bind callbacks upon successful login. </p>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N25UMSFDiscordFriendsService22UnbindDiscordCallbacksERK16FMSFLogoutResult">
+<span id="_CPPv3N25UMSFDiscordFriendsService22UnbindDiscordCallbacksERK16FMSFLogoutResult"></span><span id="_CPPv2N25UMSFDiscordFriendsService22UnbindDiscordCallbacksERK16FMSFLogoutResult"></span><span id="UMSFDiscordFriendsService::UnbindDiscordCallbacks__FMSFLogoutResultCR"></span><span class="target" id="classUMSFDiscordFriendsService_1a0db25797aef7d6e9d110a998d45753c8"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">UnbindDiscordCallbacks</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><a class="reference internal" href="msf_core.html#_CPPv416FMSFLogoutResult" title="FMSFLogoutResult"><span class="n"><span class="pre">FMSFLogoutResult</span></span></a><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">Result</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N25UMSFDiscordFriendsService22UnbindDiscordCallbacksERK16FMSFLogoutResult" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Helper to unbind callbacks upon successful logout. </p>
+</dd></dl>
+
+</div>
+</dd></dl>
+
+</section>
+<section id="presence-service">
+<h3>Presence Service<a class="headerlink" href="#presence-service" title="Link to this heading">¶</a></h3>
+<p>Discord implementation of the MSF Presence service. </p>
+<dl class="cpp class">
+<dt class="sig sig-object cpp" id="_CPPv426UMSFDiscordPresenceService">
+<span id="_CPPv326UMSFDiscordPresenceService"></span><span id="_CPPv226UMSFDiscordPresenceService"></span><span id="UMSFDiscordPresenceService"></span><span class="target" id="classUMSFDiscordPresenceService"></span><span class="k"><span class="pre">class</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">UMSFDiscordPresenceService</span></span></span><span class="w"> </span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="k"><span class="pre">public</span></span><span class="w"> </span><a class="reference internal" href="msf_core.html#_CPPv423UMSFPresenceServiceBase" title="UMSFPresenceServiceBase"><span class="n"><span class="pre">UMSFPresenceServiceBase</span></span></a><a class="headerlink" href="#_CPPv426UMSFDiscordPresenceService" title="Link to this definition">¶</a><br /></dt>
+<dd><div class="docutils container">
+<em>#include &lt;MSFDiscordPresenceService.h&gt;</em></div>
+<p>Handles rich presence updates using the Discord Social SDK. </p>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-public-functions">Public Functions</p>
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N26UMSFDiscordPresenceService10InitializeEv">
+<span id="_CPPv3N26UMSFDiscordPresenceService10InitializeEv"></span><span id="_CPPv2N26UMSFDiscordPresenceService10InitializeEv"></span><span id="UMSFDiscordPresenceService::Initialize"></span><span class="target" id="classUMSFDiscordPresenceService_1a001cb49979125ae5648c2c68ed161e58"></span><span class="k"><span class="pre">virtual</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">Initialize</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N26UMSFDiscordPresenceService10InitializeEv" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Initializes the service. </p>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N26UMSFDiscordPresenceService8ShutdownEv">
+<span id="_CPPv3N26UMSFDiscordPresenceService8ShutdownEv"></span><span id="_CPPv2N26UMSFDiscordPresenceService8ShutdownEv"></span><span id="UMSFDiscordPresenceService::Shutdown"></span><span class="target" id="classUMSFDiscordPresenceService_1acd011396210d974027207917e882ec23"></span><span class="k"><span class="pre">virtual</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">Shutdown</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N26UMSFDiscordPresenceService8ShutdownEv" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Shuts down the service and cleans up resources. </p>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N26UMSFDiscordPresenceService14UpdatePresenceERK19FMSFPresenceOptions">
+<span id="_CPPv3N26UMSFDiscordPresenceService14UpdatePresenceERK19FMSFPresenceOptions"></span><span id="_CPPv2N26UMSFDiscordPresenceService14UpdatePresenceERK19FMSFPresenceOptions"></span><span id="UMSFDiscordPresenceService::UpdatePresence__FMSFPresenceOptionsCR"></span><span class="target" id="classUMSFDiscordPresenceService_1a1dba6d4a51673b8bc86d253ff8210ad9"></span><span class="k"><span class="pre">virtual</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">UpdatePresence</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><a class="reference internal" href="msf_core.html#_CPPv419FMSFPresenceOptions" title="FMSFPresenceOptions"><span class="n"><span class="pre">FMSFPresenceOptions</span></span></a><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">Options</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N26UMSFDiscordPresenceService14UpdatePresenceERK19FMSFPresenceOptions" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Updates the user’s rich presence information. </p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>Options</strong> – The presence data to set. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N26UMSFDiscordPresenceService13ClearPresenceEv">
+<span id="_CPPv3N26UMSFDiscordPresenceService13ClearPresenceEv"></span><span id="_CPPv2N26UMSFDiscordPresenceService13ClearPresenceEv"></span><span id="UMSFDiscordPresenceService::ClearPresence"></span><span class="target" id="classUMSFDiscordPresenceService_1a35404d5f1c4d45811d0703ca39575e5b"></span><span class="k"><span class="pre">virtual</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">ClearPresence</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N26UMSFDiscordPresenceService13ClearPresenceEv" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Clears the user’s rich presence information. </p>
+</dd></dl>
+
+</div>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-private-functions">Private Functions</p>
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4NK26UMSFDiscordPresenceService19GetDiscordSubsystemEv">
+<span id="_CPPv3NK26UMSFDiscordPresenceService19GetDiscordSubsystemEv"></span><span id="_CPPv2NK26UMSFDiscordPresenceService19GetDiscordSubsystemEv"></span><span id="UMSFDiscordPresenceService::GetDiscordSubsystemC"></span><span class="target" id="classUMSFDiscordPresenceService_1ad037024c25f5be4593b4fa37f8d37722"></span><span class="n"><span class="pre">UDiscordLocalPlayerSubsystem</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">GetDiscordSubsystem</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">const</span></span><a class="headerlink" href="#_CPPv4NK26UMSFDiscordPresenceService19GetDiscordSubsystemEv" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Retrieves the Discord local player subsystem. </p>
+</dd></dl>
+
+</div>
+</dd></dl>
+
+</section>
+<section id="session-service">
+<h3>Session Service<a class="headerlink" href="#session-service" title="Link to this heading">¶</a></h3>
+<p>Discord implementation of the MSF Session service. </p>
+<dl class="cpp class">
+<dt class="sig sig-object cpp" id="_CPPv425UMSFDiscordSessionService">
+<span id="_CPPv325UMSFDiscordSessionService"></span><span id="_CPPv225UMSFDiscordSessionService"></span><span id="UMSFDiscordSessionService"></span><span class="target" id="classUMSFDiscordSessionService"></span><span class="k"><span class="pre">class</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">UMSFDiscordSessionService</span></span></span><span class="w"> </span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="k"><span class="pre">public</span></span><span class="w"> </span><a class="reference internal" href="msf_core.html#_CPPv422UMSFSessionServiceBase" title="UMSFSessionServiceBase"><span class="n"><span class="pre">UMSFSessionServiceBase</span></span></a><a class="headerlink" href="#_CPPv425UMSFDiscordSessionService" title="Link to this definition">¶</a><br /></dt>
+<dd><div class="docutils container">
+<em>#include &lt;MSFDiscordSessionService.h&gt;</em></div>
+<p>Handles matchmaking and lobbies using the Discord Social SDK. </p>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-public-functions">Public Functions</p>
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N25UMSFDiscordSessionService10InitializeEv">
+<span id="_CPPv3N25UMSFDiscordSessionService10InitializeEv"></span><span id="_CPPv2N25UMSFDiscordSessionService10InitializeEv"></span><span id="UMSFDiscordSessionService::Initialize"></span><span class="target" id="classUMSFDiscordSessionService_1a52d484164643f27a26883c152c56693e"></span><span class="k"><span class="pre">virtual</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">Initialize</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N25UMSFDiscordSessionService10InitializeEv" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Initializes the service. </p>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N25UMSFDiscordSessionService8ShutdownEv">
+<span id="_CPPv3N25UMSFDiscordSessionService8ShutdownEv"></span><span id="_CPPv2N25UMSFDiscordSessionService8ShutdownEv"></span><span id="UMSFDiscordSessionService::Shutdown"></span><span class="target" id="classUMSFDiscordSessionService_1addb7ad93b93cad90158fc9b03a1dc01e"></span><span class="k"><span class="pre">virtual</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">Shutdown</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N25UMSFDiscordSessionService8ShutdownEv" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Shuts down the service and cleans up resources. </p>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N25UMSFDiscordSessionService13CreateSessionERK24FMSFCreateSessionOptions">
+<span id="_CPPv3N25UMSFDiscordSessionService13CreateSessionERK24FMSFCreateSessionOptions"></span><span id="_CPPv2N25UMSFDiscordSessionService13CreateSessionERK24FMSFCreateSessionOptions"></span><span id="UMSFDiscordSessionService::CreateSession__FMSFCreateSessionOptionsCR"></span><span class="target" id="classUMSFDiscordSessionService_1a4b0ce43b066faea1e093ceed011eea0d"></span><span class="k"><span class="pre">virtual</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">CreateSession</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><a class="reference internal" href="msf_core.html#_CPPv424FMSFCreateSessionOptions" title="FMSFCreateSessionOptions"><span class="n"><span class="pre">FMSFCreateSessionOptions</span></span></a><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">Options</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N25UMSFDiscordSessionService13CreateSessionERK24FMSFCreateSessionOptions" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Creates a new session or lobby. </p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>Options</strong> – Configuration for the new session. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N25UMSFDiscordSessionService14DestroySessionE5FName">
+<span id="_CPPv3N25UMSFDiscordSessionService14DestroySessionE5FName"></span><span id="_CPPv2N25UMSFDiscordSessionService14DestroySessionE5FName"></span><span id="UMSFDiscordSessionService::DestroySession__FName"></span><span class="target" id="classUMSFDiscordSessionService_1a255d6e28de682a4f52a438c74d2b8b15"></span><span class="k"><span class="pre">virtual</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">DestroySession</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">FName</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">SessionName</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N25UMSFDiscordSessionService14DestroySessionE5FName" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Destroys an existing session. </p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>SessionName</strong> – The local name of the session to destroy. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N25UMSFDiscordSessionService11JoinSessionERK22FMSFJoinSessionOptions">
+<span id="_CPPv3N25UMSFDiscordSessionService11JoinSessionERK22FMSFJoinSessionOptions"></span><span id="_CPPv2N25UMSFDiscordSessionService11JoinSessionERK22FMSFJoinSessionOptions"></span><span id="UMSFDiscordSessionService::JoinSession__FMSFJoinSessionOptionsCR"></span><span class="target" id="classUMSFDiscordSessionService_1a8e08384a0a9d2c34b6a0200c171e92c8"></span><span class="k"><span class="pre">virtual</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">JoinSession</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><a class="reference internal" href="msf_core.html#_CPPv422FMSFJoinSessionOptions" title="FMSFJoinSessionOptions"><span class="n"><span class="pre">FMSFJoinSessionOptions</span></span></a><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">Options</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N25UMSFDiscordSessionService11JoinSessionERK22FMSFJoinSessionOptions" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Joins a specific session. </p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>Options</strong> – Information required to join the session. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N25UMSFDiscordSessionService12LeaveSessionE5FName">
+<span id="_CPPv3N25UMSFDiscordSessionService12LeaveSessionE5FName"></span><span id="_CPPv2N25UMSFDiscordSessionService12LeaveSessionE5FName"></span><span id="UMSFDiscordSessionService::LeaveSession__FName"></span><span class="target" id="classUMSFDiscordSessionService_1a8dbfa584043a00f65f6cef5a6a0867bd"></span><span class="k"><span class="pre">virtual</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">LeaveSession</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">FName</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">SessionName</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N25UMSFDiscordSessionService12LeaveSessionE5FName" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Leaves a session. </p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>SessionName</strong> – The local name of the session. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N25UMSFDiscordSessionService10SendInviteE5FNameRK7FString">
+<span id="_CPPv3N25UMSFDiscordSessionService10SendInviteE5FNameRK7FString"></span><span id="_CPPv2N25UMSFDiscordSessionService10SendInviteE5FNameRK7FString"></span><span id="UMSFDiscordSessionService::SendInvite__FName.FStringCR"></span><span class="target" id="classUMSFDiscordSessionService_1a400ba7883b4fe721792228887138b09d"></span><span class="k"><span class="pre">virtual</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">SendInvite</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">FName</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">SessionName</span></span>, <span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="n"><span class="pre">FString</span></span><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">FriendUserId</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N25UMSFDiscordSessionService10SendInviteE5FNameRK7FString" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Sends a session invite to a friend. </p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>SessionName</strong> – The local name of the session. </p></li>
+<li><p><strong>FriendUserId</strong> – The ID of the friend to invite. </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N25UMSFDiscordSessionService12AcceptInviteERK17FMSFSessionInvite">
+<span id="_CPPv3N25UMSFDiscordSessionService12AcceptInviteERK17FMSFSessionInvite"></span><span id="_CPPv2N25UMSFDiscordSessionService12AcceptInviteERK17FMSFSessionInvite"></span><span id="UMSFDiscordSessionService::AcceptInvite__FMSFSessionInviteCR"></span><span class="target" id="classUMSFDiscordSessionService_1aba06033c23d3df9e97b1335ca2687b56"></span><span class="k"><span class="pre">virtual</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">AcceptInvite</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><a class="reference internal" href="msf_core.html#_CPPv417FMSFSessionInvite" title="FMSFSessionInvite"><span class="n"><span class="pre">FMSFSessionInvite</span></span></a><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">Invite</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N25UMSFDiscordSessionService12AcceptInviteERK17FMSFSessionInvite" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Accepts a received session invite. </p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>Invite</strong> – The invite data to accept. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N25UMSFDiscordSessionService20BindDiscordCallbacksEv">
+<span id="_CPPv3N25UMSFDiscordSessionService20BindDiscordCallbacksEv"></span><span id="_CPPv2N25UMSFDiscordSessionService20BindDiscordCallbacksEv"></span><span id="UMSFDiscordSessionService::BindDiscordCallbacks"></span><span class="target" id="classUMSFDiscordSessionService_1a9ab5ec05af11fd01da008c6799268c98"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">BindDiscordCallbacks</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N25UMSFDiscordSessionService20BindDiscordCallbacksEv" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Binds Discord-specific session callbacks. </p>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N25UMSFDiscordSessionService22UnbindDiscordCallbacksEv">
+<span id="_CPPv3N25UMSFDiscordSessionService22UnbindDiscordCallbacksEv"></span><span id="_CPPv2N25UMSFDiscordSessionService22UnbindDiscordCallbacksEv"></span><span id="UMSFDiscordSessionService::UnbindDiscordCallbacks"></span><span class="target" id="classUMSFDiscordSessionService_1a78f6dfd01f57dfefdbbef7ed0b0d2e75"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">UnbindDiscordCallbacks</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N25UMSFDiscordSessionService22UnbindDiscordCallbacksEv" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Unbinds Discord-specific session callbacks. </p>
+</dd></dl>
+
+</div>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-private-functions">Private Functions</p>
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4NK25UMSFDiscordSessionService19GetDiscordSubsystemEv">
+<span id="_CPPv3NK25UMSFDiscordSessionService19GetDiscordSubsystemEv"></span><span id="_CPPv2NK25UMSFDiscordSessionService19GetDiscordSubsystemEv"></span><span id="UMSFDiscordSessionService::GetDiscordSubsystemC"></span><span class="target" id="classUMSFDiscordSessionService_1a25ce791f5444463c9f79894d26f0851e"></span><span class="n"><span class="pre">UDiscordLocalPlayerSubsystem</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">GetDiscordSubsystem</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">const</span></span><a class="headerlink" href="#_CPPv4NK25UMSFDiscordSessionService19GetDiscordSubsystemEv" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Retrieves the Discord local player subsystem. </p>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4NK25UMSFDiscordSessionService18LeaveLobbyInternalER21FOnMSFSessionCompletePK5TCHAR">
+<span id="_CPPv3NK25UMSFDiscordSessionService18LeaveLobbyInternalER21FOnMSFSessionCompletePK5TCHAR"></span><span id="_CPPv2NK25UMSFDiscordSessionService18LeaveLobbyInternalER21FOnMSFSessionCompletePK5TCHAR"></span><span id="UMSFDiscordSessionService::LeaveLobbyInternal__FOnMSFSessionCompleteR.TCHARCPC"></span><span class="target" id="classUMSFDiscordSessionService_1a290e93e429fe44869117db3bcf099b4a"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">LeaveLobbyInternal</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">FOnMSFSessionComplete</span></span><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">Delegate</span></span>, <span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="n"><span class="pre">TCHAR</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n sig-param"><span class="pre">ActionName</span></span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">const</span></span><a class="headerlink" href="#_CPPv4NK25UMSFDiscordSessionService18LeaveLobbyInternalER21FOnMSFSessionCompletePK5TCHAR" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Internal helper to leave or destroy the current Discord lobby. </p>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N25UMSFDiscordSessionService23OnDiscordActivityInviteEP22UDiscordActivityInvite">
+<span id="_CPPv3N25UMSFDiscordSessionService23OnDiscordActivityInviteEP22UDiscordActivityInvite"></span><span id="_CPPv2N25UMSFDiscordSessionService23OnDiscordActivityInviteEP22UDiscordActivityInvite"></span><span id="UMSFDiscordSessionService::OnDiscordActivityInvite__UDiscordActivityInviteP"></span><span class="target" id="classUMSFDiscordSessionService_1a1bfc43b941320ed3f63031b7f6065eb8"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">OnDiscordActivityInvite</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">UDiscordActivityInvite</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n sig-param"><span class="pre">Invite</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N25UMSFDiscordSessionService23OnDiscordActivityInviteEP22UDiscordActivityInvite" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Callback triggered when a Discord activity invite is received. </p>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N25UMSFDiscordSessionService21OnDiscordActivityJoinE7FString">
+<span id="_CPPv3N25UMSFDiscordSessionService21OnDiscordActivityJoinE7FString"></span><span id="_CPPv2N25UMSFDiscordSessionService21OnDiscordActivityJoinE7FString"></span><span id="UMSFDiscordSessionService::OnDiscordActivityJoin__FString"></span><span class="target" id="classUMSFDiscordSessionService_1a3db7e3c25e020ae780f39331a5b769d9"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">OnDiscordActivityJoin</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">FString</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">Secret</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N25UMSFDiscordSessionService21OnDiscordActivityJoinE7FString" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Callback triggered when the user attempts to join a Discord activity. </p>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N25UMSFDiscordSessionService19JoinLobbyWithSecretE7FString">
+<span id="_CPPv3N25UMSFDiscordSessionService19JoinLobbyWithSecretE7FString"></span><span id="_CPPv2N25UMSFDiscordSessionService19JoinLobbyWithSecretE7FString"></span><span id="UMSFDiscordSessionService::JoinLobbyWithSecret__FString"></span><span class="target" id="classUMSFDiscordSessionService_1a78ed660998ca40b00867cf01a5fe9aad"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">JoinLobbyWithSecret</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">FString</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">Secret</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N25UMSFDiscordSessionService19JoinLobbyWithSecretE7FString" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Helper to join a lobby using its secret key. </p>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N25UMSFDiscordSessionService28CheckAndProcessPendingInviteEv">
+<span id="_CPPv3N25UMSFDiscordSessionService28CheckAndProcessPendingInviteEv"></span><span id="_CPPv2N25UMSFDiscordSessionService28CheckAndProcessPendingInviteEv"></span><span id="UMSFDiscordSessionService::CheckAndProcessPendingInvite"></span><span class="target" id="classUMSFDiscordSessionService_1adc4caf3d6e6fc630b992628c945abf3d"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">CheckAndProcessPendingInvite</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N25UMSFDiscordSessionService28CheckAndProcessPendingInviteEv" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Checks and processes any pending Discord invites. </p>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N25UMSFDiscordSessionService18OnLobbyMemberAddedE16FDiscordUniqueID16FDiscordUniqueID">
+<span id="_CPPv3N25UMSFDiscordSessionService18OnLobbyMemberAddedE16FDiscordUniqueID16FDiscordUniqueID"></span><span id="_CPPv2N25UMSFDiscordSessionService18OnLobbyMemberAddedE16FDiscordUniqueID16FDiscordUniqueID"></span><span id="UMSFDiscordSessionService::OnLobbyMemberAdded__FDiscordUniqueID.FDiscordUniqueID"></span><span class="target" id="classUMSFDiscordSessionService_1ae3bd0065cfa4883312ab7361d038d649"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">OnLobbyMemberAdded</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">FDiscordUniqueID</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">LobbyId</span></span>, <span class="n"><span class="pre">FDiscordUniqueID</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">UserId</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N25UMSFDiscordSessionService18OnLobbyMemberAddedE16FDiscordUniqueID16FDiscordUniqueID" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Callback triggered when a member joins the Discord lobby. </p>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N25UMSFDiscordSessionService20OnLobbyMemberRemovedE16FDiscordUniqueID16FDiscordUniqueID">
+<span id="_CPPv3N25UMSFDiscordSessionService20OnLobbyMemberRemovedE16FDiscordUniqueID16FDiscordUniqueID"></span><span id="_CPPv2N25UMSFDiscordSessionService20OnLobbyMemberRemovedE16FDiscordUniqueID16FDiscordUniqueID"></span><span id="UMSFDiscordSessionService::OnLobbyMemberRemoved__FDiscordUniqueID.FDiscordUniqueID"></span><span class="target" id="classUMSFDiscordSessionService_1abcc86e3ccb28a6a1e61d38080614ae19"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">OnLobbyMemberRemoved</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">FDiscordUniqueID</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">LobbyId</span></span>, <span class="n"><span class="pre">FDiscordUniqueID</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">UserId</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N25UMSFDiscordSessionService20OnLobbyMemberRemovedE16FDiscordUniqueID16FDiscordUniqueID" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Callback triggered when a member leaves the Discord lobby. </p>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N25UMSFDiscordSessionService20HandleSubsystemLoginERK15FMSFLoginResult">
+<span id="_CPPv3N25UMSFDiscordSessionService20HandleSubsystemLoginERK15FMSFLoginResult"></span><span id="_CPPv2N25UMSFDiscordSessionService20HandleSubsystemLoginERK15FMSFLoginResult"></span><span id="UMSFDiscordSessionService::HandleSubsystemLogin__FMSFLoginResultCR"></span><span class="target" id="classUMSFDiscordSessionService_1a93c9ed42fadf4dae13134836570b7d57"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">HandleSubsystemLogin</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><a class="reference internal" href="msf_core.html#_CPPv415FMSFLoginResult" title="FMSFLoginResult"><span class="n"><span class="pre">FMSFLoginResult</span></span></a><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">Result</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N25UMSFDiscordSessionService20HandleSubsystemLoginERK15FMSFLoginResult" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Helper to handle actions upon subsystem login. </p>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N25UMSFDiscordSessionService21HandleSubsystemLogoutERK16FMSFLogoutResult">
+<span id="_CPPv3N25UMSFDiscordSessionService21HandleSubsystemLogoutERK16FMSFLogoutResult"></span><span id="_CPPv2N25UMSFDiscordSessionService21HandleSubsystemLogoutERK16FMSFLogoutResult"></span><span id="UMSFDiscordSessionService::HandleSubsystemLogout__FMSFLogoutResultCR"></span><span class="target" id="classUMSFDiscordSessionService_1a79bec3ba2c8b7bc52c0ae52a6c6b7928"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">HandleSubsystemLogout</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><a class="reference internal" href="msf_core.html#_CPPv416FMSFLogoutResult" title="FMSFLogoutResult"><span class="n"><span class="pre">FMSFLogoutResult</span></span></a><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">Result</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N25UMSFDiscordSessionService21HandleSubsystemLogoutERK16FMSFLogoutResult" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Helper to handle actions upon subsystem logout. </p>
+</dd></dl>
+
+</div>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-private-members">Private Members</p>
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N25UMSFDiscordSessionService21PendingDiscordInvitesE">
+<span id="_CPPv3N25UMSFDiscordSessionService21PendingDiscordInvitesE"></span><span id="_CPPv2N25UMSFDiscordSessionService21PendingDiscordInvitesE"></span><span id="UMSFDiscordSessionService::PendingDiscordInvites__TArray:TObjectPtr:UDiscordActivityInvite::"></span><span class="target" id="classUMSFDiscordSessionService_1ad2c6d8e0ab670f7257d0b4b5927c0dde"></span><span class="n"><span class="pre">TArray</span></span><span class="p"><span class="pre">&lt;</span></span><span class="n"><span class="pre">TObjectPtr</span></span><span class="p"><span class="pre">&lt;</span></span><span class="n"><span class="pre">UDiscordActivityInvite</span></span><span class="p"><span class="pre">&gt;</span></span><span class="p"><span class="pre">&gt;</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">PendingDiscordInvites</span></span></span><a class="headerlink" href="#_CPPv4N25UMSFDiscordSessionService21PendingDiscordInvitesE" title="Link to this definition">¶</a><br /></dt>
+<dd><p>List of received invites pending action. </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N25UMSFDiscordSessionService17PendingJoinSecretE">
+<span id="_CPPv3N25UMSFDiscordSessionService17PendingJoinSecretE"></span><span id="_CPPv2N25UMSFDiscordSessionService17PendingJoinSecretE"></span><span id="UMSFDiscordSessionService::PendingJoinSecret__FString"></span><span class="target" id="classUMSFDiscordSessionService_1ae2dc56a176b3914ff77350406ed52c33"></span><span class="n"><span class="pre">FString</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">PendingJoinSecret</span></span></span><a class="headerlink" href="#_CPPv4N25UMSFDiscordSessionService17PendingJoinSecretE" title="Link to this definition">¶</a><br /></dt>
+<dd><p>The secret string for a pending join request. </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N25UMSFDiscordSessionService16CachedMaxPlayersE">
+<span id="_CPPv3N25UMSFDiscordSessionService16CachedMaxPlayersE"></span><span id="_CPPv2N25UMSFDiscordSessionService16CachedMaxPlayersE"></span><span id="UMSFDiscordSessionService::CachedMaxPlayers__int32"></span><span class="target" id="classUMSFDiscordSessionService_1ac3454d464340837e78310cec42c8c1b9"></span><span class="n"><span class="pre">int32</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">CachedMaxPlayers</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="m"><span class="pre">4</span></span><a class="headerlink" href="#_CPPv4N25UMSFDiscordSessionService16CachedMaxPlayersE" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Cached maximum capacity of the active session. </p>
+</dd></dl>
+
+</div>
+</dd></dl>
+
+</section>
+<section id="voice-service">
+<h3>Voice Service<a class="headerlink" href="#voice-service" title="Link to this heading">¶</a></h3>
+<p>Discord implementation of the MSF Voice service. </p>
+<dl class="cpp class">
+<dt class="sig sig-object cpp" id="_CPPv423UMSFDiscordVoiceService">
+<span id="_CPPv323UMSFDiscordVoiceService"></span><span id="_CPPv223UMSFDiscordVoiceService"></span><span id="UMSFDiscordVoiceService"></span><span class="target" id="classUMSFDiscordVoiceService"></span><span class="k"><span class="pre">class</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">UMSFDiscordVoiceService</span></span></span><span class="w"> </span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="k"><span class="pre">public</span></span><span class="w"> </span><a class="reference internal" href="msf_core.html#_CPPv420UMSFVoiceServiceBase" title="UMSFVoiceServiceBase"><span class="n"><span class="pre">UMSFVoiceServiceBase</span></span></a><a class="headerlink" href="#_CPPv423UMSFDiscordVoiceService" title="Link to this definition">¶</a><br /></dt>
+<dd><div class="docutils container">
+<em>#include &lt;MSFDiscordVoiceService.h&gt;</em></div>
+<p>Handles voice communications utilizing the Discord Social SDK lobbies. </p>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-public-functions">Public Functions</p>
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N23UMSFDiscordVoiceService10InitializeEv">
+<span id="_CPPv3N23UMSFDiscordVoiceService10InitializeEv"></span><span id="_CPPv2N23UMSFDiscordVoiceService10InitializeEv"></span><span id="UMSFDiscordVoiceService::Initialize"></span><span class="target" id="classUMSFDiscordVoiceService_1a61356bf723fc107243b3a0417705b651"></span><span class="k"><span class="pre">virtual</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">Initialize</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N23UMSFDiscordVoiceService10InitializeEv" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Initializes the service. </p>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N23UMSFDiscordVoiceService8ShutdownEv">
+<span id="_CPPv3N23UMSFDiscordVoiceService8ShutdownEv"></span><span id="_CPPv2N23UMSFDiscordVoiceService8ShutdownEv"></span><span id="UMSFDiscordVoiceService::Shutdown"></span><span class="target" id="classUMSFDiscordVoiceService_1ad220fb01d172b97f4324ba593482c3b9"></span><span class="k"><span class="pre">virtual</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">Shutdown</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N23UMSFDiscordVoiceService8ShutdownEv" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Shuts down the service and cleans up resources. </p>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N23UMSFDiscordVoiceService9JoinVoiceERK16FMSFVoiceOptions">
+<span id="_CPPv3N23UMSFDiscordVoiceService9JoinVoiceERK16FMSFVoiceOptions"></span><span id="_CPPv2N23UMSFDiscordVoiceService9JoinVoiceERK16FMSFVoiceOptions"></span><span id="UMSFDiscordVoiceService::JoinVoice__FMSFVoiceOptionsCR"></span><span class="target" id="classUMSFDiscordVoiceService_1a074e0de97b2609e848a007bd18eb12ea"></span><span class="k"><span class="pre">virtual</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">JoinVoice</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><a class="reference internal" href="msf_core.html#_CPPv416FMSFVoiceOptions" title="FMSFVoiceOptions"><span class="n"><span class="pre">FMSFVoiceOptions</span></span></a><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">Options</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N23UMSFDiscordVoiceService9JoinVoiceERK16FMSFVoiceOptions" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Joins a voice channel. </p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>Options</strong> – Configuration for joining voice. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N23UMSFDiscordVoiceService10LeaveVoiceE5FName">
+<span id="_CPPv3N23UMSFDiscordVoiceService10LeaveVoiceE5FName"></span><span id="_CPPv2N23UMSFDiscordVoiceService10LeaveVoiceE5FName"></span><span id="UMSFDiscordVoiceService::LeaveVoice__FName"></span><span class="target" id="classUMSFDiscordVoiceService_1a9a94d0f6e04b4e8c0e801da9cd477c60"></span><span class="k"><span class="pre">virtual</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">LeaveVoice</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">FName</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">SessionName</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N23UMSFDiscordVoiceService10LeaveVoiceE5FName" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Leaves the active voice channel. </p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>SessionName</strong> – The name of the session to leave. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N23UMSFDiscordVoiceService8SetMutedEb">
+<span id="_CPPv3N23UMSFDiscordVoiceService8SetMutedEb"></span><span id="_CPPv2N23UMSFDiscordVoiceService8SetMutedEb"></span><span id="UMSFDiscordVoiceService::SetMuted__b"></span><span class="target" id="classUMSFDiscordVoiceService_1adf1d9d1a2db194dc989a8a95b4b1ab17"></span><span class="k"><span class="pre">virtual</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">SetMuted</span></span></span><span class="sig-paren">(</span><span class="kt"><span class="pre">bool</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">bMuted</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N23UMSFDiscordVoiceService8SetMutedEb" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Sets the local user’s microphone mute state. </p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>bMuted</strong> – True to mute, false to unmute. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N23UMSFDiscordVoiceService11SetDeafenedEb">
+<span id="_CPPv3N23UMSFDiscordVoiceService11SetDeafenedEb"></span><span id="_CPPv2N23UMSFDiscordVoiceService11SetDeafenedEb"></span><span id="UMSFDiscordVoiceService::SetDeafened__b"></span><span class="target" id="classUMSFDiscordVoiceService_1aafa846ac53875b9ab7c154e77c7ba465"></span><span class="k"><span class="pre">virtual</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">SetDeafened</span></span></span><span class="sig-paren">(</span><span class="kt"><span class="pre">bool</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">bDeafened</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N23UMSFDiscordVoiceService11SetDeafenedEb" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Sets the local user’s deafened state. </p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>bDeafened</strong> – True to deafen, false to undeafen. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N23UMSFDiscordVoiceService14SetInputDeviceERK7FString">
+<span id="_CPPv3N23UMSFDiscordVoiceService14SetInputDeviceERK7FString"></span><span id="_CPPv2N23UMSFDiscordVoiceService14SetInputDeviceERK7FString"></span><span id="UMSFDiscordVoiceService::SetInputDevice__FStringCR"></span><span class="target" id="classUMSFDiscordVoiceService_1a955a23e571028d60b651e9e58a57f841"></span><span class="k"><span class="pre">virtual</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">SetInputDevice</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="n"><span class="pre">FString</span></span><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">DeviceId</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N23UMSFDiscordVoiceService14SetInputDeviceERK7FString" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Selects the active audio input device. </p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>DeviceId</strong> – The ID of the device to use. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N23UMSFDiscordVoiceService15SetOutputDeviceERK7FString">
+<span id="_CPPv3N23UMSFDiscordVoiceService15SetOutputDeviceERK7FString"></span><span id="_CPPv2N23UMSFDiscordVoiceService15SetOutputDeviceERK7FString"></span><span id="UMSFDiscordVoiceService::SetOutputDevice__FStringCR"></span><span class="target" id="classUMSFDiscordVoiceService_1a84c344f213261c3f160e9c96bf3bb4cb"></span><span class="k"><span class="pre">virtual</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">SetOutputDevice</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="n"><span class="pre">FString</span></span><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">DeviceId</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N23UMSFDiscordVoiceService15SetOutputDeviceERK7FString" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Selects the active audio output device. </p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>DeviceId</strong> – The ID of the device to use. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N23UMSFDiscordVoiceService24GetAvailableInputDevicesEv">
+<span id="_CPPv3N23UMSFDiscordVoiceService24GetAvailableInputDevicesEv"></span><span id="_CPPv2N23UMSFDiscordVoiceService24GetAvailableInputDevicesEv"></span><span id="UMSFDiscordVoiceService::GetAvailableInputDevices"></span><span class="target" id="classUMSFDiscordVoiceService_1aa324c81298b8bf8c0ca6f1be582fbfc8"></span><span class="k"><span class="pre">virtual</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">GetAvailableInputDevices</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N23UMSFDiscordVoiceService24GetAvailableInputDevicesEv" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Requests the list of available input devices. </p>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N23UMSFDiscordVoiceService25GetAvailableOutputDevicesEv">
+<span id="_CPPv3N23UMSFDiscordVoiceService25GetAvailableOutputDevicesEv"></span><span id="_CPPv2N23UMSFDiscordVoiceService25GetAvailableOutputDevicesEv"></span><span id="UMSFDiscordVoiceService::GetAvailableOutputDevices"></span><span class="target" id="classUMSFDiscordVoiceService_1a4e1c2c36e71137ea68f1e4721c1af8e7"></span><span class="k"><span class="pre">virtual</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">GetAvailableOutputDevices</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N23UMSFDiscordVoiceService25GetAvailableOutputDevicesEv" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Requests the list of available output devices. </p>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N23UMSFDiscordVoiceService26ApplyAdvancedVoiceSettingsERK25FMSFAdvancedVoiceSettings">
+<span id="_CPPv3N23UMSFDiscordVoiceService26ApplyAdvancedVoiceSettingsERK25FMSFAdvancedVoiceSettings"></span><span id="_CPPv2N23UMSFDiscordVoiceService26ApplyAdvancedVoiceSettingsERK25FMSFAdvancedVoiceSettings"></span><span id="UMSFDiscordVoiceService::ApplyAdvancedVoiceSettings__FMSFAdvancedVoiceSettingsCR"></span><span class="target" id="classUMSFDiscordVoiceService_1a81f1362db8f76109a85871b3c45181c5"></span><span class="k"><span class="pre">virtual</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">ApplyAdvancedVoiceSettings</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><a class="reference internal" href="msf_core.html#_CPPv425FMSFAdvancedVoiceSettings" title="FMSFAdvancedVoiceSettings"><span class="n"><span class="pre">FMSFAdvancedVoiceSettings</span></span></a><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">Settings</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N23UMSFDiscordVoiceService26ApplyAdvancedVoiceSettingsERK25FMSFAdvancedVoiceSettings" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Applies advanced audio settings. </p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>Settings</strong> – The settings to apply. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N23UMSFDiscordVoiceService14SetInputVolumeEf">
+<span id="_CPPv3N23UMSFDiscordVoiceService14SetInputVolumeEf"></span><span id="_CPPv2N23UMSFDiscordVoiceService14SetInputVolumeEf"></span><span id="UMSFDiscordVoiceService::SetInputVolume__float"></span><span class="target" id="classUMSFDiscordVoiceService_1a55f4d6d836701d231ec502cef3513004"></span><span class="k"><span class="pre">virtual</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">SetInputVolume</span></span></span><span class="sig-paren">(</span><span class="kt"><span class="pre">float</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">Volume</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N23UMSFDiscordVoiceService14SetInputVolumeEf" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Sets the local input (microphone) volume. </p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>Volume</strong> – Volume multiplier (0.0 to 1.0+). </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N23UMSFDiscordVoiceService15SetOutputVolumeEf">
+<span id="_CPPv3N23UMSFDiscordVoiceService15SetOutputVolumeEf"></span><span id="_CPPv2N23UMSFDiscordVoiceService15SetOutputVolumeEf"></span><span id="UMSFDiscordVoiceService::SetOutputVolume__float"></span><span class="target" id="classUMSFDiscordVoiceService_1ae5f7f2ede0778846852912037d79b50e"></span><span class="k"><span class="pre">virtual</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">SetOutputVolume</span></span></span><span class="sig-paren">(</span><span class="kt"><span class="pre">float</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">Volume</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N23UMSFDiscordVoiceService15SetOutputVolumeEf" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Sets the local output (speaker) volume. </p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>Volume</strong> – Volume multiplier (0.0 to 1.0+). </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N23UMSFDiscordVoiceService20SetParticipantVolumeERK7FStringf">
+<span id="_CPPv3N23UMSFDiscordVoiceService20SetParticipantVolumeERK7FStringf"></span><span id="_CPPv2N23UMSFDiscordVoiceService20SetParticipantVolumeERK7FStringf"></span><span id="UMSFDiscordVoiceService::SetParticipantVolume__FStringCR.float"></span><span class="target" id="classUMSFDiscordVoiceService_1a6a30538e05745de88efa6068f605d1db"></span><span class="k"><span class="pre">virtual</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">SetParticipantVolume</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="n"><span class="pre">FString</span></span><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">UserId</span></span>, <span class="kt"><span class="pre">float</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">Volume</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N23UMSFDiscordVoiceService20SetParticipantVolumeERK7FStringf" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Sets the playback volume for a specific participant. </p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>UserId</strong> – The ID of the participant. </p></li>
+<li><p><strong>Volume</strong> – Volume multiplier (0.0 to 1.0+). </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4NK23UMSFDiscordVoiceService20GetParticipantVolumeERK7FString">
+<span id="_CPPv3NK23UMSFDiscordVoiceService20GetParticipantVolumeERK7FString"></span><span id="_CPPv2NK23UMSFDiscordVoiceService20GetParticipantVolumeERK7FString"></span><span id="UMSFDiscordVoiceService::GetParticipantVolume__FStringCRC"></span><span class="target" id="classUMSFDiscordVoiceService_1a9a966e5c734ada81c776ac34743d7678"></span><span class="k"><span class="pre">virtual</span></span><span class="w"> </span><span class="kt"><span class="pre">float</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">GetParticipantVolume</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="n"><span class="pre">FString</span></span><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">UserId</span></span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">const</span></span><a class="headerlink" href="#_CPPv4NK23UMSFDiscordVoiceService20GetParticipantVolumeERK7FString" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Gets the playback volume for a specific participant. </p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>UserId</strong> – The ID of the participant. </p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The current volume multiplier. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N23UMSFDiscordVoiceService19SetParticipantMutedERK7FStringb">
+<span id="_CPPv3N23UMSFDiscordVoiceService19SetParticipantMutedERK7FStringb"></span><span id="_CPPv2N23UMSFDiscordVoiceService19SetParticipantMutedERK7FStringb"></span><span id="UMSFDiscordVoiceService::SetParticipantMuted__FStringCR.b"></span><span class="target" id="classUMSFDiscordVoiceService_1aadb24c850a44b838958898ab8a973da0"></span><span class="k"><span class="pre">virtual</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">SetParticipantMuted</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="n"><span class="pre">FString</span></span><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">UserId</span></span>, <span class="kt"><span class="pre">bool</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">bMuted</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N23UMSFDiscordVoiceService19SetParticipantMutedERK7FStringb" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Sets the local mute state for a specific participant. </p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>UserId</strong> – The ID of the participant. </p></li>
+<li><p><strong>bMuted</strong> – True to mute locally. </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4NK23UMSFDiscordVoiceService18IsParticipantMutedERK7FString">
+<span id="_CPPv3NK23UMSFDiscordVoiceService18IsParticipantMutedERK7FString"></span><span id="_CPPv2NK23UMSFDiscordVoiceService18IsParticipantMutedERK7FString"></span><span id="UMSFDiscordVoiceService::IsParticipantMuted__FStringCRC"></span><span class="target" id="classUMSFDiscordVoiceService_1aba15f51d54a97b5750ad6da50b81ea6c"></span><span class="k"><span class="pre">virtual</span></span><span class="w"> </span><span class="kt"><span class="pre">bool</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">IsParticipantMuted</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="n"><span class="pre">FString</span></span><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">UserId</span></span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">const</span></span><a class="headerlink" href="#_CPPv4NK23UMSFDiscordVoiceService18IsParticipantMutedERK7FString" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Checks if a specific participant is locally muted. </p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>UserId</strong> – The ID of the participant. </p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>True if muted locally. </p>
+</dd>
+</dl>
+</dd></dl>
+
+</div>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-private-functions">Private Functions</p>
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4NK23UMSFDiscordVoiceService19GetDiscordSubsystemEv">
+<span id="_CPPv3NK23UMSFDiscordVoiceService19GetDiscordSubsystemEv"></span><span id="_CPPv2NK23UMSFDiscordVoiceService19GetDiscordSubsystemEv"></span><span id="UMSFDiscordVoiceService::GetDiscordSubsystemC"></span><span class="target" id="classUMSFDiscordVoiceService_1aadf4598a49a46d5eab0facbb8187c6ba"></span><span class="n"><span class="pre">UDiscordLocalPlayerSubsystem</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">GetDiscordSubsystem</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">const</span></span><a class="headerlink" href="#_CPPv4NK23UMSFDiscordVoiceService19GetDiscordSubsystemEv" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Retrieves the Discord local player subsystem. </p>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N23UMSFDiscordVoiceService36OnAndroidMicrophonePermissionGrantedERK6TArrayI7FStringERK6TArrayIbE">
+<span id="_CPPv3N23UMSFDiscordVoiceService36OnAndroidMicrophonePermissionGrantedERK6TArrayI7FStringERK6TArrayIbE"></span><span id="_CPPv2N23UMSFDiscordVoiceService36OnAndroidMicrophonePermissionGrantedERK6TArrayI7FStringERK6TArrayIbE"></span><span id="UMSFDiscordVoiceService::OnAndroidMicrophonePermissionGranted__TArray:FString:CR.TArray:b:CR"></span><span class="target" id="classUMSFDiscordVoiceService_1a0b3350b3e893041f77ea534e42637f85"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">OnAndroidMicrophonePermissionGranted</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="n"><span class="pre">TArray</span></span><span class="p"><span class="pre">&lt;</span></span><span class="n"><span class="pre">FString</span></span><span class="p"><span class="pre">&gt;</span></span><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">Permissions</span></span>, <span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="n"><span class="pre">TArray</span></span><span class="p"><span class="pre">&lt;</span></span><span class="kt"><span class="pre">bool</span></span><span class="p"><span class="pre">&gt;</span></span><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">GrantResults</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N23UMSFDiscordVoiceService36OnAndroidMicrophonePermissionGrantedERK6TArrayI7FStringERK6TArrayIbE" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Callback triggered when Android microphone permissions are evaluated. </p>
+</dd></dl>
+
+</div>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-private-members">Private Members</p>
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N23UMSFDiscordVoiceService13ActiveLobbyIdE">
+<span id="_CPPv3N23UMSFDiscordVoiceService13ActiveLobbyIdE"></span><span id="_CPPv2N23UMSFDiscordVoiceService13ActiveLobbyIdE"></span><span id="UMSFDiscordVoiceService::ActiveLobbyId__FDiscordUniqueID"></span><span class="target" id="classUMSFDiscordVoiceService_1a6b1bdf748524ce3c0c7e9a798e17d97f"></span><span class="n"><span class="pre">FDiscordUniqueID</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">ActiveLobbyId</span></span></span><a class="headerlink" href="#_CPPv4N23UMSFDiscordVoiceService13ActiveLobbyIdE" title="Link to this definition">¶</a><br /></dt>
+<dd><p>ID of the currently active voice lobby. </p>
+</dd></dl>
+
+</div>
+</dd></dl>
+
+</section>
+</section>
+</section>
+
+        </article>
+      </div>
+      <footer>
+        
+        <div class="related-pages">
+          
+          <a class="prev-page" href="msf_eos.html">
+              <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
+              <div class="page-info">
+                <div class="context">
+                  <span>Previous</span>
+                </div>
+                
+                <div class="title">MSF EOS Module</div>
+                
+              </div>
+            </a>
+        </div>
+        <div class="bottom-of-page">
+          <div class="left-details">
+            <div class="copyright">
+                Copyright &#169; 2026, Guillem Alqueza Mayench
+            </div>
+            Made with <a href="https://www.sphinx-doc.org/">Sphinx</a> and <a class="muted-link" href="https://pradyunsg.me">@pradyunsg</a>'s
+            
+            <a href="https://github.com/pradyunsg/furo">Furo</a>
+            
+          </div>
+          <div class="right-details">
+            
+          </div>
+        </div>
+        
+      </footer>
+    </div>
+    <aside class="toc-drawer">
+      
+      
+      <div class="toc-sticky toc-scroll">
+        <div class="toc-title-container">
+          <span class="toc-title">
+            On this page
+          </span>
+        </div>
+        <div class="toc-tree-container">
+          <div class="toc-tree">
+            <ul>
+<li><a class="reference internal" href="#">MSF Discord Module</a><ul>
+<li><a class="reference internal" href="#main-module">Main Module</a><ul>
+<li><a class="reference internal" href="#msfdiscord">MSFDiscord</a><ul>
+<li><a class="reference internal" href="#_CPPv417FMSFDiscordModule"><code class="docutils literal notranslate"><span class="pre">FMSFDiscordModule</span></code></a><ul>
+<li><a class="reference internal" href="#_CPPv4N17FMSFDiscordModule13StartupModuleEv"><code class="docutils literal notranslate"><span class="pre">StartupModule()</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4N17FMSFDiscordModule14ShutdownModuleEv"><code class="docutils literal notranslate"><span class="pre">ShutdownModule()</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4N17FMSFDiscordModule3GetEv"><code class="docutils literal notranslate"><span class="pre">Get()</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4N17FMSFDiscordModule11IsAvailableEv"><code class="docutils literal notranslate"><span class="pre">IsAvailable()</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+<li><a class="reference internal" href="#discord-services">Discord Services</a><ul>
+<li><a class="reference internal" href="#authentication-service">Authentication Service</a><ul>
+<li><a class="reference internal" href="#_CPPv432UMSFDiscordAuthenticationService"><code class="docutils literal notranslate"><span class="pre">UMSFDiscordAuthenticationService</span></code></a><ul>
+<li><a class="reference internal" href="#_CPPv4N32UMSFDiscordAuthenticationService10InitializeEv"><code class="docutils literal notranslate"><span class="pre">Initialize()</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4N32UMSFDiscordAuthenticationService8ShutdownEv"><code class="docutils literal notranslate"><span class="pre">Shutdown()</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4N32UMSFDiscordAuthenticationService5LoginERK16FMSFLoginOptions"><code class="docutils literal notranslate"><span class="pre">Login()</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4N32UMSFDiscordAuthenticationService6LogoutEv"><code class="docutils literal notranslate"><span class="pre">Logout()</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4N32UMSFDiscordAuthenticationService15OnStatusChangedE20EDiscordClientStatus19EDiscordClientError5int32"><code class="docutils literal notranslate"><span class="pre">OnStatusChanged()</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4N32UMSFDiscordAuthenticationService20OnAuthorizeCompletedEP20UDiscordClientResult7FString7FString"><code class="docutils literal notranslate"><span class="pre">OnAuthorizeCompleted()</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4N32UMSFDiscordAuthenticationService15OnTokenExchangeEP20UDiscordClientResult7FString7FString30EDiscordAuthorizationTokenType5int327FString"><code class="docutils literal notranslate"><span class="pre">OnTokenExchange()</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4N32UMSFDiscordAuthenticationService26OnProvisionalTokenReceivedEP20UDiscordClientResult7FString7FString30EDiscordAuthorizationTokenType5int327FString"><code class="docutils literal notranslate"><span class="pre">OnProvisionalTokenReceived()</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4NK32UMSFDiscordAuthenticationService19GetDiscordSubsystemEv"><code class="docutils literal notranslate"><span class="pre">GetDiscordSubsystem()</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4N32UMSFDiscordAuthenticationService16CleanupDelegatesEv"><code class="docutils literal notranslate"><span class="pre">CleanupDelegates()</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4N32UMSFDiscordAuthenticationService22bIsStatusDelegateBoundE"><code class="docutils literal notranslate"><span class="pre">bIsStatusDelegateBound</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4N32UMSFDiscordAuthenticationService17CachedAccessTokenE"><code class="docutils literal notranslate"><span class="pre">CachedAccessToken</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4N32UMSFDiscordAuthenticationService12CodeVerifierE"><code class="docutils literal notranslate"><span class="pre">CodeVerifier</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li><a class="reference internal" href="#chat-service">Chat Service</a><ul>
+<li><a class="reference internal" href="#_CPPv422UMSFDiscordChatService"><code class="docutils literal notranslate"><span class="pre">UMSFDiscordChatService</span></code></a><ul>
+<li><a class="reference internal" href="#_CPPv4N22UMSFDiscordChatService10InitializeEv"><code class="docutils literal notranslate"><span class="pre">Initialize()</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4N22UMSFDiscordChatService8ShutdownEv"><code class="docutils literal notranslate"><span class="pre">Shutdown()</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4N22UMSFDiscordChatService17SendDirectMessageERK7FStringRK7FString"><code class="docutils literal notranslate"><span class="pre">SendDirectMessage()</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4N22UMSFDiscordChatService16SendLobbyMessageERK7FStringRK7FString"><code class="docutils literal notranslate"><span class="pre">SendLobbyMessage()</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4N22UMSFDiscordChatService19RequestLobbyHistoryERK7FString5int32"><code class="docutils literal notranslate"><span class="pre">RequestLobbyHistory()</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4N22UMSFDiscordChatService27RequestDirectMessageHistoryERK7FString5int32"><code class="docutils literal notranslate"><span class="pre">RequestDirectMessageHistory()</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4N22UMSFDiscordChatService11EditMessageERK7FStringRK7FStringRK7FString"><code class="docutils literal notranslate"><span class="pre">EditMessage()</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4N22UMSFDiscordChatService13DeleteMessageERK7FStringRK7FString"><code class="docutils literal notranslate"><span class="pre">DeleteMessage()</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4N22UMSFDiscordChatService16OpenMessageInAppERK7FString"><code class="docutils literal notranslate"><span class="pre">OpenMessageInApp()</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4N22UMSFDiscordChatService14SetChatVisibleEb"><code class="docutils literal notranslate"><span class="pre">SetChatVisible()</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4N22UMSFDiscordChatService23OnDiscordMessageCreatedE16FDiscordUniqueID"><code class="docutils literal notranslate"><span class="pre">OnDiscordMessageCreated()</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4N22UMSFDiscordChatService23OnDiscordMessageUpdatedE16FDiscordUniqueID"><code class="docutils literal notranslate"><span class="pre">OnDiscordMessageUpdated()</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4N22UMSFDiscordChatService23OnDiscordMessageDeletedE16FDiscordUniqueID16FDiscordUniqueID"><code class="docutils literal notranslate"><span class="pre">OnDiscordMessageDeleted()</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4N22UMSFDiscordChatService17BindDiscordEventsEv"><code class="docutils literal notranslate"><span class="pre">BindDiscordEvents()</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4N22UMSFDiscordChatService19UnbindDiscordEventsEv"><code class="docutils literal notranslate"><span class="pre">UnbindDiscordEvents()</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4NK22UMSFDiscordChatService19GetDiscordSubsystemEv"><code class="docutils literal notranslate"><span class="pre">GetDiscordSubsystem()</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4N22UMSFDiscordChatService26ConvertDiscordMessageToMSFEP21UDiscordMessageHandle"><code class="docutils literal notranslate"><span class="pre">ConvertDiscordMessageToMSF()</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4N22UMSFDiscordChatService23OnLobbyHistoryRetrievedEP20UDiscordClientResultRK6TArrayIP21UDiscordMessageHandleE"><code class="docutils literal notranslate"><span class="pre">OnLobbyHistoryRetrieved()</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4N22UMSFDiscordChatService20OnDMHistoryRetrievedEP20UDiscordClientResultRK6TArrayIP21UDiscordMessageHandleE"><code class="docutils literal notranslate"><span class="pre">OnDMHistoryRetrieved()</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4N22UMSFDiscordChatService21OnMessageEditCompleteEP20UDiscordClientResult"><code class="docutils literal notranslate"><span class="pre">OnMessageEditComplete()</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4N22UMSFDiscordChatService23OnMessageDeleteCompleteEP20UDiscordClientResult"><code class="docutils literal notranslate"><span class="pre">OnMessageDeleteComplete()</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4N22UMSFDiscordChatService29OnOpenMessageExternalCompleteEP20UDiscordClientResult"><code class="docutils literal notranslate"><span class="pre">OnOpenMessageExternalComplete()</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4N22UMSFDiscordChatService26OnProvisionalMergeRequiredEv"><code class="docutils literal notranslate"><span class="pre">OnProvisionalMergeRequired()</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li><a class="reference internal" href="#friends-service">Friends Service</a><ul>
+<li><a class="reference internal" href="#_CPPv425UMSFDiscordFriendsService"><code class="docutils literal notranslate"><span class="pre">UMSFDiscordFriendsService</span></code></a><ul>
+<li><a class="reference internal" href="#_CPPv4N25UMSFDiscordFriendsService10InitializeEv"><code class="docutils literal notranslate"><span class="pre">Initialize()</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4N25UMSFDiscordFriendsService8ShutdownEv"><code class="docutils literal notranslate"><span class="pre">Shutdown()</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4N25UMSFDiscordFriendsService16QueryFriendsListE5int32RK23FOnQueryFriendsComplete"><code class="docutils literal notranslate"><span class="pre">QueryFriendsList()</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4NK25UMSFDiscordFriendsService14GetFriendsListE5int32"><code class="docutils literal notranslate"><span class="pre">GetFriendsList()</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4N25UMSFDiscordFriendsService17SendFriendRequestE5int32RK10FMSFUserIdbRK23FOnFriendActionComplete"><code class="docutils literal notranslate"><span class="pre">SendFriendRequest()</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4N25UMSFDiscordFriendsService19AcceptFriendRequestE5int32RK10FMSFUserIdRK23FOnFriendActionComplete"><code class="docutils literal notranslate"><span class="pre">AcceptFriendRequest()</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4N25UMSFDiscordFriendsService19RejectFriendRequestE5int32RK10FMSFUserIdRK23FOnFriendActionComplete"><code class="docutils literal notranslate"><span class="pre">RejectFriendRequest()</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4N25UMSFDiscordFriendsService12RemoveFriendE5int32RK10FMSFUserIdRK23FOnFriendActionComplete"><code class="docutils literal notranslate"><span class="pre">RemoveFriend()</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4N25UMSFDiscordFriendsService9BlockUserE5int32RK10FMSFUserIdRK23FOnFriendActionComplete"><code class="docutils literal notranslate"><span class="pre">BlockUser()</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4N25UMSFDiscordFriendsService11UnblockUserE5int32RK10FMSFUserIdRK23FOnFriendActionComplete"><code class="docutils literal notranslate"><span class="pre">UnblockUser()</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4N25UMSFDiscordFriendsService20BindDiscordCallbacksEv"><code class="docutils literal notranslate"><span class="pre">BindDiscordCallbacks()</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4N25UMSFDiscordFriendsService22UnbindDiscordCallbacksEv"><code class="docutils literal notranslate"><span class="pre">UnbindDiscordCallbacks()</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4NK25UMSFDiscordFriendsService19GetDiscordSubsystemEv"><code class="docutils literal notranslate"><span class="pre">GetDiscordSubsystem()</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4NK25UMSFDiscordFriendsService14ParseDiscordIdERK10FMSFUserId"><code class="docutils literal notranslate"><span class="pre">ParseDiscordId()</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4N25UMSFDiscordFriendsService29OnRelationshipCreatedCallbackE16FDiscordUniqueIDb"><code class="docutils literal notranslate"><span class="pre">OnRelationshipCreatedCallback()</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4N25UMSFDiscordFriendsService29OnRelationshipDeletedCallbackE16FDiscordUniqueIDb"><code class="docutils literal notranslate"><span class="pre">OnRelationshipDeletedCallback()</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4N25UMSFDiscordFriendsService21OnUserUpdatedCallbackE16FDiscordUniqueID"><code class="docutils literal notranslate"><span class="pre">OnUserUpdatedCallback()</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4N25UMSFDiscordFriendsService20BindDiscordCallbacksERK15FMSFLoginResult"><code class="docutils literal notranslate"><span class="pre">BindDiscordCallbacks()</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4N25UMSFDiscordFriendsService22UnbindDiscordCallbacksERK16FMSFLogoutResult"><code class="docutils literal notranslate"><span class="pre">UnbindDiscordCallbacks()</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li><a class="reference internal" href="#presence-service">Presence Service</a><ul>
+<li><a class="reference internal" href="#_CPPv426UMSFDiscordPresenceService"><code class="docutils literal notranslate"><span class="pre">UMSFDiscordPresenceService</span></code></a><ul>
+<li><a class="reference internal" href="#_CPPv4N26UMSFDiscordPresenceService10InitializeEv"><code class="docutils literal notranslate"><span class="pre">Initialize()</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4N26UMSFDiscordPresenceService8ShutdownEv"><code class="docutils literal notranslate"><span class="pre">Shutdown()</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4N26UMSFDiscordPresenceService14UpdatePresenceERK19FMSFPresenceOptions"><code class="docutils literal notranslate"><span class="pre">UpdatePresence()</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4N26UMSFDiscordPresenceService13ClearPresenceEv"><code class="docutils literal notranslate"><span class="pre">ClearPresence()</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4NK26UMSFDiscordPresenceService19GetDiscordSubsystemEv"><code class="docutils literal notranslate"><span class="pre">GetDiscordSubsystem()</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li><a class="reference internal" href="#session-service">Session Service</a><ul>
+<li><a class="reference internal" href="#_CPPv425UMSFDiscordSessionService"><code class="docutils literal notranslate"><span class="pre">UMSFDiscordSessionService</span></code></a><ul>
+<li><a class="reference internal" href="#_CPPv4N25UMSFDiscordSessionService10InitializeEv"><code class="docutils literal notranslate"><span class="pre">Initialize()</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4N25UMSFDiscordSessionService8ShutdownEv"><code class="docutils literal notranslate"><span class="pre">Shutdown()</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4N25UMSFDiscordSessionService13CreateSessionERK24FMSFCreateSessionOptions"><code class="docutils literal notranslate"><span class="pre">CreateSession()</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4N25UMSFDiscordSessionService14DestroySessionE5FName"><code class="docutils literal notranslate"><span class="pre">DestroySession()</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4N25UMSFDiscordSessionService11JoinSessionERK22FMSFJoinSessionOptions"><code class="docutils literal notranslate"><span class="pre">JoinSession()</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4N25UMSFDiscordSessionService12LeaveSessionE5FName"><code class="docutils literal notranslate"><span class="pre">LeaveSession()</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4N25UMSFDiscordSessionService10SendInviteE5FNameRK7FString"><code class="docutils literal notranslate"><span class="pre">SendInvite()</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4N25UMSFDiscordSessionService12AcceptInviteERK17FMSFSessionInvite"><code class="docutils literal notranslate"><span class="pre">AcceptInvite()</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4N25UMSFDiscordSessionService20BindDiscordCallbacksEv"><code class="docutils literal notranslate"><span class="pre">BindDiscordCallbacks()</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4N25UMSFDiscordSessionService22UnbindDiscordCallbacksEv"><code class="docutils literal notranslate"><span class="pre">UnbindDiscordCallbacks()</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4NK25UMSFDiscordSessionService19GetDiscordSubsystemEv"><code class="docutils literal notranslate"><span class="pre">GetDiscordSubsystem()</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4NK25UMSFDiscordSessionService18LeaveLobbyInternalER21FOnMSFSessionCompletePK5TCHAR"><code class="docutils literal notranslate"><span class="pre">LeaveLobbyInternal()</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4N25UMSFDiscordSessionService23OnDiscordActivityInviteEP22UDiscordActivityInvite"><code class="docutils literal notranslate"><span class="pre">OnDiscordActivityInvite()</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4N25UMSFDiscordSessionService21OnDiscordActivityJoinE7FString"><code class="docutils literal notranslate"><span class="pre">OnDiscordActivityJoin()</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4N25UMSFDiscordSessionService19JoinLobbyWithSecretE7FString"><code class="docutils literal notranslate"><span class="pre">JoinLobbyWithSecret()</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4N25UMSFDiscordSessionService28CheckAndProcessPendingInviteEv"><code class="docutils literal notranslate"><span class="pre">CheckAndProcessPendingInvite()</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4N25UMSFDiscordSessionService18OnLobbyMemberAddedE16FDiscordUniqueID16FDiscordUniqueID"><code class="docutils literal notranslate"><span class="pre">OnLobbyMemberAdded()</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4N25UMSFDiscordSessionService20OnLobbyMemberRemovedE16FDiscordUniqueID16FDiscordUniqueID"><code class="docutils literal notranslate"><span class="pre">OnLobbyMemberRemoved()</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4N25UMSFDiscordSessionService20HandleSubsystemLoginERK15FMSFLoginResult"><code class="docutils literal notranslate"><span class="pre">HandleSubsystemLogin()</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4N25UMSFDiscordSessionService21HandleSubsystemLogoutERK16FMSFLogoutResult"><code class="docutils literal notranslate"><span class="pre">HandleSubsystemLogout()</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4N25UMSFDiscordSessionService21PendingDiscordInvitesE"><code class="docutils literal notranslate"><span class="pre">PendingDiscordInvites</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4N25UMSFDiscordSessionService17PendingJoinSecretE"><code class="docutils literal notranslate"><span class="pre">PendingJoinSecret</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4N25UMSFDiscordSessionService16CachedMaxPlayersE"><code class="docutils literal notranslate"><span class="pre">CachedMaxPlayers</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li><a class="reference internal" href="#voice-service">Voice Service</a><ul>
+<li><a class="reference internal" href="#_CPPv423UMSFDiscordVoiceService"><code class="docutils literal notranslate"><span class="pre">UMSFDiscordVoiceService</span></code></a><ul>
+<li><a class="reference internal" href="#_CPPv4N23UMSFDiscordVoiceService10InitializeEv"><code class="docutils literal notranslate"><span class="pre">Initialize()</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4N23UMSFDiscordVoiceService8ShutdownEv"><code class="docutils literal notranslate"><span class="pre">Shutdown()</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4N23UMSFDiscordVoiceService9JoinVoiceERK16FMSFVoiceOptions"><code class="docutils literal notranslate"><span class="pre">JoinVoice()</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4N23UMSFDiscordVoiceService10LeaveVoiceE5FName"><code class="docutils literal notranslate"><span class="pre">LeaveVoice()</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4N23UMSFDiscordVoiceService8SetMutedEb"><code class="docutils literal notranslate"><span class="pre">SetMuted()</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4N23UMSFDiscordVoiceService11SetDeafenedEb"><code class="docutils literal notranslate"><span class="pre">SetDeafened()</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4N23UMSFDiscordVoiceService14SetInputDeviceERK7FString"><code class="docutils literal notranslate"><span class="pre">SetInputDevice()</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4N23UMSFDiscordVoiceService15SetOutputDeviceERK7FString"><code class="docutils literal notranslate"><span class="pre">SetOutputDevice()</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4N23UMSFDiscordVoiceService24GetAvailableInputDevicesEv"><code class="docutils literal notranslate"><span class="pre">GetAvailableInputDevices()</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4N23UMSFDiscordVoiceService25GetAvailableOutputDevicesEv"><code class="docutils literal notranslate"><span class="pre">GetAvailableOutputDevices()</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4N23UMSFDiscordVoiceService26ApplyAdvancedVoiceSettingsERK25FMSFAdvancedVoiceSettings"><code class="docutils literal notranslate"><span class="pre">ApplyAdvancedVoiceSettings()</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4N23UMSFDiscordVoiceService14SetInputVolumeEf"><code class="docutils literal notranslate"><span class="pre">SetInputVolume()</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4N23UMSFDiscordVoiceService15SetOutputVolumeEf"><code class="docutils literal notranslate"><span class="pre">SetOutputVolume()</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4N23UMSFDiscordVoiceService20SetParticipantVolumeERK7FStringf"><code class="docutils literal notranslate"><span class="pre">SetParticipantVolume()</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4NK23UMSFDiscordVoiceService20GetParticipantVolumeERK7FString"><code class="docutils literal notranslate"><span class="pre">GetParticipantVolume()</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4N23UMSFDiscordVoiceService19SetParticipantMutedERK7FStringb"><code class="docutils literal notranslate"><span class="pre">SetParticipantMuted()</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4NK23UMSFDiscordVoiceService18IsParticipantMutedERK7FString"><code class="docutils literal notranslate"><span class="pre">IsParticipantMuted()</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4NK23UMSFDiscordVoiceService19GetDiscordSubsystemEv"><code class="docutils literal notranslate"><span class="pre">GetDiscordSubsystem()</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4N23UMSFDiscordVoiceService36OnAndroidMicrophonePermissionGrantedERK6TArrayI7FStringERK6TArrayIbE"><code class="docutils literal notranslate"><span class="pre">OnAndroidMicrophonePermissionGranted()</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4N23UMSFDiscordVoiceService13ActiveLobbyIdE"><code class="docutils literal notranslate"><span class="pre">ActiveLobbyId</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+
+          </div>
+        </div>
+      </div>
+      
+      
+    </aside>
+  </div>
+</div><script src="../_static/documentation_options.js?v=01f34227"></script>
+    <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/scripts/furo.js?v=46bd48cc"></script>
+    </body>
+</html>
