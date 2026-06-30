@@ -4,25 +4,25 @@ MSF Manager Module
 Main Subsystem
 --------------
 
-UMSFGameInstanceSubsystem
-^^^^^^^^^^^^^^^^^^^^^^^^^
-.. doxygenclass:: UMSFGameInstanceSubsystem
+Game Instance Subsystem
+^^^^^^^^^^^^^^^^^^^^^^^
+.. doxygenfile:: MSFGameInstanceSubsystem.h
    :project: MSF
 
 Registry and Settings
 ---------------------
 
-UMSFServiceRegistry
-^^^^^^^^^^^^^^^^^^^
-.. doxygenclass:: UMSFServiceRegistry
+Service Registry
+^^^^^^^^^^^^^^^^
+.. doxygenfile:: MSFServiceRegistry.h
    :project: MSF
 
-UMSFSettings
-^^^^^^^^^^^^
-.. doxygenclass:: UMSFSettings
+Settings
+^^^^^^^^
+.. doxygenfile:: MSFSettings.h
    :project: MSF
 
-MSFManager Module
-^^^^^^^^^^^^^^^^^
-.. doxygenclass:: FMSFManagerModule
+MSFManager
+^^^^^^^^^^
+.. doxygenfile:: MSFManager.h
    :project: MSF
