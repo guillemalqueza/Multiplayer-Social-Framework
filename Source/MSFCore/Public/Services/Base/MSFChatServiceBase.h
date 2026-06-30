@@ -1,5 +1,10 @@
 ﻿// Copyright Guillem Alqueza Mayench. All Rights Reserved.
 
+/**
+ * @file MSFChatServiceBase.h
+ * @brief Base implementation for chat services.
+ */
+
 #pragma once
 
 #include "CoreMinimal.h"
@@ -9,7 +14,8 @@
 #include "MSFChatServiceBase.generated.h"
 
 /**
- * 
+ * @class UMSFChatServiceBase
+ * @brief Abstract base implementation for chat and direct messaging services.
  */
 UCLASS(Abstract, NotBlueprintable)
 class MSFCORE_API UMSFChatServiceBase : public UMSFServiceBase, public IMSFChatInterface
@@ -37,8 +43,16 @@ public:
 	//~ End IMSFChatInterface
 
 protected:
+
+	/// Delegate triggered when a new chat message is received.
 	FOnMSFChatMessageReceived OnMessageReceivedDelegate;
+
+	/// Delegate triggered when a chat message is updated.
 	FOnMSFChatMessageUpdated OnMessageUpdatedDelegate;
+
+	/// Delegate triggered when a chat message is deleted.
 	FOnMSFChatMessageDeleted OnMessageDeletedDelegate;
+
+	/// Delegate triggered when chat history is retrieved.
 	FOnMSFChatHistoryReceived OnHistoryReceivedDelegate;
 };

@@ -1,5 +1,10 @@
 ﻿// Copyright Guillem Alqueza Mayench. All Rights Reserved.
 
+/**
+ * @file MSFVoiceServiceBase.h
+ * @brief Base implementation for voice services.
+ */
+
 #pragma once
 
 #include "CoreMinimal.h"
@@ -9,7 +14,8 @@
 #include "MSFVoiceServiceBase.generated.h"
 
 /**
- * 
+ * @class UMSFVoiceServiceBase
+ * @brief Abstract base implementation for voice chat services.
  */
 UCLASS(Abstract, NotBlueprintable)
 class MSFCORE_API UMSFVoiceServiceBase : public UMSFServiceBase, public IMSFVoiceInterface
@@ -56,20 +62,40 @@ public:
 	//~ End IMSFVoiceInterface
 
 protected:
+
+	/// True if the user is currently in a voice channel.
 	bool bIsInVoice = false;
+
+	/// True if the local microphone is muted.
 	bool bIsMuted = false;
+
+	/// True if the local user is deafened.
 	bool bIsDeafened = false;
 
+	/// Holds voice options pending to be applied.
 	FMSFVoiceOptions PendingVoiceOptions;
 
+	/// Delegate triggered upon joining voice.
 	FOnMSFJoinVoiceComplete OnJoinVoiceCompleteDelegate;
+
+	/// Delegate triggered upon leaving voice.
 	FOnMSFLeaveVoiceComplete OnLeaveVoiceCompleteDelegate;
 
+	/// Delegate triggered on voice call status changes.
 	FOnMSFVoiceCallStatusChanged OnVoiceCallStatusChangedDelegate;
+
+	/// Delegate triggered on participant join/leave.
 	FOnMSFVoiceParticipantChanged OnVoiceParticipantChangedDelegate;
+
+	/// Delegate triggered on participant speaking status changes.
 	FOnMSFVoiceSpeakingStatusChanged OnVoiceSpeakingStatusChangedDelegate;
+
+	/// Delegate triggered on participant state changes.
 	FOnMSFVoiceStateChanged OnVoiceStateChangedDelegate;
 
+	/// Delegate triggered when input devices are retrieved.
 	FOnMSFInputDevicesRetrieved OnInputDevicesRetrievedDelegate;
+
+	/// Delegate triggered when output devices are retrieved.
 	FOnMSFOutputDevicesRetrieved OnOutputDevicesRetrievedDelegate;
 };

@@ -220,6 +220,7 @@ FMSFChatMessage UMSFDiscordChatService::ConvertDiscordMessageToMSF(UDiscordMessa
 
     OutMsg.MessageId = DiscordMsg->Id().ToString();
     OutMsg.SenderId = DiscordMsg->AuthorId().ToString();
+	OutMsg.SenderName = DiscordMsg->Author()->Username();
     OutMsg.Content = DiscordMsg->Content();
     OutMsg.ChannelId = DiscordMsg->ChannelId().ToString();
 

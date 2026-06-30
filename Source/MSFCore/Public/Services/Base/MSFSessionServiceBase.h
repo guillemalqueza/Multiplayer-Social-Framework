@@ -1,5 +1,10 @@
 ﻿// Copyright Guillem Alqueza Mayench. All Rights Reserved.
 
+/**
+ * @file MSFSessionServiceBase.h
+ * @brief Base implementation for session services.
+ */
+
 #pragma once
 
 #include "CoreMinimal.h"
@@ -9,7 +14,8 @@
 #include "MSFSessionServiceBase.generated.h"
 
 /**
- * 
+ * @class UMSFSessionServiceBase
+ * @brief Abstract base implementation for matchmaking and session management services.
  */
 UCLASS(Abstract, NotBlueprintable)
 class MSFCORE_API UMSFSessionServiceBase : public UMSFServiceBase, public IMSFSessionInterface
@@ -25,9 +31,11 @@ public:
 	virtual void StartSession(FName SessionName) override PURE_VIRTUAL(UMSFSessionServiceBase::StartSession, );
 	virtual void EndSession(FName SessionName) override PURE_VIRTUAL(UMSFSessionServiceBase::EndSession, );
 	virtual void DestroySession(FName SessionName) override PURE_VIRTUAL(UMSFSessionServiceBase::DestroySession, );
+	
 	virtual void FindSessions(const FMSFFindSessionsOptions& Options) override PURE_VIRTUAL(UMSFSessionServiceBase::FindSessions, );
 	virtual void JoinSession(const FMSFJoinSessionOptions& Options) override PURE_VIRTUAL(UMSFSessionServiceBase::JoinSession, );
 	virtual void LeaveSession(FName SessionName) override PURE_VIRTUAL(UMSFSessionServiceBase::LeaveSession, );
+	
 	virtual void SendInvite(FName SessionName, const FString& FriendUserId) override PURE_VIRTUAL(UMSFSessionServiceBase::SendInvite, );
 	virtual void AcceptInvite(const FMSFSessionInvite& Invite) override PURE_VIRTUAL(UMSFSessionServiceBase::AcceptInvite, );
 
@@ -46,16 +54,37 @@ public:
 	//~ End IMSFSessionInterface
 
 protected:
+
+	/// Delegate triggered upon session creation.
 	FOnMSFSessionComplete OnCreateSessionCompleteDelegate;
+
+	/// Delegate triggered upon starting a session.
 	FOnMSFSessionComplete OnStartSessionCompleteDelegate;
+
+	/// Delegate triggered upon ending a session.
 	FOnMSFSessionComplete OnEndSessionCompleteDelegate;
+
+	/// Delegate triggered upon destroying a session.
 	FOnMSFSessionComplete OnDestroySessionCompleteDelegate;
+
+	/// Delegate triggered upon completing a session search.
 	FOnMSFFindSessionsComplete OnFindSessionsCompleteDelegate;
+
+	/// Delegate triggered upon joining a session.
 	FOnMSFSessionComplete OnJoinSessionCompleteDelegate;
+
+	/// Delegate triggered upon leaving a session.
 	FOnMSFSessionComplete OnLeaveSessionCompleteDelegate;
 
+	/// Delegate triggered upon sending an invite.
 	FOnMSFSendInviteComplete OnSendInviteCompleteDelegate;
+
+	/// Delegate triggered when an invite is received.
 	FOnMSFSessionInviteReceived OnSessionInviteReceivedDelegate;
+
+	/// Delegate triggered when a join is requested externally.
 	FOnMSFJoinSessionRequested OnJoinSessionRequestedDelegate;
+
+	/// Delegate triggered when lobby members change.
 	FOnMSFLobbyMembersChanged OnLobbyMembersChangedDelegate;
 };

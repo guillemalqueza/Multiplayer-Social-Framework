@@ -1,5 +1,10 @@
 ﻿// Copyright Guillem Alqueza Mayench. All Rights Reserved.
 
+/**
+ * @file MSFFriendsServiceBase.h
+ * @brief Base implementation for friends services.
+ */
+
 #pragma once
 
 #include "CoreMinimal.h"
@@ -9,7 +14,8 @@
 #include "MSFFriendsServiceBase.generated.h"
 
 /**
- * 
+ * @class UMSFFriendsServiceBase
+ * @brief Abstract base implementation for social and friends management services.
  */
 UCLASS(Abstract, NotBlueprintable)
 class MSFCORE_API UMSFFriendsServiceBase : public UMSFServiceBase, public IMSFFriendsInterface
@@ -36,5 +42,7 @@ public:
 	//~ End IMSFFriendsInterface
 
 protected:
+
+	/// Delegate triggered when the friends list is updated.
 	FOnMSFFriendsListUpdated OnFriendsListUpdatedDelegate;
 };

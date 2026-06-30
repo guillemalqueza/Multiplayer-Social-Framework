@@ -1,5 +1,10 @@
 ﻿// Copyright Guillem Alqueza Mayench. All Rights Reserved.
 
+/**
+ * @file MSFEOSVoiceService.h
+ * @brief EOS implementation of the MSF Voice service.
+ */
+
 #pragma once
 
 #include "CoreMinimal.h"
@@ -8,6 +13,10 @@
 
 class IVoiceChatUser;
 
+/**
+ * @class UMSFEOSVoiceService
+ * @brief Handles voice communications utilizing the EOS VoiceChat interface.
+ */
 UCLASS()
 class MSFEOS_API UMSFEOSVoiceService : public UMSFVoiceServiceBase
 {
@@ -42,10 +51,13 @@ public:
 	//~ End IMSFVoiceInterface
 
 private:
+	/// Retrieves the generic VoiceChat user interface instance.
 	IVoiceChatUser* GetVoiceChatUser() const;
 	
+	/// Internal execution function to join voice after passing permission checks.
 	void ExecuteJoinVoice(const FMSFVoiceOptions& Options);
 
+	/// Callback triggered when Android microphone permissions are evaluated.
 	UFUNCTION()
 	void OnAndroidMicrophonePermissionGranted(const TArray<FString>& Permissions, const TArray<bool>& GrantResults);
 };

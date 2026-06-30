@@ -1,5 +1,10 @@
 ﻿// Copyright Guillem Alqueza Mayench. All Rights Reserved.
 
+/**
+ * @file MSFDiscordChatService.h
+ * @brief Discord implementation of the MSF Chat service.
+ */
+
 #pragma once
 
 #include "CoreMinimal.h"
@@ -12,7 +17,8 @@ class UDiscordMessageHandle;
 class UDiscordClientResult;
 
 /**
- * 
+ * @class UMSFDiscordChatService
+ * @brief Handles text chat and direct messaging using the Discord Social SDK.
  */
 UCLASS()
 class MSFDISCORD_API UMSFDiscordChatService : public UMSFChatServiceBase
@@ -37,36 +43,52 @@ public:
 	//~ End IMSFChatInterface
 
 protected:
+	/// Callback triggered when a new Discord message is created.
 	UFUNCTION()
 	void OnDiscordMessageCreated(FDiscordUniqueID MessageId);
 
+	/// Callback triggered when a Discord message is updated.
 	UFUNCTION()
 	void OnDiscordMessageUpdated(FDiscordUniqueID MessageId);
 
+	/// Callback triggered when a Discord message is deleted.
 	UFUNCTION()
 	void OnDiscordMessageDeleted(FDiscordUniqueID MessageId, FDiscordUniqueID ChannelId);
 
 private:
+	/// Binds the Discord SDK message events.
 	void BindDiscordEvents();
+
+	/// Unbinds the Discord SDK message events.
 	void UnbindDiscordEvents();
+
+	/// Retrieves the Discord local player subsystem.
 	UDiscordLocalPlayerSubsystem* GetDiscordSubsystem() const;
+
+	/// Converts a Discord message handle to the standardized MSF format.
 	FMSFChatMessage ConvertDiscordMessageToMSF(UDiscordMessageHandle* DiscordMsg);
 
+	/// Callback triggered when lobby history is retrieved.
 	UFUNCTION()
 	void OnLobbyHistoryRetrieved(UDiscordClientResult* Result, const TArray<UDiscordMessageHandle*>& Messages);
 
+	/// Callback triggered when DM history is retrieved.
 	UFUNCTION()
 	void OnDMHistoryRetrieved(UDiscordClientResult* Result, const TArray<UDiscordMessageHandle*>& Messages);
 
+	/// Callback triggered when editing a message completes.
 	UFUNCTION()
 	void OnMessageEditComplete(UDiscordClientResult* Result);
 
+	/// Callback triggered when deleting a message completes.
 	UFUNCTION()
 	void OnMessageDeleteComplete(UDiscordClientResult* Result);
 
+	/// Callback triggered when opening a message externally completes.
 	UFUNCTION()
 	void OnOpenMessageExternalComplete(UDiscordClientResult* Result);
 
+	/// Callback triggered when a provisional merge is required.
 	UFUNCTION()
 	void OnProvisionalMergeRequired();
 };

@@ -274,6 +274,11 @@ void UMSFDiscordSessionService::OnDiscordActivityJoin(FString Secret)
 
 	bool bIsPlayerLoggedIn = false; 
 
+	if (UMSFGameInstanceSubsystem* Subsystem = Cast<UMSFGameInstanceSubsystem>(GetOuter()))
+	{
+		bIsPlayerLoggedIn = Subsystem->IsLoggedIn(EMSFServiceType::Discord);
+	}
+
 	if (!bIsPlayerLoggedIn)
 	{
 		UE_LOG(LogMSFDiscord, Log,

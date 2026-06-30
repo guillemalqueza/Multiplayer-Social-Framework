@@ -1,5 +1,10 @@
 ﻿// Copyright Guillem Alqueza Mayench. All Rights Reserved.
 
+/**
+ * @file MSFPresenceServiceBase.h
+ * @brief Base implementation for presence services.
+ */
+
 #pragma once
 
 #include "CoreMinimal.h"
@@ -9,7 +14,8 @@
 #include "MSFPresenceServiceBase.generated.h"
 
 /**
- * 
+ * @class UMSFPresenceServiceBase
+ * @brief Abstract base implementation for rich presence services.
  */
 UCLASS(Abstract, NotBlueprintable)
 class MSFCORE_API UMSFPresenceServiceBase : public UMSFServiceBase, public IMSFPresenceInterface
@@ -29,6 +35,10 @@ public:
 	//~ End IMSFPresenceInterface
 
 protected:
+
+	/// Delegate triggered upon presence update completion.
 	FOnMSFUpdatePresenceComplete OnUpdatePresenceCompleteDelegate;
+
+	/// Delegate triggered upon clearing presence completion.
 	FOnMSFClearPresenceComplete OnClearPresenceCompleteDelegate;
 };

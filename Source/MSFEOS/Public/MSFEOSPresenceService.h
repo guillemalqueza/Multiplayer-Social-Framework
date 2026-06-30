@@ -1,5 +1,10 @@
 ﻿// Copyright Guillem Alqueza Mayench. All Rights Reserved.
 
+/**
+ * @file MSFEOSPresenceService.h
+ * @brief EOS implementation of the MSF Presence service.
+ */
+
 #pragma once
 
 #include "CoreMinimal.h"
@@ -8,7 +13,8 @@
 #include "MSFEOSPresenceService.generated.h"
 
 /**
- * 
+ * @class UMSFEOSPresenceService
+ * @brief Handles rich presence updates using Epic Online Services.
  */
 UCLASS()
 class MSFEOS_API UMSFEOSPresenceService : public UMSFPresenceServiceBase
@@ -25,8 +31,12 @@ public:
 	//~ End IMSFPresenceInterface
 
 private:
+	/// Retrieves the EOS online presence interface.
 	IOnlinePresencePtr GetPresenceInterface() const;
+	
+	/// Retrieves the local user's EOS unique ID.
 	FUniqueNetIdPtr GetLocalUserId() const;
 
+	/// Default local user index for EOS operations.
 	static constexpr int32 LocalUserIndex = 0;
 };
