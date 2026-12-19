@@ -1,3 +1,6 @@
+.. meta::
+   :description: MSFCore API reference.
+
 MSF Core Module
 ===============
 

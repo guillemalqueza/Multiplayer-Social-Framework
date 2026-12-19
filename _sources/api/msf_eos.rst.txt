@@ -1,3 +1,6 @@
+.. meta::
+   :description: MSFEOS API reference.
+
 MSF EOS Module
 ==============
 
