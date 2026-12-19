@@ -136,6 +136,13 @@ public:
 	 */
 	virtual bool IsParticipantMuted(const FString& UserId) const = 0;
 
+	/**
+	 * @brief Returns the display name of a voice participant.
+	 * @param UserId The ID of the participant, as given by the participant events.
+	 * @return The name, or the ID itself if the service cannot resolve it.
+	 */
+	virtual FString GetParticipantDisplayName(const FString& UserId) const { return UserId; }
+
 	/// Checks if the local microphone is muted.
 	virtual bool IsMuted() const = 0;
 	/// Checks if the local user is deafened.
