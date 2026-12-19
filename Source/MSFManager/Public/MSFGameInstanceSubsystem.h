@@ -383,6 +383,15 @@ public:
 	 */
 	UFUNCTION(BlueprintCallable, Category = "MSF|Voice", BlueprintPure)
 	bool IsParticipantMuted(EMSFServiceType ServiceType, const FString& UserId);
+
+	/**
+	 * @brief Returns the display name of a voice participant.
+	 * @param ServiceType The backend service to use.
+	 * @param UserId The participant's ID, as given by OnVoiceParticipantChanged.
+	 * @return The participant's name.
+	 */
+	UFUNCTION(BlueprintPure, Category = "MSF|Voice")
+	FString GetVoiceParticipantDisplayName(EMSFServiceType ServiceType, const FString& UserId);
 	
 	/// Event triggered when joining voice completes.
 	UPROPERTY(BlueprintAssignable, Category = "MSF|Voice")
@@ -671,8 +680,12 @@ private:
 	/// Callback triggered when audio output devices are retrieved.
 	void HandleOutputDevicesRetrieved(const TArray<FMSFAudioDeviceInfo>& Devices);
 
-	/// Handles joining a session triggered from an external overlay.
-	void JoinSessionFromOverlay(const FMSFJoinSessionOptions& Options);
+	/// Returns the registered service for Type/Category, or nullptr if there is none or it does not
+	/// implement the interface of that category.
+	UObject* GetServiceObject(EMSFServiceType Type, EMSFServiceCategory Category) const;
+
+	/// Handles joining a session triggered from an external overlay, using the service that requested it.
+	void JoinSessionFromOverlay(const FMSFJoinSessionOptions& Options, EMSFServiceType ServiceType);
 
 	/// Callback triggered when the friends list is updated.
 	void HandleFriendsListUpdated(EMSFServiceType ServiceType);
