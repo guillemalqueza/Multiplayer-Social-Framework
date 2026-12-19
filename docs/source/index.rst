@@ -1,3 +1,6 @@
+.. meta::
+   :description: Official documentation for Multiplayer Social Framework (MSF), an open-source Unreal Engine 5 plugin unifying Epic Online Services (EOS) and Discord Social SDK for C++ and Blueprints.
+
 ============================
 Multiplayer Social Framework
 ============================

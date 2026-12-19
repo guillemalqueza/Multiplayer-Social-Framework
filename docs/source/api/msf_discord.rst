@@ -1,3 +1,6 @@
+.. meta::
+   :description: MSFDiscord API reference.
+
 MSF Discord Module
 ==================
 

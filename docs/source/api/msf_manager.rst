@@ -1,3 +1,6 @@
+.. meta::
+   :description: MSFManager API reference.
+
 MSF Manager Module
 ==================
 
