@@ -70,7 +70,13 @@ TArray<FMSFFriendInfo> UMSFDiscordFriendsService::GetFriendsList(int32 LocalUser
 		Info.AvatarUrl = User->AvatarUrl(EDiscordUserHandleAvatarType::Png, EDiscordUserHandleAvatarType::Png);
 		Info.bIsProvisional = User->IsProvisional();
 
-		switch (RelHandle->DiscordRelationshipType())
+		EDiscordRelationshipType RelationshipType = RelHandle->DiscordRelationshipType();
+		if (RelationshipType == EDiscordRelationshipType::None)
+		{
+			RelationshipType = RelHandle->GameRelationshipType();
+		}
+
+		switch (RelationshipType)
 		{
 		case EDiscordRelationshipType::Friend: Info.Relationship = EMSFFriendRelationship::Friend;
 			break;
@@ -120,14 +126,7 @@ TArray<FMSFFriendInfo> UMSFDiscordFriendsService::GetFriendsList(int32 LocalUser
 
 uint64 UMSFDiscordFriendsService::ParseDiscordId(const FMSFUserId& UserId) const
 {
-	FString IdStr = UserId.InternalId;
-
-	FString Prefix = FString::Printf(TEXT("%d:"), static_cast<int32>(EMSFServiceType::Discord));
-	if (IdStr.StartsWith(Prefix))
-	{
-		IdStr = IdStr.Mid(Prefix.Len());
-	}
-
+	const FString IdStr = UserId.GetPlatformId();
 	return FCString::Strtoui64(*IdStr, nullptr, 10);
 }
 
@@ -441,9 +440,12 @@ UDiscordLocalPlayerSubsystem* UMSFDiscordFriendsService::GetDiscordSubsystem() c
 {
 	if (const UWorld* World = GetWorld())
 	{
-		if (const ULocalPlayer* LP = World->GetGameInstance()->GetFirstGamePlayer())
+		if (const UGameInstance* GameInstance = World->GetGameInstance())
 		{
-			return LP->GetSubsystem<UDiscordLocalPlayerSubsystem>();
+			if (const ULocalPlayer* LP = GameInstance->GetFirstGamePlayer())
+			{
+				return LP->GetSubsystem<UDiscordLocalPlayerSubsystem>();
+			}
 		}
 	}
 	return nullptr;
