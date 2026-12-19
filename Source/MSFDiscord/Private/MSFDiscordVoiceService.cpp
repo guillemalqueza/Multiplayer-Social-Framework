@@ -4,11 +4,31 @@
 #include "MSFDiscordVoiceService.h"
  
 #include "MSFLog.h"
+#include "MSFDiscordSessionService.h"
  
 #if PLATFORM_ANDROID
 #include "AndroidPermissionCallbackProxy.h"
 #include "AndroidPermissionFunctionLibrary.h"
 #endif
+
+namespace MSFDiscordVoice
+{
+	/// MSF volumes are multipliers (1.0 = default); the Discord SDK uses percentages (100 = default).
+	static float ToDiscordVolume(float Volume, float MaxPercent)
+	{
+		return FMath::Clamp(Volume * 100.f, 0.f, MaxPercent);
+	}
+
+	/// Converts a Discord percentage back to an MSF multiplier.
+	static float FromDiscordVolume(float Percent)
+	{
+		return Percent / 100.f;
+	}
+
+	/// Input volume range is [0, 100]; output and participant volume range is [0, 200].
+	static constexpr float MaxInputPercent = 100.f;
+	static constexpr float MaxOutputPercent = 200.f;
+}
 
 void UMSFDiscordVoiceService::Initialize()
 {
@@ -32,20 +52,72 @@ void UMSFDiscordVoiceService::Shutdown()
 		}
 	}
  
-	ActiveLobbyId.Value = 0;
+	ResetVoiceState();
  
 	Super::Shutdown();
 
 	UE_LOG(LogMSFDiscord, Log, TEXT("MSFDiscordVoiceService: Shutdown"));
 }
  
+void UMSFDiscordVoiceService::ResetVoiceState()
+{
+	bIsInVoice = false;
+	bIsMuted = false;
+	bIsDeafened = false;
+	bCallWasActive = false;
+	ActiveLobbyId.Value = 0;
+	AnnouncedParticipants.Reset();
+}
+
+void UMSFDiscordVoiceService::HandleParticipantChanged(uint64 UserId, bool bJoined)
+{
+	if (UserId == 0)
+	{
+		return;
+	}
+
+	bool bAlreadyAnnounced = false;
+	if (bJoined)
+	{
+		AnnouncedParticipants.Add(UserId, &bAlreadyAnnounced);
+	}
+	const bool bChanged = bJoined ? !bAlreadyAnnounced : AnnouncedParticipants.Remove(UserId) > 0;
+
+	if (bChanged)
+	{
+		FDiscordUniqueID DiscordUserId;
+		DiscordUserId.Value = UserId;
+		OnVoiceParticipantChangedDelegate.Broadcast(DiscordUserId.ToString(), bJoined);
+	}
+}
+
+void UMSFDiscordVoiceService::AnnounceCurrentParticipants()
+{
+	UDiscordLocalPlayerSubsystem* Discord = GetDiscordSubsystem();
+	if (!Discord || !Discord->Client || ActiveLobbyId.Value == 0)
+	{
+		return;
+	}
+
+	if (UDiscordCall* Call = Discord->Client->GetCall(ActiveLobbyId))
+	{
+		for (const FDiscordUniqueID& UserId : Call->GetParticipants())
+		{
+			HandleParticipantChanged(UserId.Value, true);
+		}
+	}
+}
+
 UDiscordLocalPlayerSubsystem* UMSFDiscordVoiceService::GetDiscordSubsystem() const
 {
 	if (const UWorld* World = GetWorld())
 	{
-		if (const ULocalPlayer* LP = World->GetGameInstance()->GetFirstGamePlayer())
+		if (const UGameInstance* GameInstance = World->GetGameInstance())
 		{
-			return LP->GetSubsystem<UDiscordLocalPlayerSubsystem>();
+			if (const ULocalPlayer* LP = GameInstance->GetFirstGamePlayer())
+			{
+				return LP->GetSubsystem<UDiscordLocalPlayerSubsystem>();
+			}
 		}
 	}
 	return nullptr;
@@ -106,7 +178,16 @@ void UMSFDiscordVoiceService::JoinVoice(const FMSFVoiceOptions& Options)
 	}
 #endif
 
-	ActiveLobbyId = LobbyIds.Last();
+	ActiveLobbyId = LobbyIds[0];
+	const uint64 TrackedLobby = UMSFDiscordSessionService::GetActiveLobbyIdFromSibling(this);
+	for (const FDiscordUniqueID& Id : LobbyIds)
+	{
+		if (Id.Value == TrackedLobby)
+		{
+			ActiveLobbyId = Id;
+			break;
+		}
+	}
  
 	UE_LOG(LogMSFDiscord, Log, TEXT("MSFDiscordVoiceService: Starting call in lobby %llu"),
 		ActiveLobbyId.Value);
@@ -120,26 +201,13 @@ void UMSFDiscordVoiceService::JoinVoice(const FMSFVoiceOptions& Options)
 			FMSFVoiceResult::MakeFail(EMSFServiceType::Discord, TEXT("StartCall failed.")));
 		return;
 	}
- 
-	if (Options.bMuted)
-	{
-		Call->SetSelfMute(true);
-		bIsMuted = true;
-	}
-	else
-	{
-		Call->SetSelfMute(false);
-	}
- 
-	if (Options.bDeafened)
-	{
-		Call->SetSelfDeaf(true);
-		bIsDeafened = true;
-	}
-	else
-	{
-		Call->SetSelfDeaf(false);
-	}
+
+	Call->SetSelfMute(false);
+	Call->SetSelfDeaf(false);
+	Discord->Client->SetSelfMuteAll(Options.bMuted);
+	Discord->Client->SetSelfDeafAll(Options.bDeafened);
+	bIsMuted = Options.bMuted;
+	bIsDeafened = Options.bDeafened;
  
 	TWeakObjectPtr<UMSFDiscordVoiceService> WeakThis(this);
 
@@ -150,6 +218,7 @@ void UMSFDiscordVoiceService::JoinVoice(const FMSFVoiceOptions& Options)
 		if (Error != EDiscordCallError::None)
 		{
 			UE_LOG(LogMSFDiscord, Error, TEXT("MSFDiscordVoiceService: Discord Voice Error. Code: %d"), ErrorCode);
+			WeakThis->ResetVoiceState();
 			WeakThis->GetOnVoiceCallStatusChangedDelegate().Broadcast(EMSFVoiceCallStatus::Error);
 			return;
 		}
@@ -171,14 +240,29 @@ void UMSFDiscordVoiceService::JoinVoice(const FMSFVoiceOptions& Options)
 				MSFStatus = EMSFVoiceCallStatus::Disconnected; break;
 		}
 
+		if (Status != EDiscordCallStatus::Disconnected && Status != EDiscordCallStatus::Disconnecting)
+		{
+			WeakThis->bCallWasActive = true;
+		}
+		else if (Status == EDiscordCallStatus::Disconnected && WeakThis->bIsInVoice && WeakThis->bCallWasActive)
+		{
+			UE_LOG(LogMSFDiscord, Log, TEXT("MSFDiscordVoiceService: Call disconnected, resetting voice state"));
+			WeakThis->ResetVoiceState();
+		}
+
 		WeakThis->GetOnVoiceCallStatusChangedDelegate().Broadcast(MSFStatus);
+
+		if (Status == EDiscordCallStatus::Connected)
+		{
+			WeakThis->AnnounceCurrentParticipants();
+		}
 	}));
 
 	Call->SetParticipantChangedCallback(FDiscordCallOnParticipantChanged::CreateLambda([WeakThis](FDiscordUniqueID UserID, bool bJoined)
 	{
 		if (WeakThis.IsValid())
 		{
-			WeakThis->GetOnVoiceParticipantChangedDelegate().Broadcast(UserID.ToString(), bJoined);
+			WeakThis->HandleParticipantChanged(UserID.Value, bJoined);
 		}
 	}));
 
@@ -199,6 +283,8 @@ void UMSFDiscordVoiceService::JoinVoice(const FMSFVoiceOptions& Options)
 	}));
  
 	bIsInVoice = true;
+	bCallWasActive = false;
+	AnnouncedParticipants.Reset();
  
 	FMSFVoiceResult Result;
 	Result.bWasSuccessful = true;
@@ -241,10 +327,7 @@ void UMSFDiscordVoiceService::LeaveVoice(FName SessionName)
 			if (!WeakThis.IsValid()) return;
 
 			UE_LOG(LogMSFDiscord, Log, TEXT("MSFDiscordVoiceService: Left voice successfully"));
-			WeakThis->bIsInVoice = false;
-			WeakThis->bIsMuted = false;
-			WeakThis->bIsDeafened = false;
-			WeakThis->ActiveLobbyId.Value = 0;
+			WeakThis->ResetVoiceState();
 
 			FMSFVoiceResult VoiceResult;
 			VoiceResult.bWasSuccessful = true;
@@ -344,7 +427,7 @@ void UMSFDiscordVoiceService::GetAvailableInputDevices()
 	if (Discord && Discord->Client)
 	{
 		Discord->Client->GetInputDevices(
-			FDiscordClientGetInputDevicesCallback::CreateLambda([this](const TArray<UDiscordAudioDevice*>& Devices)
+			FDiscordClientGetInputDevicesCallback::CreateWeakLambda(this, [this](const TArray<UDiscordAudioDevice*>& Devices)
 			{
 				TArray<FMSFAudioDeviceInfo> MSFDevices;
 				for (auto* Device : Devices)
@@ -374,7 +457,7 @@ void UMSFDiscordVoiceService::GetAvailableOutputDevices()
 	if (Discord && Discord->Client)
 	{
 		Discord->Client->GetOutputDevices(
-			FDiscordClientGetOutputDevicesCallback::CreateLambda([this](const TArray<UDiscordAudioDevice*>& Devices)
+			FDiscordClientGetOutputDevicesCallback::CreateWeakLambda(this, [this](const TArray<UDiscordAudioDevice*>& Devices)
 			{
 				TArray<FMSFAudioDeviceInfo> MSFDevices;
 				for (auto* Device : Devices)
@@ -428,7 +511,7 @@ void UMSFDiscordVoiceService::SetInputVolume(float Volume)
 	UDiscordLocalPlayerSubsystem* Discord = GetDiscordSubsystem();
 	if (Discord && Discord->Client)
 	{
-		Discord->Client->SetInputVolume(Volume);
+		Discord->Client->SetInputVolume(MSFDiscordVoice::ToDiscordVolume(Volume, MSFDiscordVoice::MaxInputPercent));
 		UE_LOG(LogMSFDiscord, Log, TEXT("MSFDiscordVoiceService: Input volume set to %f"), Volume);
 	}
 	else
@@ -442,7 +525,7 @@ void UMSFDiscordVoiceService::SetOutputVolume(float Volume)
 	UDiscordLocalPlayerSubsystem* Discord = GetDiscordSubsystem();
 	if (Discord && Discord->Client)
 	{
-		Discord->Client->SetOutputVolume(Volume);
+		Discord->Client->SetOutputVolume(MSFDiscordVoice::ToDiscordVolume(Volume, MSFDiscordVoice::MaxOutputPercent));
 		UE_LOG(LogMSFDiscord, Log, TEXT("MSFDiscordVoiceService: Output volume set to %f"), Volume);
 	}
 	else
@@ -456,7 +539,7 @@ void UMSFDiscordVoiceService::SetParticipantVolume(const FString& UserId, float 
 	UDiscordLocalPlayerSubsystem* Discord = GetDiscordSubsystem();
 	if (Discord && Discord->Client && ActiveLobbyId.Value != 0)
 	{
-		uint64 TargetId = FCString::Strtoui64(*UserId, nullptr, 10);
+		uint64 TargetId = FCString::Strtoui64(*FMSFUserId::ToPlatformId(UserId), nullptr, 10);
 		if (TargetId > 0)
 		{
 			FDiscordUniqueID DiscordUserId;
@@ -464,7 +547,8 @@ void UMSFDiscordVoiceService::SetParticipantVolume(const FString& UserId, float 
 
 			if (UDiscordCall* Call = Discord->Client->GetCall(ActiveLobbyId))
 			{
-				Call->SetParticipantVolume(DiscordUserId, Volume);
+				Call->SetParticipantVolume(DiscordUserId,
+					MSFDiscordVoice::ToDiscordVolume(Volume, MSFDiscordVoice::MaxOutputPercent));
 				UE_LOG(LogMSFDiscord, Log, TEXT("MSFDiscordVoiceService: Set volume to %f for user %llu"), Volume, TargetId);
 			}
 		}
@@ -480,13 +564,13 @@ float UMSFDiscordVoiceService::GetParticipantVolume(const FString& UserId) const
     UDiscordLocalPlayerSubsystem* Discord = GetDiscordSubsystem();
     if (Discord && Discord->Client && ActiveLobbyId.Value != 0)
     {
-        uint64 TargetId = FCString::Strtoui64(*UserId, nullptr, 10);
+        uint64 TargetId = FCString::Strtoui64(*FMSFUserId::ToPlatformId(UserId), nullptr, 10);
         FDiscordUniqueID DiscordUserId;
         DiscordUserId.Value = TargetId;
         
         if (UDiscordCall* Call = Discord->Client->GetCall(ActiveLobbyId))
         {
-            return Call->GetParticipantVolume(DiscordUserId);
+            return MSFDiscordVoice::FromDiscordVolume(Call->GetParticipantVolume(DiscordUserId));
         }
     }
 
@@ -499,7 +583,7 @@ void UMSFDiscordVoiceService::SetParticipantMuted(const FString& UserId, bool bM
 	UDiscordLocalPlayerSubsystem* Discord = GetDiscordSubsystem();
 	if (Discord && Discord->Client && ActiveLobbyId.Value != 0)
 	{
-		uint64 TargetId = FCString::Strtoui64(*UserId, nullptr, 10);
+		uint64 TargetId = FCString::Strtoui64(*FMSFUserId::ToPlatformId(UserId), nullptr, 10);
 		if (TargetId > 0)
 		{
 			FDiscordUniqueID DiscordUserId;
@@ -518,12 +602,32 @@ void UMSFDiscordVoiceService::SetParticipantMuted(const FString& UserId, bool bM
 	}
 }
 
+FString UMSFDiscordVoiceService::GetParticipantDisplayName(const FString& UserId) const
+{
+    const FString PlatformId = FMSFUserId::ToPlatformId(UserId);
+    UDiscordLocalPlayerSubsystem* Discord = GetDiscordSubsystem();
+    if (Discord && Discord->Client)
+    {
+        FDiscordUniqueID DiscordUserId;
+        DiscordUserId.Value = FCString::Strtoui64(*PlatformId, nullptr, 10);
+        if (UDiscordUserHandle* User = Discord->Client->GetUser(DiscordUserId))
+        {
+            const FString Name = User->DisplayName();
+            if (!Name.IsEmpty())
+            {
+                return Name;
+            }
+        }
+    }
+    return PlatformId;
+}
+
 bool UMSFDiscordVoiceService::IsParticipantMuted(const FString& UserId) const
 {
     UDiscordLocalPlayerSubsystem* Discord = GetDiscordSubsystem();
     if (Discord && Discord->Client && ActiveLobbyId.Value != 0)
     {
-        uint64 TargetId = FCString::Strtoui64(*UserId, nullptr, 10);
+        uint64 TargetId = FCString::Strtoui64(*FMSFUserId::ToPlatformId(UserId), nullptr, 10);
         FDiscordUniqueID DiscordUserId;
         DiscordUserId.Value = TargetId;
         
