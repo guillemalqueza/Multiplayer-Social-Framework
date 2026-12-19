@@ -41,6 +41,12 @@ private:
 	/// Callback triggered when token exchange completes.
 	void OnTokenExchange(UDiscordClientResult* Result, FString AccessToken, FString RefreshToken, EDiscordAuthorizationTokenType TokenType, int32 ExpiresIn, FString Scope);
 
+	/// Callback triggered when a cached refresh token has been exchanged for a new access token.
+	void OnRefreshTokenReceived(UDiscordClientResult* Result, FString AccessToken, FString RefreshToken, EDiscordAuthorizationTokenType TokenType, int32 ExpiresIn, FString Scope);
+
+	/// Starts the interactive OAuth2 authorization.
+	void StartAuthorization();
+
 	/// Callback triggered when a provisional token is received.
 	void OnProvisionalTokenReceived(UDiscordClientResult* Result, FString AccessToken, FString RefreshToken, EDiscordAuthorizationTokenType TokenType, int32 ExpiresIn, FString Scope);
 
@@ -55,6 +61,9 @@ private:
 
 	/// Cached authorization token.
 	FString CachedAccessToken;
+
+	/// Refresh token of the last OAuth2 login, used to log in again without user interaction.
+	FString CachedRefreshToken;
 
 	/// Discord authorization code verifier instance.
 	UPROPERTY()
