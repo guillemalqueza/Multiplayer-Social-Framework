@@ -5,6 +5,31 @@
 #include "DiscordPartnerSDKSettings.h"
 #include "MSFGameInstanceSubsystem.h"
 #include "MSFLog.h"
+#include "UObject/UObjectHash.h"
+
+namespace MSFDiscordSession
+{
+	/** Parses a Discord user id, accepting both "2:123456" and "123456". Returns false if it is not a valid id. */
+	static bool ParseDiscordUserId(const FString& InId, uint64& OutId)
+	{
+		const FString RawId = FMSFUserId::ToPlatformId(InId);
+		if (RawId.IsEmpty())
+		{
+			return false;
+		}
+
+		for (const TCHAR Char : RawId)
+		{
+			if (!FChar::IsDigit(Char))
+			{
+				return false;
+			}
+		}
+
+		OutId = FCString::Strtoui64(*RawId, nullptr, 10);
+		return OutId != 0;
+	}
+}
 
 void UMSFDiscordSessionService::Initialize()
 {
@@ -22,6 +47,9 @@ void UMSFDiscordSessionService::Shutdown()
 	UnbindDiscordCallbacks();
 
 	PendingDiscordInvites.Empty();
+	PendingJoinSecret.Empty();
+	InFlightJoinSecret.Empty();
+	ActiveLobbyId = 0;
 
 	Super::Shutdown();
 
@@ -47,27 +75,70 @@ void UMSFDiscordSessionService::CreateSession(const FMSFCreateSessionOptions& Op
 	Discord->Client->CreateOrJoinLobby(
 		LobbySecret,
 		FDiscordClientCreateOrJoinLobbyCallback::CreateLambda(
-			[this, LobbySecret](UDiscordClientResult* Result, FDiscordUniqueID LobbyId)
+			[WeakThis = TWeakObjectPtr<UMSFDiscordSessionService>(this), LobbySecret](
+				UDiscordClientResult* Result, FDiscordUniqueID LobbyId)
 			{
-				if (!Result->Successful())
+				UMSFDiscordSessionService* This = WeakThis.Get();
+				if (!This)
 				{
+					return;
+				}
+
+				if (!Result || !Result->Successful())
+				{
+					const FString Error = Result ? Result->Error() : TEXT("Unknown error");
 					UE_LOG(LogMSFDiscord, Error,
-					       TEXT("MSFDiscordSessionService: CreateOrJoinLobby failed: %s"), *Result->Error());
-					OnCreateSessionCompleteDelegate.Broadcast(
-						FMSFSessionResult::MakeFail(EMSFServiceType::Discord, Result->Error()));
+					       TEXT("MSFDiscordSessionService: CreateOrJoinLobby failed: %s"), *Error);
+					This->OnCreateSessionCompleteDelegate.Broadcast(
+						FMSFSessionResult::MakeFail(EMSFServiceType::Discord, Error));
 					return;
 				}
 
 				UE_LOG(LogMSFDiscord, Log, TEXT("MSFDiscordSessionService: Lobby created. Id=%llu"),
 				       LobbyId.Value);
+				This->ActiveLobbyId = LobbyId.Value;
 
 				FMSFSessionResult Res;
 				Res.bWasSuccessful = true;
 				Res.ServiceUsed = EMSFServiceType::Discord;
 				Res.SessionSecret = LobbySecret;
-				OnCreateSessionCompleteDelegate.Broadcast(Res);
+				Res.SessionId = FString::Printf(TEXT("%llu"), LobbyId.Value);
+				This->OnCreateSessionCompleteDelegate.Broadcast(Res);
 			})
 	);
+}
+
+void UMSFDiscordSessionService::StartSession(FName SessionName)
+{
+	UE_LOG(LogMSFDiscord, Log, TEXT("MSFDiscordSessionService: Session '%s' started"),
+	       *SessionName.ToString());
+
+	FMSFSessionResult Res;
+	Res.bWasSuccessful = true;
+	Res.ServiceUsed = EMSFServiceType::Discord;
+	OnStartSessionCompleteDelegate.Broadcast(Res);
+}
+
+void UMSFDiscordSessionService::EndSession(FName SessionName)
+{
+	UE_LOG(LogMSFDiscord, Log, TEXT("MSFDiscordSessionService: Session '%s' ended"),
+	       *SessionName.ToString());
+
+	FMSFSessionResult Res;
+	Res.bWasSuccessful = true;
+	Res.ServiceUsed = EMSFServiceType::Discord;
+	OnEndSessionCompleteDelegate.Broadcast(Res);
+}
+
+void UMSFDiscordSessionService::FindSessions(const FMSFFindSessionsOptions& Options)
+{
+	UE_LOG(LogMSFDiscord, Warning,
+	       TEXT(
+		       "MSFDiscordSessionService: FindSessions is not supported by Discord lobbies. Use invites or join secrets."
+	       ));
+
+	OnFindSessionsCompleteDelegate.Broadcast(FMSFFindSessionsResult::MakeFail(
+		EMSFServiceType::Discord,TEXT("Discord lobbies cannot be searched. Use invites or join secrets instead.")));
 }
 
 void UMSFDiscordSessionService::JoinSession(const FMSFJoinSessionOptions& Options)
@@ -89,41 +160,60 @@ void UMSFDiscordSessionService::JoinSession(const FMSFJoinSessionOptions& Option
 		return;
 	}
 
+	if (Options.JoinSecret == InFlightJoinSecret)
+	{
+		UE_LOG(LogMSFDiscord, Log, TEXT("MSFDiscordSessionService: Join for this lobby already in progress"));
+		return;
+	}
+
 	UE_LOG(LogMSFDiscord, Log, TEXT("MSFDiscordSessionService: Joining lobby"));
+	InFlightJoinSecret = Options.JoinSecret;
 
 	Discord->Client->CreateOrJoinLobby(
 		Options.JoinSecret,
 		FDiscordClientCreateOrJoinLobbyCallback::CreateLambda(
-			[this](UDiscordClientResult* Result, FDiscordUniqueID LobbyId)
+			[WeakThis = TWeakObjectPtr<UMSFDiscordSessionService>(this), JoinSecret = Options.JoinSecret](
+				UDiscordClientResult* Result, FDiscordUniqueID LobbyId)
 			{
-				if (!Result->Successful())
+				UMSFDiscordSessionService* This = WeakThis.Get();
+				if (!This)
 				{
-					UE_LOG(LogMSFDiscord, Error,
-					       TEXT("MSFDiscordSessionService: JoinSession failed: %s"), *Result->Error());
-					OnJoinSessionCompleteDelegate.Broadcast(
-						FMSFSessionResult::MakeFail(EMSFServiceType::Discord, Result->Error()));
+					return;
+				}
+
+				This->InFlightJoinSecret.Empty();
+
+				if (!Result || !Result->Successful())
+				{
+					const FString Error = Result ? Result->Error() : TEXT("Unknown error");
+					UE_LOG(LogMSFDiscord, Error, TEXT("MSFDiscordSessionService: JoinSession failed: %s"), *Error);
+					This->OnJoinSessionCompleteDelegate.Broadcast(
+						FMSFSessionResult::MakeFail(EMSFServiceType::Discord, Error));
 					return;
 				}
 
 				UE_LOG(LogMSFDiscord, Log, TEXT("MSFDiscordSessionService: Joined lobby. Id=%llu"),
 				       LobbyId.Value);
+				This->ActiveLobbyId = LobbyId.Value;
 
 				FMSFSessionResult Res;
 				Res.bWasSuccessful = true;
 				Res.ServiceUsed = EMSFServiceType::Discord;
-				OnJoinSessionCompleteDelegate.Broadcast(Res);
+				Res.SessionSecret = JoinSecret;
+				Res.SessionId = FString::Printf(TEXT("%llu"), LobbyId.Value);
+				This->OnJoinSessionCompleteDelegate.Broadcast(Res);
 			})
 	);
 }
 
 void UMSFDiscordSessionService::LeaveSession(FName SessionName)
 {
-	LeaveLobbyInternal(OnLeaveSessionCompleteDelegate, TEXT("leave"));
+	LeaveLobbyInternal(false);
 }
 
 void UMSFDiscordSessionService::DestroySession(FName SessionName)
 {
-	LeaveLobbyInternal(OnDestroySessionCompleteDelegate, TEXT("destroy"));
+	LeaveLobbyInternal(true);
 }
 
 void UMSFDiscordSessionService::SendInvite(FName SessionName, const FString& FriendUserId)
@@ -137,8 +227,8 @@ void UMSFDiscordSessionService::SendInvite(FName SessionName, const FString& Fri
 		return;
 	}
 
-	uint64 TargetId = FCString::Strtoui64(*FriendUserId, nullptr, 10);
-	if (TargetId == 0)
+	uint64 TargetId = 0;
+	if (!MSFDiscordSession::ParseDiscordUserId(FriendUserId, TargetId))
 	{
 		UE_LOG(LogMSFDiscord, Error, TEXT("MSFDiscordSessionService: Invalid FriendUserId '%s'"), *FriendUserId);
 		OnSendInviteCompleteDelegate.Broadcast(
@@ -154,24 +244,32 @@ void UMSFDiscordSessionService::SendInvite(FName SessionName, const FString& Fri
 	Discord->Client->SendActivityInvite(
 		TargetDiscordId,
 		TEXT("Join my game!"),
-		FDiscordClientSendActivityInviteCallback::CreateLambda([this, TargetId](UDiscordClientResult* Result)
-		{
-			if (Result->Successful())
+		FDiscordClientSendActivityInviteCallback::CreateLambda(
+			[WeakThis = TWeakObjectPtr<UMSFDiscordSessionService>(this), TargetId](UDiscordClientResult* Result)
 			{
-				UE_LOG(LogMSFDiscord, Log, TEXT("MSFDiscordSessionService: Invite sent to %llu"), TargetId);
-				FMSFInviteResult Res;
-				Res.bWasSuccessful = true;
-				Res.ServiceUsed = EMSFServiceType::Discord;
-				OnSendInviteCompleteDelegate.Broadcast(Res);
-			}
-			else
-			{
-				UE_LOG(LogMSFDiscord, Error, TEXT("MSFDiscordSessionService: SendActivityInvite failed: %s"),
-				       *Result->Error());
-				OnSendInviteCompleteDelegate.Broadcast(
-					FMSFInviteResult::MakeFail(EMSFServiceType::Discord, Result->Error()));
-			}
-		})
+				UMSFDiscordSessionService* This = WeakThis.Get();
+				if (!This)
+				{
+					return;
+				}
+
+				if (Result && Result->Successful())
+				{
+					UE_LOG(LogMSFDiscord, Log, TEXT("MSFDiscordSessionService: Invite sent to %llu"), TargetId);
+					FMSFInviteResult Res;
+					Res.bWasSuccessful = true;
+					Res.ServiceUsed = EMSFServiceType::Discord;
+					This->OnSendInviteCompleteDelegate.Broadcast(Res);
+				}
+				else
+				{
+					const FString Error = Result ? Result->Error() : TEXT("Unknown error");
+					UE_LOG(LogMSFDiscord, Error, TEXT("MSFDiscordSessionService: SendActivityInvite failed: %s"),
+					       *Error);
+					This->OnSendInviteCompleteDelegate.Broadcast(
+						FMSFInviteResult::MakeFail(EMSFServiceType::Discord, Error));
+				}
+			})
 	);
 }
 
@@ -186,7 +284,7 @@ void UMSFDiscordSessionService::AcceptInvite(const FMSFSessionInvite& Invite)
 		return;
 	}
 
-	if (!PendingDiscordInvites.IsValidIndex(Invite.InviteHandle))
+	if (!PendingDiscordInvites.IsValidIndex(Invite.InviteHandle) || !PendingDiscordInvites[Invite.InviteHandle])
 	{
 		UE_LOG(LogMSFDiscord, Error, TEXT("MSFDiscordSessionService: Invalid invite handle %d"), Invite.InviteHandle);
 		OnJoinSessionCompleteDelegate.Broadcast(
@@ -195,6 +293,7 @@ void UMSFDiscordSessionService::AcceptInvite(const FMSFSessionInvite& Invite)
 	}
 
 	UDiscordActivityInvite* DiscordInvite = PendingDiscordInvites[Invite.InviteHandle];
+	PendingDiscordInvites[Invite.InviteHandle] = nullptr;
 
 	UE_LOG(LogMSFDiscord, Log, TEXT("MSFDiscordSessionService: Accepting activity invite (handle=%d)"),
 	       Invite.InviteHandle);
@@ -202,59 +301,42 @@ void UMSFDiscordSessionService::AcceptInvite(const FMSFSessionInvite& Invite)
 	Discord->Client->AcceptActivityInvite(
 		DiscordInvite,
 		FDiscordClientAcceptActivityInviteCallback::CreateLambda(
-			[this](UDiscordClientResult* Result, FString JoinSecret)
+			[WeakThis = TWeakObjectPtr<UMSFDiscordSessionService>(this)](
+				UDiscordClientResult* Result, FString JoinSecret)
 			{
-				if (!Result->Successful())
+				UMSFDiscordSessionService* This = WeakThis.Get();
+				if (!This)
 				{
+					return;
+				}
+
+				if (!Result || !Result->Successful())
+				{
+					const FString Error = Result ? Result->Error() : TEXT("Unknown error");
 					UE_LOG(LogMSFDiscord, Error,
-					       TEXT("MSFDiscordSessionService: AcceptActivityInvite failed: %s"), *Result->Error());
-					OnJoinSessionCompleteDelegate.Broadcast(
-						FMSFSessionResult::MakeFail(EMSFServiceType::Discord, Result->Error()));
+					       TEXT("MSFDiscordSessionService: AcceptActivityInvite failed: %s"), *Error);
+					This->OnJoinSessionCompleteDelegate.Broadcast(
+						FMSFSessionResult::MakeFail(EMSFServiceType::Discord, Error));
 					return;
 				}
 
 				UE_LOG(LogMSFDiscord, Log,
 				       TEXT("MSFDiscordSessionService: Invite accepted, joining lobby with secret"));
 
-				UDiscordLocalPlayerSubsystem* Discord = GetDiscordSubsystem();
-				if (!Discord || !Discord->Client)
-				{
-					OnJoinSessionCompleteDelegate.Broadcast(
-						FMSFSessionResult::MakeFail(EMSFServiceType::Discord,
-						                            TEXT("Discord client lost after AcceptActivityInvite")));
-					return;
-				}
-
-				Discord->Client->CreateOrJoinLobby(
-					JoinSecret,
-					FDiscordClientCreateOrJoinLobbyCallback::CreateLambda(
-						[this](UDiscordClientResult* LobbyResult, FDiscordUniqueID LobbyId)
-						{
-							if (!LobbyResult->Successful())
-							{
-								UE_LOG(LogMSFDiscord, Error,
-								       TEXT("MSFDiscordSessionService: CreateOrJoinLobby after invite failed: %s"),
-								       *LobbyResult->Error());
-								OnJoinSessionCompleteDelegate.Broadcast(
-									FMSFSessionResult::MakeFail(EMSFServiceType::Discord, LobbyResult->Error()));
-								return;
-							}
-
-							UE_LOG(LogMSFDiscord, Log,
-							       TEXT("MSFDiscordSessionService: Joined lobby via invite. Id=%llu"), LobbyId.Value);
-
-							FMSFSessionResult Res;
-							Res.bWasSuccessful = true;
-							Res.ServiceUsed = EMSFServiceType::Discord;
-							OnJoinSessionCompleteDelegate.Broadcast(Res);
-						})
-				);
+				FMSFJoinSessionOptions Options;
+				Options.JoinSecret = JoinSecret;
+				This->JoinSession(Options);
 			})
 	);
 }
 
 void UMSFDiscordSessionService::OnDiscordActivityInvite(UDiscordActivityInvite* Invite)
 {
+	if (!Invite)
+	{
+		return;
+	}
+
 	const int32 Handle = PendingDiscordInvites.Add(Invite);
 
 	FMSFSessionInvite MSFInvite;
@@ -270,7 +352,7 @@ void UMSFDiscordSessionService::OnDiscordActivityInvite(UDiscordActivityInvite* 
 
 void UMSFDiscordSessionService::OnDiscordActivityJoin(FString Secret)
 {
-	UE_LOG(LogMSFDiscord, Log, TEXT("MSFDiscordSessionService: ActivityJoin fired. Secret='%s'"), *Secret);
+	UE_LOG(LogMSFDiscord, Log, TEXT("MSFDiscordSessionService: ActivityJoin fired"));
 
 	bool bIsPlayerLoggedIn = false; 
 
@@ -290,44 +372,39 @@ void UMSFDiscordSessionService::OnDiscordActivityJoin(FString Secret)
 	JoinLobbyWithSecret(Secret);
 }
 
-void UMSFDiscordSessionService::JoinLobbyWithSecret(FString Secret)
+void UMSFDiscordSessionService::JoinLobbyWithSecret(const FString& Secret)
 {
-	UDiscordLocalPlayerSubsystem* Discord = GetDiscordSubsystem();
-	if (!Discord || !Discord->Client) return;
+	FMSFJoinSessionOptions Options;
+	Options.JoinSecret = Secret;
 
-	Discord->Client->CreateOrJoinLobby(
-		Secret,
-		FDiscordClientCreateOrJoinLobbyCallback::CreateLambda(
-			[this](UDiscordClientResult* Result, FDiscordUniqueID LobbyId)
-			{
-				if (!Result->Successful())
-				{
-					UE_LOG(LogMSFDiscord, Error,
-						TEXT("MSFDiscordSessionService: JoinSession failed: %s"), *Result->Error());
-					return;
-				}
-
-				UE_LOG(LogMSFDiscord, Log,
-					TEXT("MSFDiscordSessionService: Joined lobby successfully after login. Id=%llu"), LobbyId.Value);
-			})
-	);
+	if (OnJoinSessionRequestedDelegate.IsBound())
+	{
+		OnJoinSessionRequestedDelegate.Broadcast(Options);
+	}
+	else
+	{
+		JoinSession(Options);
+	}
 }
 
 void UMSFDiscordSessionService::CheckAndProcessPendingInvite()
 {
 	if (!PendingJoinSecret.IsEmpty())
 	{
-		UE_LOG(LogMSFDiscord, Log, TEXT("MSFDiscordSessionService: Processing pending Discord invite"));
-		FString SecretToUse = PendingJoinSecret;
+		UE_LOG(LogMSFDiscord, Log, TEXT("MSFDiscordSessionService: Processing pending Discord join request"));
+		const FString SecretToUse = PendingJoinSecret;
 
-		PendingJoinSecret.Empty(); 
-		
+		PendingJoinSecret.Empty();
+
 		JoinLobbyWithSecret(SecretToUse);
 	}
 }
 
-void UMSFDiscordSessionService::LeaveLobbyInternal(FOnMSFSessionComplete& Delegate, const TCHAR* ActionName) const
+void UMSFDiscordSessionService::LeaveLobbyInternal(bool bIsDestroy)
 {
+	const TCHAR* ActionName = bIsDestroy ? TEXT("destroy") : TEXT("leave");
+	FOnMSFSessionComplete& Delegate = bIsDestroy ? OnDestroySessionCompleteDelegate : OnLeaveSessionCompleteDelegate;
+
 	const UDiscordLocalPlayerSubsystem* Discord = GetDiscordSubsystem();
 	if (!Discord || !Discord->Client)
 	{
@@ -345,44 +422,105 @@ void UMSFDiscordSessionService::LeaveLobbyInternal(FOnMSFSessionComplete& Delega
 		return;
 	}
 
-	const FDiscordUniqueID LobbyId = LobbyIds[0];
+	FDiscordUniqueID LobbyId = LobbyIds[0];
+	const uint64 TrackedLobby = ActiveLobbyId;
+	for (const FDiscordUniqueID& Id : LobbyIds)
+	{
+		if (Id.Value == TrackedLobby)
+		{
+			LobbyId = Id;
+			break;
+		}
+	}
 
 	UE_LOG(LogMSFDiscord, Log, TEXT("MSFDiscordSessionService: %s lobby %llu"), ActionName, LobbyId.Value);
 
 	Discord->Client->LeaveLobby(
 		LobbyId,
 		FDiscordClientLeaveLobbyCallback::CreateLambda(
-			[this, &Delegate, ActionName](UDiscordClientResult* Result)
+			[WeakThis = TWeakObjectPtr<UMSFDiscordSessionService>(this), bIsDestroy, ActionName, LeftLobby = LobbyId.
+				Value](
+				UDiscordClientResult* Result)
 			{
-				if (Result->Successful())
+				UMSFDiscordSessionService* This = WeakThis.Get();
+				if (!This)
+				{
+					return;
+				}
+
+				const bool bSuccess = Result && Result->Successful();
+				if (bSuccess)
 				{
 					UE_LOG(LogMSFDiscord, Log, TEXT("MSFDiscordSessionService: Lobby %s successfully"),
 					       ActionName);
+					if (This->ActiveLobbyId == LeftLobby)
+					{
+						This->ActiveLobbyId = 0;
+					}
 				}
 				else
 				{
-					UE_LOG(LogMSFDiscord, Error,
-					       TEXT("MSFDiscordSessionService: Failed to %s lobby: %s"), ActionName, *Result->Error());
+					UE_LOG(LogMSFDiscord, Error, TEXT("MSFDiscordSessionService: Failed to %s lobby: %s"),
+					       ActionName, Result ? *Result->Error() : TEXT("Unknown error"));
 				}
 
 				FMSFSessionResult Res;
-				Res.bWasSuccessful = Result->Successful();
+				Res.bWasSuccessful = bSuccess;
 				Res.ServiceUsed = EMSFServiceType::Discord;
-				if (!Result->Successful())
-					Res.ErrorMessage = Result->Error();
+				if (!bSuccess)
+				{
+					Res.ErrorMessage = Result ? Result->Error() : TEXT("Unknown error");
+				}
 
-				Delegate.Broadcast(Res);
+				FOnMSFSessionComplete& TargetDelegate = bIsDestroy
+					                                        ? This->OnDestroySessionCompleteDelegate
+					                                        : This->OnLeaveSessionCompleteDelegate;
+				TargetDelegate.Broadcast(Res);
 			})
 	);
+}
+
+UMSFDiscordSessionService* UMSFDiscordSessionService::FindFromSibling(const UObject* SiblingService)
+{
+	const UObject* Owner = SiblingService ? SiblingService->GetOuter() : nullptr;
+	if (!Owner)
+	{
+		return nullptr;
+	}
+
+	if (const UMSFDiscordSessionService* Self = Cast<UMSFDiscordSessionService>(SiblingService))
+	{
+		return const_cast<UMSFDiscordSessionService*>(Self);
+	}
+
+	TArray<UObject*> Siblings;
+	GetObjectsWithOuter(Owner, Siblings, false);
+	for (UObject* Object : Siblings)
+	{
+		if (UMSFDiscordSessionService* SessionService = Cast<UMSFDiscordSessionService>(Object))
+		{
+			return SessionService;
+		}
+	}
+	return nullptr;
+}
+
+uint64 UMSFDiscordSessionService::GetActiveLobbyIdFromSibling(const UObject* SiblingService)
+{
+	const UMSFDiscordSessionService* SessionService = FindFromSibling(SiblingService);
+	return SessionService ? SessionService->GetActiveLobbyId() : 0;
 }
 
 UDiscordLocalPlayerSubsystem* UMSFDiscordSessionService::GetDiscordSubsystem() const
 {
 	if (const UWorld* World = GetWorld())
 	{
-		if (const ULocalPlayer* LP = World->GetGameInstance()->GetFirstGamePlayer())
+		if (const UGameInstance* GameInstance = World->GetGameInstance())
 		{
-			return LP->GetSubsystem<UDiscordLocalPlayerSubsystem>();
+			if (const ULocalPlayer* LP = GameInstance->GetFirstGamePlayer())
+			{
+				return LP->GetSubsystem<UDiscordLocalPlayerSubsystem>();
+			}
 		}
 	}
 	return nullptr;
@@ -428,6 +566,7 @@ void UMSFDiscordSessionService::HandleSubsystemLogin(const FMSFLoginResult& Resu
 	if (Result.bWasSuccessful && Result.ServiceUsed == EMSFServiceType::Discord)
 	{
 		BindDiscordCallbacks();
+		CheckAndProcessPendingInvite();
 	}
 }
 

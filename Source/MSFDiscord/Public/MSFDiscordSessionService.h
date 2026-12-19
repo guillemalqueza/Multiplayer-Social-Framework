@@ -27,7 +27,10 @@ public:
 	virtual void Shutdown() override;
 
 	virtual void CreateSession(const FMSFCreateSessionOptions& Options) override;
+	virtual void StartSession(FName SessionName) override;
+	virtual void EndSession(FName SessionName) override;
 	virtual void DestroySession(FName SessionName) override;
+	virtual void FindSessions(const FMSFFindSessionsOptions& Options) override;
 	virtual void JoinSession(const FMSFJoinSessionOptions& Options) override;
 	virtual void LeaveSession(FName SessionName) override;
 
@@ -45,12 +48,32 @@ public:
 	 */
 	void UnbindDiscordCallbacks();
 
+	/**
+	 * @brief Returns the Discord lobby this service created or joined.
+	 * @return The lobby ID, or 0 if the player is not in a lobby.
+	 */
+	uint64 GetActiveLobbyId() const { return ActiveLobbyId; }
+
+	/**
+	 * @brief Finds the Discord session service created by the same MSF subsystem as another service.
+	 * Lets the voice, chat and presence services use the lobby of the session service.
+	 * @param SiblingService Any MSF service.
+	 * @return The session service, or nullptr if there is none.
+	 */
+	static UMSFDiscordSessionService* FindFromSibling(const UObject* SiblingService);
+
+	/**
+	 * @brief Returns the active Discord lobby of the session service next to SiblingService.
+	 * @return The lobby ID, or 0 if there is no session service or no lobby.
+	 */
+	static uint64 GetActiveLobbyIdFromSibling(const UObject* SiblingService);
+
 private:
 	/// Retrieves the Discord local player subsystem.
 	UDiscordLocalPlayerSubsystem* GetDiscordSubsystem() const;
 
 	/// Internal helper to leave or destroy the current Discord lobby.
-	void LeaveLobbyInternal(FOnMSFSessionComplete& Delegate, const TCHAR* ActionName) const;
+	void LeaveLobbyInternal(bool bIsDestroy);
 
 	/// Callback triggered when a Discord activity invite is received.
 	UFUNCTION()
@@ -60,8 +83,8 @@ private:
 	UFUNCTION()
 	void OnDiscordActivityJoin(FString Secret);
 
-	/// Helper to join a lobby using its secret key.
-	void JoinLobbyWithSecret(FString Secret);
+	/// Requests a join to the lobby identified by its secret key, notifying the framework.
+	void JoinLobbyWithSecret(const FString& Secret);
 
 	/// Checks and processes any pending Discord invites.
 	void CheckAndProcessPendingInvite();
@@ -89,6 +112,12 @@ private:
 	/// The secret string for a pending join request.
 	FString PendingJoinSecret;
 
+	/// Join secret of the join in progress, so a second request for the same lobby is ignored.
+	FString InFlightJoinSecret;
+
 	/// Cached maximum capacity of the active session.
 	int32 CachedMaxPlayers = 4;
+
+	/// Discord lobby created or joined by this service (0 if none). Shared with voice, chat and presence.
+	uint64 ActiveLobbyId = 0;
 };
