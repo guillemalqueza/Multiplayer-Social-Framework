@@ -8,7 +8,6 @@
 #include "MSFTypes.h"
 #include "OnlineSubsystem.h"
 #include "OnlineSubsystemUtils.h"
-#include "Interfaces/OnlinePresenceInterface.h"
 #include "Engine/World.h"
 #include "TimerManager.h"
 
@@ -25,12 +24,8 @@ void UMSFEOSFriendsService::Initialize()
 
 void UMSFEOSFriendsService::Shutdown()
 {
-	IOnlineFriendsPtr FriendsInterface = GetOnlineFriendsInterface();
-	if (FriendsInterface.IsValid() && FriendsChangeDelegateHandle.IsValid())
-	{
-		FriendsInterface->ClearOnFriendsChangeDelegate_Handle(0, FriendsChangeDelegateHandle);
-		FriendsChangeDelegateHandle.Reset();
-	}
+	UnbindEOSCallbacks(0);
+	bFriendsListUpdatePending = false;
 
 	Super::Shutdown();
 	UE_LOG(LogMSFEOS, Log, TEXT("MSFEOSFriendsService: Shutdown"));
@@ -48,6 +43,12 @@ void UMSFEOSFriendsService::BindEOSCallbacks(int32 LocalUserNum)
 		FOnFriendsChangeDelegate::CreateUObject(this, &UMSFEOSFriendsService::OnFriendsChangeReceived, LocalUserNum)
 	);
 
+	if (const IOnlinePresencePtr PresenceInterface = GetOnlinePresenceInterface())
+	{
+		PresenceReceivedDelegateHandle = PresenceInterface->AddOnPresenceReceivedDelegate_Handle(
+			FOnPresenceReceivedDelegate::CreateUObject(this, &UMSFEOSFriendsService::OnPresenceReceived));
+	}
+
 	QueryFriendsList(LocalUserNum, FOnQueryFriendsComplete());
 }
 
@@ -59,6 +60,13 @@ void UMSFEOSFriendsService::UnbindEOSCallbacks(int32 LocalUserNum)
 		FriendsInterface->ClearOnFriendsChangeDelegate_Handle(LocalUserNum, FriendsChangeDelegateHandle);
 		FriendsChangeDelegateHandle.Reset();
 		UE_LOG(LogMSFEOS, Log, TEXT("MSFEOSFriendsService: Unbound EOS OSS delegates for LocalUser: %d"), LocalUserNum);
+	}
+
+	const IOnlinePresencePtr PresenceInterface = GetOnlinePresenceInterface();
+	if (PresenceInterface.IsValid() && PresenceReceivedDelegateHandle.IsValid())
+	{
+		PresenceInterface->ClearOnPresenceReceivedDelegate_Handle(PresenceReceivedDelegateHandle);
+		PresenceReceivedDelegateHandle.Reset();
 	}
 }
 
@@ -75,31 +83,7 @@ void UMSFEOSFriendsService::UnbindEOSCallbacks(const FMSFLogoutResult& Result)
 	if (Result.bWasSuccessful && Result.ServiceUsed == EMSFServiceType::EOS)
 	{
 		UnbindEOSCallbacks(Result.LocalUserNum);
-	}
-}
-
-void UMSFEOSFriendsService::OnReadFriendsListComplete(int32 LocalUserNum, bool bWasSuccessful, const FString& ListName,
-		const FString& ErrorStr)
-{
-	if (bWasSuccessful)
-	{
-		UE_LOG(LogMSFEOS, Log, TEXT("MSFEOSFriendsService: OSS Friends list read successfully for LocalUser: %d"),
-		       LocalUserNum);
-
-		if (UWorld* World = GetWorld())
-		{
-			World->GetTimerManager().SetTimerForNextTick([WeakThis = TWeakObjectPtr<UMSFEOSFriendsService>(this)]()
-			{
-				if (WeakThis.IsValid() && WeakThis->OnFriendsListUpdatedDelegate.IsBound())
-				{
-					WeakThis->OnFriendsListUpdatedDelegate.Broadcast(EMSFServiceType::EOS);
-				}
-			});
-		}
-	}
-	else
-	{
-		UE_LOG(LogMSFEOS, Error, TEXT("MSFEOSFriendsService: Failed to read OSS friends list. Error: %s"), *ErrorStr);
+		NotifyFriendsListUpdated();
 	}
 }
 
@@ -109,15 +93,44 @@ void UMSFEOSFriendsService::OnFriendsChangeReceived(int32 LocalUserNum)
 	       TEXT("MSFEOSFriendsService: Real-time friend change notification received from EOS OSS for LocalUser: %d"),
 	       LocalUserNum);
 
-	if (UWorld* World = GetWorld())
+	NotifyFriendsListUpdated();
+}
+
+void UMSFEOSFriendsService::OnPresenceReceived(const FUniqueNetId& UserId, const TSharedRef<FOnlineUserPresence>& Presence)
+{
+	UE_LOG(LogMSFEOS, Verbose, TEXT("MSFEOSFriendsService: Presence of %s changed to %s"), *UserId.ToDebugString(),
+	       EOnlinePresenceState::ToString(Presence->Status.State));
+
+	NotifyFriendsListUpdated();
+}
+
+void UMSFEOSFriendsService::NotifyFriendsListUpdated()
+{
+	if (bFriendsListUpdatePending)
 	{
-		World->GetTimerManager().SetTimerForNextTick([WeakThis = TWeakObjectPtr<UMSFEOSFriendsService>(this)]()
+		return;
+	}
+
+	bFriendsListUpdatePending = true;
+	RunOnNextTick([WeakThis = TWeakObjectPtr<UMSFEOSFriendsService>(this)]()
+	{
+		if (WeakThis.IsValid() && WeakThis->bFriendsListUpdatePending)
 		{
-			if (WeakThis.IsValid() && WeakThis->OnFriendsListUpdatedDelegate.IsBound())
-			{
-				WeakThis->OnFriendsListUpdatedDelegate.Broadcast(EMSFServiceType::EOS);
-			}
-		});
+			WeakThis->bFriendsListUpdatePending = false;
+			WeakThis->OnFriendsListUpdatedDelegate.Broadcast(EMSFServiceType::EOS);
+		}
+	});
+}
+
+void UMSFEOSFriendsService::RunOnNextTick(TFunction<void()> Action) const
+{
+	if (const UWorld* World = GetWorld())
+	{
+		World->GetTimerManager().SetTimerForNextTick(MoveTemp(Action));
+	}
+	else
+	{
+		Action();
 	}
 }
 
@@ -142,34 +155,29 @@ void UMSFEOSFriendsService::QueryFriendsList(int32 LocalUserNum, const FOnQueryF
 			[WeakThis = TWeakObjectPtr<UMSFEOSFriendsService>(this), OnComplete](int32 InLocalUserNum, bool bWasSuccessful, const FString& InListName,
 							   const FString& ErrorStr)
 			{
-				if (UWorld* World = WeakThis.IsValid() ? WeakThis->GetWorld() : nullptr)
+				if (!WeakThis.IsValid())
 				{
-					World->GetTimerManager().SetTimerForNextTick([WeakThis, OnComplete, InLocalUserNum, bWasSuccessful, ErrorStr]()
-					{
-						if (WeakThis.IsValid())
-						{
-							if (bWasSuccessful)
-							{
-								UE_LOG(LogMSFEOS, Log,
-									   TEXT("MSFEOSFriendsService: Async QueryFriendsList completed successfully for LocalUser: %d"
-									   ), InLocalUserNum);
-
-								if (WeakThis->OnFriendsListUpdatedDelegate.IsBound())
-								{
-									WeakThis->OnFriendsListUpdatedDelegate.Broadcast(EMSFServiceType::EOS);
-								}
-							}
-							else
-							{
-								UE_LOG(LogMSFEOS, Error,
-									   TEXT("MSFEOSFriendsService: Async QueryFriendsList failed for LocalUser: %d. Error: %s"),
-									   InLocalUserNum, *ErrorStr);
-							}
-						}
-
-						OnComplete.ExecuteIfBound(InLocalUserNum, bWasSuccessful, ErrorStr);
-					});
+					return;
 				}
+
+				if (bWasSuccessful)
+				{
+					UE_LOG(LogMSFEOS, Log,
+					       TEXT("MSFEOSFriendsService: Async QueryFriendsList completed successfully for LocalUser: %d"),
+					       InLocalUserNum);
+					WeakThis->NotifyFriendsListUpdated();
+				}
+				else
+				{
+					UE_LOG(LogMSFEOS, Error,
+					       TEXT("MSFEOSFriendsService: Async QueryFriendsList failed for LocalUser: %d. Error: %s"),
+					       InLocalUserNum, *ErrorStr);
+				}
+
+				WeakThis->RunOnNextTick([OnComplete, InLocalUserNum, bWasSuccessful, ErrorStr]()
+				{
+					OnComplete.ExecuteIfBound(InLocalUserNum, bWasSuccessful, ErrorStr);
+				});
 			})
 	);
 }
@@ -210,7 +218,7 @@ TArray<FMSFFriendInfo> UMSFEOSFriendsService::GetFriendsList(int32 LocalUserNum)
 			break;
 		}
 
-		if (FriendRef->GetPresence().bIsPlayingThisGame)
+		if (Info.Status != EMSFFriendStatus::Offline && FriendRef->GetPresence().bIsPlayingThisGame)
 		{
 			Info.Status = EMSFFriendStatus::PlayingThisGame;
 		}
@@ -245,18 +253,10 @@ TArray<FMSFFriendInfo> UMSFEOSFriendsService::GetFriendsList(int32 LocalUserNum)
 
 FUniqueNetIdPtr UMSFEOSFriendsService::ParseEOSId(const FMSFUserId& UserId) const
 {
-	FString IdStr = UserId.InternalId;
-
-	FString Prefix = FString::Printf(TEXT("%d:"), static_cast<int32>(EMSFServiceType::EOS));
-	if (IdStr.StartsWith(Prefix))
-	{
-		IdStr = IdStr.Mid(Prefix.Len());
-	}
-
 	IOnlineSubsystem* Subsystem = Online::GetSubsystem(GetWorld(), TEXT("EOS"));
 	if (Subsystem && Subsystem->GetIdentityInterface())
 	{
-		return Subsystem->GetIdentityInterface()->CreateUniquePlayerId(IdStr);
+		return Subsystem->GetIdentityInterface()->CreateUniquePlayerId(UserId.GetPlatformId());
 	}
 
 	return nullptr;
@@ -279,16 +279,18 @@ void UMSFEOSFriendsService::SendFriendRequest(int32 LocalUserNum, const FMSFUser
 		return;
 	}
 
-	bool bStarted = FriendsInterface->SendInvite(LocalUserNum, *TargetNetId, TEXT("Default"),
+	const TSharedRef<bool> bAnswered = MakeShared<bool>(false);
+	const bool bStarted = FriendsInterface->SendInvite(LocalUserNum, *TargetNetId, TEXT("Default"),
 		FOnSendInviteComplete::CreateLambda(
-			[OnComplete](int32 InLocalUserNum, bool bWasSuccessful, const FUniqueNetId& FriendId,
+			[OnComplete, bAnswered](int32 InLocalUserNum, bool bWasSuccessful, const FUniqueNetId& FriendId,
 			             const FString& InListName, const FString& ErrorStr)
 			{
+				*bAnswered = true;
 				OnComplete.ExecuteIfBound(bWasSuccessful, ErrorStr);
 			})
 	);
 
-	if (!bStarted)
+	if (!bStarted && !*bAnswered)
 	{
 		OnComplete.ExecuteIfBound(false, TEXT("Failed to start SendInvite task."));
 	}
@@ -311,16 +313,18 @@ void UMSFEOSFriendsService::AcceptFriendRequest(int32 LocalUserNum, const FMSFUs
 		return;
 	}
 
-	bool bStarted = FriendsInterface->AcceptInvite(LocalUserNum, *TargetNetId, TEXT("Default"),
+	const TSharedRef<bool> bAnswered = MakeShared<bool>(false);
+	const bool bStarted = FriendsInterface->AcceptInvite(LocalUserNum, *TargetNetId, TEXT("Default"),
 		FOnAcceptInviteComplete::CreateLambda(
-			[OnComplete](int32 InLocalUserNum, bool bWasSuccessful, const FUniqueNetId& FriendId,
+			[OnComplete, bAnswered](int32 InLocalUserNum, bool bWasSuccessful, const FUniqueNetId& FriendId,
 			             const FString& InListName, const FString& ErrorStr)
 			{
+				*bAnswered = true;
 				OnComplete.ExecuteIfBound(bWasSuccessful, ErrorStr);
 			})
 	);
 
-	if (!bStarted)
+	if (!bStarted && !*bAnswered)
 	{
 		OnComplete.ExecuteIfBound(false, TEXT("Failed to start AcceptInvite task."));
 	}
@@ -343,44 +347,17 @@ void UMSFEOSFriendsService::RejectFriendRequest(int32 LocalUserNum, const FMSFUs
 		return;
 	}
 
-	TSharedPtr<FDelegateHandle> DelegateHandle = MakeShared<FDelegateHandle>();
-	*DelegateHandle = FriendsInterface->AddOnRejectInviteCompleteDelegate_Handle(LocalUserNum,
-		FOnRejectInviteCompleteDelegate::CreateLambda(
-			[WeakThis = TWeakObjectPtr<UMSFEOSFriendsService>(this), OnComplete, TargetNetId, FriendsInterface, DelegateHandle, LocalUserNum]
-		(int32 InLocalUserNum, bool bWasSuccessful, const FUniqueNetId& FriendId, const FString& InListName,
-		 const FString& ErrorStr)
-			{
-				if (FriendId == *TargetNetId)
-				{
-					if (bWasSuccessful)
-					{
-						UE_LOG(LogMSFEOS, Log, TEXT("MSFEOSFriendsService: Friend request from %s rejected successfully"),
-							*FriendId.ToString());
-					}
-					else
-					{
-						UE_LOG(LogMSFEOS, Error, TEXT("MSFEOSFriendsService: Failed to reject friend request: %s"),
-							*ErrorStr);
-					}
-
-					if (UWorld* World = WeakThis.IsValid() ? WeakThis->GetWorld() : nullptr)
-					{
-						World->GetTimerManager().SetTimerForNextTick(
-							[OnComplete, bWasSuccessful, ErrorStr, FriendsInterface, LocalUserNum, Handle = *DelegateHandle]() mutable
-						{
-							OnComplete.ExecuteIfBound(bWasSuccessful, ErrorStr);
-							FriendsInterface->ClearOnRejectInviteCompleteDelegate_Handle(LocalUserNum, Handle);
-						});
-					}
-				}
-			})
-	);
-
 	if (!FriendsInterface->RejectInvite(LocalUserNum, *TargetNetId, TEXT("Default")))
 	{
-		FriendsInterface->ClearOnRejectInviteCompleteDelegate_Handle(LocalUserNum, *DelegateHandle);
 		OnComplete.ExecuteIfBound(false, TEXT("Failed to start RejectInvite task."));
+		return;
 	}
+
+	UE_LOG(LogMSFEOS, Log, TEXT("MSFEOSFriendsService: Friend request rejection sent for %s"), *TargetNetId->ToString());
+	RunOnNextTick([OnComplete]()
+	{
+		OnComplete.ExecuteIfBound(true, FString());
+	});
 }
 
 void UMSFEOSFriendsService::RemoveFriend(int32 LocalUserNum, const FMSFUserId& TargetUserId,
@@ -419,13 +396,12 @@ void UMSFEOSFriendsService::RemoveFriend(int32 LocalUserNum, const FMSFUserId& T
 						UE_LOG(LogMSFEOS, Error, TEXT("MSFEOSFriendsService: Failed to remove friend: %s"), *ErrorStr);
 					}
 
-					if (UWorld* World = WeakThis.IsValid() ? WeakThis->GetWorld() : nullptr)
+					if (WeakThis.IsValid())
 					{
-						World->GetTimerManager().SetTimerForNextTick(
-							[OnComplete, bWasSuccessful, ErrorStr, FriendsInterface, LocalUserNum, Handle = *DelegateHandle]() mutable
+						WeakThis->RunOnNextTick([OnComplete, bWasSuccessful, ErrorStr, FriendsInterface, LocalUserNum, Handle = *DelegateHandle]() mutable
 						{
-							OnComplete.ExecuteIfBound(bWasSuccessful, ErrorStr);
 							FriendsInterface->ClearOnDeleteFriendCompleteDelegate_Handle(LocalUserNum, Handle);
+							OnComplete.ExecuteIfBound(bWasSuccessful, ErrorStr);
 						});
 					}
 				}
@@ -475,13 +451,12 @@ void UMSFEOSFriendsService::BlockUser(int32 LocalUserNum, const FMSFUserId& Targ
 						UE_LOG(LogMSFEOS, Error, TEXT("MSFEOSFriendsService: Failed to block user: %s"), *ErrorStr);
 					}
 
-					if (UWorld* World = WeakThis.IsValid() ? WeakThis->GetWorld() : nullptr)
+					if (WeakThis.IsValid())
 					{
-						World->GetTimerManager().SetTimerForNextTick(
-							[OnComplete, bWasSuccessful, ErrorStr, FriendsInterface, LocalUserNum, Handle = *DelegateHandle]() mutable
+						WeakThis->RunOnNextTick([OnComplete, bWasSuccessful, ErrorStr, FriendsInterface, LocalUserNum, Handle = *DelegateHandle]() mutable
 						{
-							OnComplete.ExecuteIfBound(bWasSuccessful, ErrorStr);
 							FriendsInterface->ClearOnBlockedPlayerCompleteDelegate_Handle(LocalUserNum, Handle);
+							OnComplete.ExecuteIfBound(bWasSuccessful, ErrorStr);
 						});
 					}
 				}
@@ -531,13 +506,12 @@ void UMSFEOSFriendsService::UnblockUser(int32 LocalUserNum, const FMSFUserId& Ta
 						UE_LOG(LogMSFEOS, Error, TEXT("MSFEOSFriendsService: Failed to unblock user: %s"), *ErrorStr);
 					}
 
-					if (UWorld* World = WeakThis.IsValid() ? WeakThis->GetWorld() : nullptr)
+					if (WeakThis.IsValid())
 					{
-						World->GetTimerManager().SetTimerForNextTick(
-							[OnComplete, bWasSuccessful, ErrorStr, FriendsInterface, LocalUserNum, Handle = *DelegateHandle]() mutable
+						WeakThis->RunOnNextTick([OnComplete, bWasSuccessful, ErrorStr, FriendsInterface, LocalUserNum, Handle = *DelegateHandle]() mutable
 						{
-							OnComplete.ExecuteIfBound(bWasSuccessful, ErrorStr);
 							FriendsInterface->ClearOnUnblockedPlayerCompleteDelegate_Handle(LocalUserNum, Handle);
+							OnComplete.ExecuteIfBound(bWasSuccessful, ErrorStr);
 						});
 					}
 				}
@@ -559,4 +533,10 @@ IOnlineFriendsPtr UMSFEOSFriendsService::GetOnlineFriendsInterface() const
 		return Subsystem->GetFriendsInterface();
 	}
 	return nullptr;
+}
+
+IOnlinePresencePtr UMSFEOSFriendsService::GetOnlinePresenceInterface() const
+{
+	const IOnlineSubsystem* Subsystem = Online::GetSubsystem(GetWorld(), TEXT("EOS"));
+	return Subsystem ? Subsystem->GetPresenceInterface() : nullptr;
 }
