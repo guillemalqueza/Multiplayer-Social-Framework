@@ -2,6 +2,7 @@
 
 #include "MSFEOSAuthenticationService.h"
 #include "OnlineSubsystem.h"
+#include "MSFEOSSessionService.h"
 #include "MSFLog.h"
 #include "OnlineSubsystemUtils.h"
 
@@ -12,6 +13,15 @@ void UMSFEOSAuthenticationService::Initialize()
 
 void UMSFEOSAuthenticationService::Shutdown()
 {
+	if (const IOnlineIdentityPtr IdentityInterface = GetEOSIdentity())
+	{
+		IdentityInterface->ClearOnLoginCompleteDelegate_Handle(LocalUserIndex, LoginDelegateHandle);
+		IdentityInterface->ClearOnLogoutCompleteDelegate_Handle(LocalUserIndex, LogoutDelegateHandle);
+	}
+	UnbindLoginStatusChanged();
+	bPendingLogin = false;
+	bPendingLogout = false;
+
 	Super::Shutdown();
 	UE_LOG(LogMSFEOS, Log, TEXT("MSFEOSAuthenticationService: Shutdown"));
 }
@@ -60,6 +70,7 @@ void UMSFEOSAuthenticationService::Login(const FMSFLoginOptions& Options)
 		}
 		
 		bIsLoggedIn = true;
+		BindLoginStatusChanged(IdentityInterface);
 		FMSFLoginResult SuccessResult;
 		SuccessResult.bWasSuccessful = true;
 		SuccessResult.LocalUserNum = LocalUserIndex;
@@ -104,6 +115,7 @@ void UMSFEOSAuthenticationService::OnEOSLoginComplete(int32 LocalUserNum, bool b
 		CurrentUser.UserId = FMSFUserId(EMSFServiceType::EOS, UserId.ToString());
 		CurrentUser.DisplayName = IdentityInterface->GetPlayerNickname(LocalUserNum);
 		Result.UserInfo = CurrentUser;
+		BindLoginStatusChanged(IdentityInterface);
 		if (TSharedPtr<FUserOnlineAccount> UserAccount = IdentityInterface->GetUserAccount(UserId))
 		{
 			Result.AuthToken = UserAccount->GetAccessToken();
@@ -144,16 +156,29 @@ void UMSFEOSAuthenticationService::Logout()
 
 	bPendingLogout = true;
 
-	IOnlineIdentityPtr IdentityInterface = GetEOSIdentity();
+	UMSFEOSSessionService* SessionService = UMSFEOSSessionService::FindFromSibling(this);
+	if (!SessionService)
+	{
+		StartEOSLogout();
+		return;
+	}
+
+	SessionService->LeaveBeforeLogout([WeakThis = TWeakObjectPtr<UMSFEOSAuthenticationService>(this)]()
+	{
+		if (UMSFEOSAuthenticationService* This = WeakThis.Get())
+		{
+			This->StartEOSLogout();
+		}
+	});
+}
+
+void UMSFEOSAuthenticationService::StartEOSLogout()
+{
+	const IOnlineIdentityPtr IdentityInterface = GetEOSIdentity();
 	if (!IdentityInterface.IsValid())
 	{
 		UE_LOG(LogMSFEOS, Error, TEXT("MSFEOSAuthenticationService: Identity interface not available"));
-
-		FMSFLogoutResult FailResult;
-		FailResult.bWasSuccessful = false;
-		FailResult.LocalUserNum = LocalUserIndex;
-		FailResult.ServiceUsed = EMSFServiceType::EOS;
-		OnLogoutCompleteDelegate.Broadcast(FailResult);
+		OnEOSLogoutComplete(LocalUserIndex, false);
 		return;
 	}
 
@@ -179,6 +204,7 @@ void UMSFEOSAuthenticationService::OnEOSLogoutComplete(int32 LocalUserNum, bool 
 	{
 		bIsLoggedIn = false;
 		CurrentUser = FMSFUserInfo();
+		UnbindLoginStatusChanged();
 	}
 
 	UE_LOG(LogMSFEOS, Log, TEXT("MSFEOSAuthenticationService: Logout %s"),
@@ -189,5 +215,52 @@ void UMSFEOSAuthenticationService::OnEOSLogoutComplete(int32 LocalUserNum, bool 
 	LogoutResult.LocalUserNum = LocalUserNum;
 	LogoutResult.ServiceUsed = EMSFServiceType::EOS;
 
+	OnLogoutCompleteDelegate.Broadcast(LogoutResult);
+}
+
+void UMSFEOSAuthenticationService::BindLoginStatusChanged(const IOnlineIdentityPtr& IdentityInterface)
+{
+	if (!IdentityInterface.IsValid() || LoginStatusChangedHandle.IsValid())
+	{
+		return;
+	}
+
+	LoginStatusChangedHandle = IdentityInterface->AddOnLoginStatusChangedDelegate_Handle(
+		LocalUserIndex,
+		FOnLoginStatusChangedDelegate::CreateUObject(this, &UMSFEOSAuthenticationService::OnEOSLoginStatusChanged));
+}
+
+void UMSFEOSAuthenticationService::UnbindLoginStatusChanged()
+{
+	if (!LoginStatusChangedHandle.IsValid())
+	{
+		return;
+	}
+
+	if (const IOnlineIdentityPtr IdentityInterface = GetEOSIdentity())
+	{
+		IdentityInterface->ClearOnLoginStatusChangedDelegate_Handle(LocalUserIndex, LoginStatusChangedHandle);
+	}
+	LoginStatusChangedHandle.Reset();
+}
+
+void UMSFEOSAuthenticationService::OnEOSLoginStatusChanged(int32 LocalUserNum, ELoginStatus::Type OldStatus,
+                                                           ELoginStatus::Type NewStatus, const FUniqueNetId& NewId)
+{
+	if (NewStatus != ELoginStatus::NotLoggedIn || !bIsLoggedIn || bPendingLogout)
+	{
+		return;
+	}
+
+	UE_LOG(LogMSFEOS, Warning, TEXT("MSFEOSAuthenticationService: EOS session lost, user is no longer logged in"));
+
+	bIsLoggedIn = false;
+	CurrentUser = FMSFUserInfo();
+	UnbindLoginStatusChanged();
+
+	FMSFLogoutResult LogoutResult;
+	LogoutResult.bWasSuccessful = true;
+	LogoutResult.LocalUserNum = LocalUserNum;
+	LogoutResult.ServiceUsed = EMSFServiceType::EOS;
 	OnLogoutCompleteDelegate.Broadcast(LogoutResult);
 }
