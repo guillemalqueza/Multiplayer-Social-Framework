@@ -46,6 +46,7 @@ public:
 	virtual float GetParticipantVolume(const FString& UserId) const override;
 	virtual void SetParticipantMuted(const FString& UserId, bool bMuted) override;
 	virtual bool IsParticipantMuted(const FString& UserId) const override;
+	virtual FString GetParticipantDisplayName(const FString& UserId) const override;
 	//~ End IMSFVoiceInterface
  
 private:
@@ -56,6 +57,26 @@ private:
 	UFUNCTION()
 	void OnAndroidMicrophonePermissionGranted(const TArray<FString>& Permissions, const TArray<bool>& GrantResults);
 	
+	/// Clears the in-voice, mute, deafen and lobby state after the call ends or drops.
+	void ResetVoiceState();
+
+	/**
+	 * @brief Broadcasts a joined event for every call participant not announced yet.
+	 *
+	 * The SDK participant callback only reports users who join after the local user, so the users already
+	 * in the call when it connects are announced here.
+	 */
+	void AnnounceCurrentParticipants();
+
+	/// Broadcasts a participant change once per user and state, so callback and sync never duplicate entries.
+	void HandleParticipantChanged(uint64 UserId, bool bJoined);
+
+	/// Users already reported as joined in the current call.
+	TSet<uint64> AnnouncedParticipants;
+
 	/// ID of the currently active voice lobby.
 	FDiscordUniqueID ActiveLobbyId;
+
+	/// True once the current call has reported an active status.
+	bool bCallWasActive = false;
 };

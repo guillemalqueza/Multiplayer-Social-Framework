@@ -15,4 +15,5 @@ void UMSFSessionServiceBase::Shutdown()
 	OnSendInviteCompleteDelegate.Clear();
 	OnSessionInviteReceivedDelegate.Clear();
 	OnLobbyMembersChangedDelegate.Clear();
+	OnSessionMemberChangedDelegate.Clear();
 }

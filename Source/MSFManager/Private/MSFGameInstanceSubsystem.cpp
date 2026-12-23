@@ -13,6 +13,12 @@
 #include "Interfaces/MSFChatInterface.h"
 #include "Interfaces/MSFVoiceInterface.h"
 #include "Services/Base/MSFServiceBase.h"
+#include "Engine/Engine.h"
+#include "Engine/GameInstance.h"
+#include "Engine/NetDriver.h"
+#include "Engine/PendingNetGame.h"
+#include "Engine/World.h"
+#include "GameFramework/PlayerController.h"
 
 void UMSFGameInstanceSubsystem::Initialize(FSubsystemCollectionBase& Collection)
 {
@@ -23,11 +29,22 @@ void UMSFGameInstanceSubsystem::Initialize(FSubsystemCollectionBase& Collection)
 	ServiceRegistry = NewObject<UMSFServiceRegistry>(this);
 	
 	InitializeServices();
+
+	if (GEngine)
+	{
+		NetworkFailureHandle = GEngine->OnNetworkFailure().AddUObject(this, &UMSFGameInstanceSubsystem::HandleNetworkFailure);
+	}
 }
 
 void UMSFGameInstanceSubsystem::Deinitialize()
 {
 	UE_LOG(LogMSF, Log, TEXT("MSFGameInstanceSubsystem: Deinitialized"));
+
+	if (GEngine)
+	{
+		GEngine->OnNetworkFailure().Remove(NetworkFailureHandle);
+	}
+	NetworkFailureHandle.Reset();
 	
 	if (ServiceRegistry)
 	{
@@ -40,7 +57,7 @@ void UMSFGameInstanceSubsystem::Deinitialize()
 
 void UMSFGameInstanceSubsystem::Login(EMSFServiceType ServiceType, FMSFLoginOptions Options)
 {
-	UObject* ServiceObject = ServiceRegistry->GetService(ServiceType, EMSFServiceCategory::Authentication);
+	UObject* ServiceObject = GetServiceObject(ServiceType, EMSFServiceCategory::Authentication);
 	if (!ServiceObject)
 	{
 		UE_LOG(LogMSF, Warning, TEXT("MSFGameInstanceSubsystem: No authentication service registered for type %d"),
@@ -58,7 +75,7 @@ void UMSFGameInstanceSubsystem::Login(EMSFServiceType ServiceType, FMSFLoginOpti
 
 void UMSFGameInstanceSubsystem::Logout(EMSFServiceType ServiceType)
 {
-	UObject* ServiceObject = ServiceRegistry->GetService(ServiceType, EMSFServiceCategory::Authentication);
+	UObject* ServiceObject = GetServiceObject(ServiceType, EMSFServiceCategory::Authentication);
 	if (!ServiceObject)
 	{
 		UE_LOG(LogMSF, Warning, TEXT("MSFGameInstanceSubsystem: No authentication service registered for type %d"),
@@ -79,7 +96,7 @@ void UMSFGameInstanceSubsystem::Logout(EMSFServiceType ServiceType)
 
 bool UMSFGameInstanceSubsystem::IsLoggedIn(EMSFServiceType ServiceType)
 {
-	UObject* ServiceObject = ServiceRegistry->GetService(ServiceType, EMSFServiceCategory::Authentication);
+	UObject* ServiceObject = GetServiceObject(ServiceType, EMSFServiceCategory::Authentication);
 	if (!ServiceObject)
 	{
 		UE_LOG(LogMSF, Warning, TEXT("MSFGameInstanceSubsystem: No authentication service registered for type %d"),
@@ -89,6 +106,40 @@ bool UMSFGameInstanceSubsystem::IsLoggedIn(EMSFServiceType ServiceType)
 
 	IMSFAuthenticationInterface* Service = Cast<IMSFAuthenticationInterface>(ServiceObject);
 	return Service && Service->IsLoggedIn();
+}
+
+UObject* UMSFGameInstanceSubsystem::GetServiceObject(EMSFServiceType Type, EMSFServiceCategory Category) const
+{
+	if (!ServiceRegistry)
+	{
+		return nullptr;
+	}
+
+	UObject* ServiceObject = ServiceRegistry->GetService(Type, Category);
+	if (!ServiceObject)
+	{
+		return nullptr;
+	}
+
+	UClass* RequiredInterface = nullptr;
+	switch (Category)
+	{
+	case EMSFServiceCategory::Authentication: RequiredInterface = UMSFAuthenticationInterface::StaticClass(); break;
+	case EMSFServiceCategory::Session: RequiredInterface = UMSFSessionInterface::StaticClass(); break;
+	case EMSFServiceCategory::Presence: RequiredInterface = UMSFPresenceInterface::StaticClass(); break;
+	case EMSFServiceCategory::Friends: RequiredInterface = UMSFFriendsInterface::StaticClass(); break;
+	case EMSFServiceCategory::Chat: RequiredInterface = UMSFChatInterface::StaticClass(); break;
+	case EMSFServiceCategory::Voice: RequiredInterface = UMSFVoiceInterface::StaticClass(); break;
+	default: break;
+	}
+
+	if (RequiredInterface && !ServiceObject->GetClass()->ImplementsInterface(RequiredInterface))
+	{
+		UE_LOG(LogMSF, Error, TEXT("MSFGameInstanceSubsystem: Service %s does not implement %s"),
+		       *ServiceObject->GetClass()->GetName(), *RequiredInterface->GetName());
+		return nullptr;
+	}
+	return ServiceObject;
 }
 
 void UMSFGameInstanceSubsystem::InitializeServices()
@@ -136,8 +187,16 @@ void UMSFGameInstanceSubsystem::InitializeServices()
 
 				if (auto* SessionService = Cast<IMSFSessionInterface>(Obj)) 
 				{
-					SessionService->GetOnJoinSessionRequestedDelegate().AddUObject(this, &UMSFGameInstanceSubsystem::JoinSessionFromOverlay);
+					SessionService->GetOnJoinSessionRequestedDelegate().AddUObject(
+						this, &UMSFGameInstanceSubsystem::JoinSessionFromOverlay, Type);
 					SessionService->GetOnSessionInviteReceivedDelegate().AddUObject(this, &UMSFGameInstanceSubsystem::HandleSessionInviteReceived);
+					SessionService->GetOnSessionMemberChangedDelegate().AddUObject(
+						this, &UMSFGameInstanceSubsystem::HandleSessionMemberChanged, Type);
+					SessionService->GetOnLobbyMembersChangedDelegate().AddUObject(
+						this, &UMSFGameInstanceSubsystem::HandleSessionMemberCountChanged, Type);
+
+					SessionService->GetOnLeaveSessionCompleteDelegate().AddUObject(
+						this, &UMSFGameInstanceSubsystem::HandleLeaveSessionComplete);
 				}
 				else if (auto* FriendsService = Cast<IMSFFriendsInterface>(Obj)) 
 				{
@@ -149,6 +208,31 @@ void UMSFGameInstanceSubsystem::InitializeServices()
 					ChatService->GetOnMessageUpdatedDelegate().AddUObject(this, &UMSFGameInstanceSubsystem::HandleChatMessageUpdated);
 					ChatService->GetOnMessageDeletedDelegate().AddUObject(this, &UMSFGameInstanceSubsystem::HandleChatMessageDeleted);
 					ChatService->GetOnHistoryReceivedDelegate().AddUObject(this, &UMSFGameInstanceSubsystem::HandleChatHistoryReceived);
+				}
+				else if (auto* VoiceService = Cast<IMSFVoiceInterface>(Obj))
+				{
+					VoiceService->GetOnVoiceCallStatusChangedDelegate().RemoveAll(this);
+					VoiceService->GetOnVoiceCallStatusChangedDelegate().AddUObject(
+						this, &UMSFGameInstanceSubsystem::HandleVoiceCallStatusChanged);
+
+					VoiceService->GetOnVoiceParticipantChangedDelegate().RemoveAll(this);
+					VoiceService->GetOnVoiceParticipantChangedDelegate().AddUObject(
+						this, &UMSFGameInstanceSubsystem::HandleVoiceParticipantChanged);
+
+					VoiceService->GetOnVoiceSpeakingStatusChangedDelegate().RemoveAll(this);
+					VoiceService->GetOnVoiceSpeakingStatusChangedDelegate().AddUObject(
+						this, &UMSFGameInstanceSubsystem::HandleVoiceSpeakingStatusChanged);
+
+					VoiceService->GetOnVoiceStateChangedDelegate().RemoveAll(this);
+					VoiceService->GetOnVoiceStateChangedDelegate().AddUObject(this, &UMSFGameInstanceSubsystem::HandleVoiceStateChanged);
+
+					VoiceService->GetOnInputDevicesRetrievedDelegate().RemoveAll(this);
+					VoiceService->GetOnInputDevicesRetrievedDelegate().AddUObject(
+						this, &UMSFGameInstanceSubsystem::HandleInputDevicesRetrieved);
+
+					VoiceService->GetOnOutputDevicesRetrievedDelegate().RemoveAll(this);
+					VoiceService->GetOnOutputDevicesRetrievedDelegate().AddUObject(
+						this, &UMSFGameInstanceSubsystem::HandleOutputDevicesRetrieved);
 				}
 			}
 		}
@@ -177,7 +261,7 @@ void UMSFGameInstanceSubsystem::HandleLogoutComplete(const FMSFLogoutResult& Res
 void UMSFGameInstanceSubsystem::WithSessionService(EMSFServiceType ServiceType, FOnMSFSessionCompleteDynamic& OutDelegate,
 	TFunction<void(IMSFSessionInterface*)> Action)
 {
-	UObject* ServiceObject = ServiceRegistry->GetService(ServiceType, EMSFServiceCategory::Session);
+	UObject* ServiceObject = GetServiceObject(ServiceType, EMSFServiceCategory::Session);
 	if (!ServiceObject)
 	{
 		UE_LOG(LogMSF, Warning, TEXT("MSFGameInstanceSubsystem: No session service registered for type %d"),
@@ -236,7 +320,7 @@ void UMSFGameInstanceSubsystem::DestroySession(EMSFServiceType ServiceType, FNam
 
 void UMSFGameInstanceSubsystem::FindSessions(EMSFServiceType ServiceType, FMSFFindSessionsOptions Options)
 {
-	UObject* ServiceObject = ServiceRegistry->GetService(ServiceType, EMSFServiceCategory::Session);
+	UObject* ServiceObject = GetServiceObject(ServiceType, EMSFServiceCategory::Session);
 	if (!ServiceObject)
 	{
 		UE_LOG(LogMSF, Warning, TEXT("MSFGameInstanceSubsystem: No session service registered for type %d"),
@@ -260,6 +344,7 @@ void UMSFGameInstanceSubsystem::JoinSession(EMSFServiceType ServiceType, FMSFJoi
 		Service->GetOnJoinSessionCompleteDelegate().RemoveAll(this);
 		Service->GetOnJoinSessionCompleteDelegate().AddUObject(
 			this, &UMSFGameInstanceSubsystem::HandleJoinSessionComplete);
+		LastJoinedSessionName = Options.SessionName;
 		Service->JoinSession(Options);
 	});
 }
@@ -277,7 +362,7 @@ void UMSFGameInstanceSubsystem::LeaveSession(EMSFServiceType ServiceType, FName 
 
 void UMSFGameInstanceSubsystem::SendInvite(EMSFServiceType ServiceType, FName SessionName, FString FriendUserId)
 {
-	UObject* ServiceObject = ServiceRegistry->GetService(ServiceType, EMSFServiceCategory::Session);
+	UObject* ServiceObject = GetServiceObject(ServiceType, EMSFServiceCategory::Session);
 	if (!ServiceObject)
 	{
 		UE_LOG(LogMSF, Warning, TEXT("MSFGameInstanceSubsystem: No session service registered for type %d"),
@@ -296,7 +381,7 @@ void UMSFGameInstanceSubsystem::SendInvite(EMSFServiceType ServiceType, FName Se
 
 void UMSFGameInstanceSubsystem::AcceptInvite(EMSFServiceType ServiceType, const FMSFSessionInvite& Invite)
 {
-	UObject* ServiceObject = ServiceRegistry->GetService(ServiceType, EMSFServiceCategory::Session);
+	UObject* ServiceObject = GetServiceObject(ServiceType, EMSFServiceCategory::Session);
 	if (!ServiceObject)
 	{
 		UE_LOG(LogMSF, Warning, TEXT("MSFGameInstanceSubsystem: No session service registered for type %d"),
@@ -310,12 +395,13 @@ void UMSFGameInstanceSubsystem::AcceptInvite(EMSFServiceType ServiceType, const 
 	Service->GetOnJoinSessionCompleteDelegate().RemoveAll(this);
 	Service->GetOnJoinSessionCompleteDelegate().AddUObject(
 		this, &UMSFGameInstanceSubsystem::HandleJoinSessionComplete);
+	LastJoinedSessionName = NAME_GameSession;
 	Service->AcceptInvite(Invite);
 }
 
 void UMSFGameInstanceSubsystem::UpdatePresence(EMSFServiceType ServiceType, FMSFPresenceOptions Options)
 {
-	UObject* ServiceObject = ServiceRegistry->GetService(ServiceType, EMSFServiceCategory::Presence);
+	UObject* ServiceObject = GetServiceObject(ServiceType, EMSFServiceCategory::Presence);
 	if (!ServiceObject)
 	{
 		UE_LOG(LogMSF, Warning, TEXT("MSFGameInstanceSubsystem: No presence service registered for type %d"),
@@ -339,7 +425,7 @@ void UMSFGameInstanceSubsystem::UpdatePresence(EMSFServiceType ServiceType, FMSF
 
 void UMSFGameInstanceSubsystem::ClearPresence(EMSFServiceType ServiceType)
 {
-	UObject* ServiceObject = ServiceRegistry->GetService(ServiceType, EMSFServiceCategory::Presence);
+	UObject* ServiceObject = GetServiceObject(ServiceType, EMSFServiceCategory::Presence);
 	if (!ServiceObject)
 	{
 		UE_LOG(LogMSF, Warning, TEXT("MSFGameInstanceSubsystem: No presence service registered for type %d"),
@@ -358,7 +444,7 @@ void UMSFGameInstanceSubsystem::ClearPresence(EMSFServiceType ServiceType)
 
 void UMSFGameInstanceSubsystem::JoinVoice(EMSFServiceType ServiceType, FMSFVoiceOptions Options)
 {
-    UObject* ServiceObject = ServiceRegistry->GetService(ServiceType, EMSFServiceCategory::Voice);
+    UObject* ServiceObject = GetServiceObject(ServiceType, EMSFServiceCategory::Voice);
     if (!ServiceObject)
     {
         UE_LOG(LogMSF, Warning, TEXT("MSFGameInstanceSubsystem: No voice service registered for type %d"),
@@ -373,35 +459,12 @@ void UMSFGameInstanceSubsystem::JoinVoice(EMSFServiceType ServiceType, FMSFVoice
     Service->GetOnJoinVoiceCompleteDelegate().AddUObject(
         this, &UMSFGameInstanceSubsystem::HandleJoinVoiceComplete);
 
-	Service->GetOnVoiceCallStatusChangedDelegate().RemoveAll(this);
-	Service->GetOnVoiceCallStatusChangedDelegate().AddUObject(
-		this, &UMSFGameInstanceSubsystem::HandleVoiceCallStatusChanged);
-
-	Service->GetOnVoiceParticipantChangedDelegate().RemoveAll(this);
-	Service->GetOnVoiceParticipantChangedDelegate().AddUObject(
-		this, &UMSFGameInstanceSubsystem::HandleVoiceParticipantChanged);
-
-	Service->GetOnVoiceSpeakingStatusChangedDelegate().RemoveAll(this);
-	Service->GetOnVoiceSpeakingStatusChangedDelegate().AddUObject(
-		this, &UMSFGameInstanceSubsystem::HandleVoiceSpeakingStatusChanged);
-
-	Service->GetOnVoiceStateChangedDelegate().RemoveAll(this);
-	Service->GetOnVoiceStateChangedDelegate().AddUObject(this, &UMSFGameInstanceSubsystem::HandleVoiceStateChanged);
-
-	Service->GetOnInputDevicesRetrievedDelegate().RemoveAll(this);
-	Service->GetOnInputDevicesRetrievedDelegate().AddUObject(
-		this, &UMSFGameInstanceSubsystem::HandleInputDevicesRetrieved);
-
-	Service->GetOnOutputDevicesRetrievedDelegate().RemoveAll(this);
-	Service->GetOnOutputDevicesRetrievedDelegate().AddUObject(
-		this, &UMSFGameInstanceSubsystem::HandleOutputDevicesRetrieved);
-
     Service->JoinVoice(Options);
 }
 
 void UMSFGameInstanceSubsystem::LeaveVoice(EMSFServiceType ServiceType, FName SessionName)
 {
-    UObject* ServiceObject = ServiceRegistry->GetService(ServiceType, EMSFServiceCategory::Voice);
+    UObject* ServiceObject = GetServiceObject(ServiceType, EMSFServiceCategory::Voice);
     if (!ServiceObject)
     {
         UE_LOG(LogMSF, Warning, TEXT("MSFGameInstanceSubsystem: No voice service registered for type %d"),
@@ -420,7 +483,7 @@ void UMSFGameInstanceSubsystem::LeaveVoice(EMSFServiceType ServiceType, FName Se
 
 void UMSFGameInstanceSubsystem::SetVoiceMuted(EMSFServiceType ServiceType, bool bMuted)
 {
-    UObject* ServiceObject = ServiceRegistry->GetService(ServiceType, EMSFServiceCategory::Voice);
+    UObject* ServiceObject = GetServiceObject(ServiceType, EMSFServiceCategory::Voice);
     if (!ServiceObject)
     {
         UE_LOG(LogMSF, Warning, TEXT("MSFGameInstanceSubsystem: No voice service registered for type %d"),
@@ -433,7 +496,7 @@ void UMSFGameInstanceSubsystem::SetVoiceMuted(EMSFServiceType ServiceType, bool 
 
 void UMSFGameInstanceSubsystem::SetVoiceDeafened(EMSFServiceType ServiceType, bool bDeafened)
 {
-    UObject* ServiceObject = ServiceRegistry->GetService(ServiceType, EMSFServiceCategory::Voice);
+    UObject* ServiceObject = GetServiceObject(ServiceType, EMSFServiceCategory::Voice);
     if (!ServiceObject)
     {
         UE_LOG(LogMSF, Warning, TEXT("MSFGameInstanceSubsystem: No voice service registered for type %d"),
@@ -446,7 +509,7 @@ void UMSFGameInstanceSubsystem::SetVoiceDeafened(EMSFServiceType ServiceType, bo
 
 void UMSFGameInstanceSubsystem::SetVoiceInputDevice(EMSFServiceType ServiceType, FString DeviceId)
 {
-    UObject* ServiceObject = ServiceRegistry->GetService(ServiceType, EMSFServiceCategory::Voice);
+    UObject* ServiceObject = GetServiceObject(ServiceType, EMSFServiceCategory::Voice);
     if (!ServiceObject)
     {
         UE_LOG(LogMSF, Warning, TEXT("MSFGameInstanceSubsystem: No voice service registered for type %d"),
@@ -458,7 +521,7 @@ void UMSFGameInstanceSubsystem::SetVoiceInputDevice(EMSFServiceType ServiceType,
 
 void UMSFGameInstanceSubsystem::SetVoiceOutputDevice(EMSFServiceType ServiceType, FString DeviceId)
 {
-    UObject* ServiceObject = ServiceRegistry->GetService(ServiceType, EMSFServiceCategory::Voice);
+    UObject* ServiceObject = GetServiceObject(ServiceType, EMSFServiceCategory::Voice);
     if (!ServiceObject)
     {
         UE_LOG(LogMSF, Warning, TEXT("MSFGameInstanceSubsystem: No voice service registered for type %d"),
@@ -470,7 +533,7 @@ void UMSFGameInstanceSubsystem::SetVoiceOutputDevice(EMSFServiceType ServiceType
 
 void UMSFGameInstanceSubsystem::GetAvailableInputDevices(EMSFServiceType ServiceType)
 {
-    UObject* ServiceObject = ServiceRegistry->GetService(ServiceType, EMSFServiceCategory::Voice);
+    UObject* ServiceObject = GetServiceObject(ServiceType, EMSFServiceCategory::Voice);
     if (!ServiceObject)
     {
         UE_LOG(LogMSF, Warning, TEXT("MSFGameInstanceSubsystem: No voice service registered for type %d"),
@@ -482,7 +545,7 @@ void UMSFGameInstanceSubsystem::GetAvailableInputDevices(EMSFServiceType Service
 
 void UMSFGameInstanceSubsystem::GetAvailableOutputDevices(EMSFServiceType ServiceType)
 {
-    UObject* ServiceObject = ServiceRegistry->GetService(ServiceType, EMSFServiceCategory::Voice);
+    UObject* ServiceObject = GetServiceObject(ServiceType, EMSFServiceCategory::Voice);
     if (!ServiceObject)
     {
         UE_LOG(LogMSF, Warning, TEXT("MSFGameInstanceSubsystem: No voice service registered for type %d"),
@@ -494,7 +557,7 @@ void UMSFGameInstanceSubsystem::GetAvailableOutputDevices(EMSFServiceType Servic
 
 void UMSFGameInstanceSubsystem::ApplyAdvancedVoiceSettings(EMSFServiceType ServiceType, FMSFAdvancedVoiceSettings Settings)
 {
-    UObject* ServiceObject = ServiceRegistry->GetService(ServiceType, EMSFServiceCategory::Voice);
+    UObject* ServiceObject = GetServiceObject(ServiceType, EMSFServiceCategory::Voice);
     if (!ServiceObject)
     {
         UE_LOG(LogMSF, Warning, TEXT("MSFGameInstanceSubsystem: No voice service registered for type %d"),
@@ -506,7 +569,7 @@ void UMSFGameInstanceSubsystem::ApplyAdvancedVoiceSettings(EMSFServiceType Servi
 
 void UMSFGameInstanceSubsystem::SetVoiceInputVolume(EMSFServiceType ServiceType, float Volume)
 {
-    UObject* ServiceObject = ServiceRegistry->GetService(ServiceType, EMSFServiceCategory::Voice);
+    UObject* ServiceObject = GetServiceObject(ServiceType, EMSFServiceCategory::Voice);
     if (!ServiceObject)
     {
         UE_LOG(LogMSF, Warning, TEXT("MSFGameInstanceSubsystem: No voice service registered for type %d"),
@@ -518,7 +581,7 @@ void UMSFGameInstanceSubsystem::SetVoiceInputVolume(EMSFServiceType ServiceType,
 
 void UMSFGameInstanceSubsystem::SetVoiceOutputVolume(EMSFServiceType ServiceType, float Volume)
 {
-    UObject* ServiceObject = ServiceRegistry->GetService(ServiceType, EMSFServiceCategory::Voice);
+    UObject* ServiceObject = GetServiceObject(ServiceType, EMSFServiceCategory::Voice);
     if (!ServiceObject)
     {
         UE_LOG(LogMSF, Warning, TEXT("MSFGameInstanceSubsystem: No voice service registered for type %d"),
@@ -530,7 +593,7 @@ void UMSFGameInstanceSubsystem::SetVoiceOutputVolume(EMSFServiceType ServiceType
 
 void UMSFGameInstanceSubsystem::SetParticipantVolume(EMSFServiceType ServiceType, const FString& UserId, float Volume)
 {
-    UObject* ServiceObject = ServiceRegistry->GetService(ServiceType, EMSFServiceCategory::Voice);
+    UObject* ServiceObject = GetServiceObject(ServiceType, EMSFServiceCategory::Voice);
     if (!ServiceObject)
     {
         UE_LOG(LogMSF, Warning, TEXT("MSFGameInstanceSubsystem: No voice service registered for type %d"),
@@ -542,7 +605,7 @@ void UMSFGameInstanceSubsystem::SetParticipantVolume(EMSFServiceType ServiceType
 
 void UMSFGameInstanceSubsystem::SetParticipantMuted(EMSFServiceType ServiceType, const FString& UserId, bool bMuted)
 {
-    UObject* ServiceObject = ServiceRegistry->GetService(ServiceType, EMSFServiceCategory::Voice);
+    UObject* ServiceObject = GetServiceObject(ServiceType, EMSFServiceCategory::Voice);
     if (!ServiceObject)
     {
         UE_LOG(LogMSF, Warning, TEXT("MSFGameInstanceSubsystem: No voice service registered for type %d"),
@@ -554,7 +617,7 @@ void UMSFGameInstanceSubsystem::SetParticipantMuted(EMSFServiceType ServiceType,
 
 float UMSFGameInstanceSubsystem::GetParticipantVolume(EMSFServiceType ServiceType, const FString& UserId)
 {
-    UObject* ServiceObject = ServiceRegistry->GetService(ServiceType, EMSFServiceCategory::Voice);
+    UObject* ServiceObject = GetServiceObject(ServiceType, EMSFServiceCategory::Voice);
     if (!ServiceObject)
     {
         UE_LOG(LogMSF, Warning, TEXT("MSFGameInstanceSubsystem: No voice service registered for type %d"),
@@ -566,7 +629,7 @@ float UMSFGameInstanceSubsystem::GetParticipantVolume(EMSFServiceType ServiceTyp
 
 bool UMSFGameInstanceSubsystem::IsParticipantMuted(EMSFServiceType ServiceType, const FString& UserId)
 {
-    UObject* ServiceObject = ServiceRegistry->GetService(ServiceType, EMSFServiceCategory::Voice);
+    UObject* ServiceObject = GetServiceObject(ServiceType, EMSFServiceCategory::Voice);
     if (!ServiceObject)
     {
         UE_LOG(LogMSF, Warning, TEXT("MSFGameInstanceSubsystem: No voice service registered for type %d"),
@@ -576,9 +639,19 @@ bool UMSFGameInstanceSubsystem::IsParticipantMuted(EMSFServiceType ServiceType, 
     return Cast<IMSFVoiceInterface>(ServiceObject)->IsParticipantMuted(UserId);
 }
 
+FString UMSFGameInstanceSubsystem::GetVoiceParticipantDisplayName(EMSFServiceType ServiceType, const FString& UserId)
+{
+    UObject* ServiceObject = GetServiceObject(ServiceType, EMSFServiceCategory::Voice);
+    if (!ServiceObject)
+    {
+        return UserId;
+    }
+    return Cast<IMSFVoiceInterface>(ServiceObject)->GetParticipantDisplayName(UserId);
+}
+
 TArray<FMSFFriendInfo> UMSFGameInstanceSubsystem::GetFriendsList(EMSFServiceType ServiceType, int32 LocalUserNum)
 {
-    UObject* ServiceObject = ServiceRegistry->GetService(ServiceType, EMSFServiceCategory::Friends);
+    UObject* ServiceObject = GetServiceObject(ServiceType, EMSFServiceCategory::Friends);
     if (!ServiceObject)
     {
         UE_LOG(LogMSF, Warning, TEXT("MSFGameInstanceSubsystem: No friends service registered for type %d"),
@@ -590,7 +663,7 @@ TArray<FMSFFriendInfo> UMSFGameInstanceSubsystem::GetFriendsList(EMSFServiceType
 
 void UMSFGameInstanceSubsystem::QueryFriendsList(EMSFServiceType ServiceType, int32 LocalUserNum, FOnQueryFriendsComplete OnComplete)
 {
-    UObject* ServiceObject = ServiceRegistry->GetService(ServiceType, EMSFServiceCategory::Friends);
+    UObject* ServiceObject = GetServiceObject(ServiceType, EMSFServiceCategory::Friends);
     if (!ServiceObject)
     {
         UE_LOG(LogMSF, Warning, TEXT("MSFGameInstanceSubsystem: No friends service registered for type %d"),
@@ -604,7 +677,7 @@ void UMSFGameInstanceSubsystem::QueryFriendsList(EMSFServiceType ServiceType, in
 void UMSFGameInstanceSubsystem::SendFriendRequest(EMSFServiceType ServiceType, int32 LocalUserNum,
 	const FMSFUserId& TargetUserId, bool bIsGameFriendOnly, FOnFriendActionComplete OnComplete)
 {
-    UObject* ServiceObject = ServiceRegistry->GetService(ServiceType, EMSFServiceCategory::Friends);
+    UObject* ServiceObject = GetServiceObject(ServiceType, EMSFServiceCategory::Friends);
     if (!ServiceObject)
     {
         UE_LOG(LogMSF, Warning, TEXT("MSFGameInstanceSubsystem: No friends service registered for type %d"),
@@ -619,7 +692,7 @@ void UMSFGameInstanceSubsystem::SendFriendRequest(EMSFServiceType ServiceType, i
 void UMSFGameInstanceSubsystem::AcceptFriendRequest(EMSFServiceType ServiceType, int32 LocalUserNum,
 	const FMSFUserId& TargetUserId, FOnFriendActionComplete OnComplete)
 {
-    UObject* ServiceObject = ServiceRegistry->GetService(ServiceType, EMSFServiceCategory::Friends);
+    UObject* ServiceObject = GetServiceObject(ServiceType, EMSFServiceCategory::Friends);
     if (!ServiceObject)
     {
         UE_LOG(LogMSF, Warning, TEXT("MSFGameInstanceSubsystem: No friends service registered for type %d"),
@@ -633,7 +706,7 @@ void UMSFGameInstanceSubsystem::AcceptFriendRequest(EMSFServiceType ServiceType,
 void UMSFGameInstanceSubsystem::RejectFriendRequest(EMSFServiceType ServiceType, int32 LocalUserNum,
 	const FMSFUserId& TargetUserId, FOnFriendActionComplete OnComplete)
 {
-    UObject* ServiceObject = ServiceRegistry->GetService(ServiceType, EMSFServiceCategory::Friends);
+    UObject* ServiceObject = GetServiceObject(ServiceType, EMSFServiceCategory::Friends);
     if (!ServiceObject)
     {
         UE_LOG(LogMSF, Warning, TEXT("MSFGameInstanceSubsystem: No friends service registered for type %d"),
@@ -647,7 +720,7 @@ void UMSFGameInstanceSubsystem::RejectFriendRequest(EMSFServiceType ServiceType,
 void UMSFGameInstanceSubsystem::RemoveFriend(EMSFServiceType ServiceType, int32 LocalUserNum,
 	const FMSFUserId& TargetUserId, FOnFriendActionComplete OnComplete)
 {
-    UObject* ServiceObject = ServiceRegistry->GetService(ServiceType, EMSFServiceCategory::Friends);
+    UObject* ServiceObject = GetServiceObject(ServiceType, EMSFServiceCategory::Friends);
     if (!ServiceObject)
     {
         UE_LOG(LogMSF, Warning, TEXT("MSFGameInstanceSubsystem: No friends service registered for type %d"),
@@ -661,7 +734,7 @@ void UMSFGameInstanceSubsystem::RemoveFriend(EMSFServiceType ServiceType, int32 
 void UMSFGameInstanceSubsystem::BlockUser(EMSFServiceType ServiceType, int32 LocalUserNum,
 	const FMSFUserId& TargetUserId, FOnFriendActionComplete OnComplete)
 {
-    UObject* ServiceObject = ServiceRegistry->GetService(ServiceType, EMSFServiceCategory::Friends);
+    UObject* ServiceObject = GetServiceObject(ServiceType, EMSFServiceCategory::Friends);
     if (!ServiceObject)
     {
         UE_LOG(LogMSF, Warning, TEXT("MSFGameInstanceSubsystem: No friends service registered for type %d"),
@@ -675,7 +748,7 @@ void UMSFGameInstanceSubsystem::BlockUser(EMSFServiceType ServiceType, int32 Loc
 void UMSFGameInstanceSubsystem::UnblockUser(EMSFServiceType ServiceType, int32 LocalUserNum,
 	const FMSFUserId& TargetUserId, FOnFriendActionComplete OnComplete)
 {
-    UObject* ServiceObject = ServiceRegistry->GetService(ServiceType, EMSFServiceCategory::Friends);
+    UObject* ServiceObject = GetServiceObject(ServiceType, EMSFServiceCategory::Friends);
     if (!ServiceObject)
     {
         UE_LOG(LogMSF, Warning, TEXT("MSFGameInstanceSubsystem: No friends service registered for type %d"),
@@ -688,7 +761,7 @@ void UMSFGameInstanceSubsystem::UnblockUser(EMSFServiceType ServiceType, int32 L
 
 void UMSFGameInstanceSubsystem::SendDirectMessage(EMSFServiceType ServiceType, const FString& RecipientId, const FString& Message)
 {
-    UObject* ServiceObject = ServiceRegistry->GetService(ServiceType, EMSFServiceCategory::Chat);
+    UObject* ServiceObject = GetServiceObject(ServiceType, EMSFServiceCategory::Chat);
     if (!ServiceObject)
     {
         UE_LOG(LogMSF, Warning, TEXT("MSFGameInstanceSubsystem: No chat service registered for type %d"),
@@ -700,7 +773,7 @@ void UMSFGameInstanceSubsystem::SendDirectMessage(EMSFServiceType ServiceType, c
 
 void UMSFGameInstanceSubsystem::SendLobbyMessage(EMSFServiceType ServiceType, const FString& LobbyId, const FString& Message)
 {
-    UObject* ServiceObject = ServiceRegistry->GetService(ServiceType, EMSFServiceCategory::Chat);
+    UObject* ServiceObject = GetServiceObject(ServiceType, EMSFServiceCategory::Chat);
     if (!ServiceObject)
     {
         UE_LOG(LogMSF, Warning, TEXT("MSFGameInstanceSubsystem: No chat service registered for type %d"),
@@ -712,7 +785,7 @@ void UMSFGameInstanceSubsystem::SendLobbyMessage(EMSFServiceType ServiceType, co
 
 void UMSFGameInstanceSubsystem::RequestLobbyHistory(EMSFServiceType ServiceType, const FString& LobbyId, int32 Limit)
 {
-    UObject* ServiceObject = ServiceRegistry->GetService(ServiceType, EMSFServiceCategory::Chat);
+    UObject* ServiceObject = GetServiceObject(ServiceType, EMSFServiceCategory::Chat);
     if (!ServiceObject)
     {
         UE_LOG(LogMSF, Warning, TEXT("MSFGameInstanceSubsystem: No chat service registered for type %d"),
@@ -724,7 +797,7 @@ void UMSFGameInstanceSubsystem::RequestLobbyHistory(EMSFServiceType ServiceType,
 
 void UMSFGameInstanceSubsystem::RequestDirectMessageHistory(EMSFServiceType ServiceType, const FString& RecipientId, int32 Limit)
 {
-    UObject* ServiceObject = ServiceRegistry->GetService(ServiceType, EMSFServiceCategory::Chat);
+    UObject* ServiceObject = GetServiceObject(ServiceType, EMSFServiceCategory::Chat);
     if (!ServiceObject)
     {
         UE_LOG(LogMSF, Warning, TEXT("MSFGameInstanceSubsystem: No chat service registered for type %d"),
@@ -737,7 +810,7 @@ void UMSFGameInstanceSubsystem::RequestDirectMessageHistory(EMSFServiceType Serv
 void UMSFGameInstanceSubsystem::EditMessage(EMSFServiceType ServiceType, const FString& RecipientId,
 	const FString& MessageId, const FString& NewContent)
 {
-    UObject* ServiceObject = ServiceRegistry->GetService(ServiceType, EMSFServiceCategory::Chat);
+    UObject* ServiceObject = GetServiceObject(ServiceType, EMSFServiceCategory::Chat);
     if (!ServiceObject)
     {
         UE_LOG(LogMSF, Warning, TEXT("MSFGameInstanceSubsystem: No chat service registered for type %d"),
@@ -750,7 +823,7 @@ void UMSFGameInstanceSubsystem::EditMessage(EMSFServiceType ServiceType, const F
 void UMSFGameInstanceSubsystem::DeleteMessage(EMSFServiceType ServiceType, const FString& RecipientId,
 	const FString& MessageId)
 {
-    UObject* ServiceObject = ServiceRegistry->GetService(ServiceType, EMSFServiceCategory::Chat);
+    UObject* ServiceObject = GetServiceObject(ServiceType, EMSFServiceCategory::Chat);
     if (!ServiceObject)
     {
         UE_LOG(LogMSF, Warning, TEXT("MSFGameInstanceSubsystem: No chat service registered for type %d"),
@@ -762,7 +835,7 @@ void UMSFGameInstanceSubsystem::DeleteMessage(EMSFServiceType ServiceType, const
 
 void UMSFGameInstanceSubsystem::OpenMessageInApp(EMSFServiceType ServiceType, const FString& MessageId)
 {
-    UObject* ServiceObject = ServiceRegistry->GetService(ServiceType, EMSFServiceCategory::Chat);
+    UObject* ServiceObject = GetServiceObject(ServiceType, EMSFServiceCategory::Chat);
     if (!ServiceObject)
     {
         UE_LOG(LogMSF, Warning, TEXT("MSFGameInstanceSubsystem: No chat service registered for type %d"),
@@ -774,7 +847,7 @@ void UMSFGameInstanceSubsystem::OpenMessageInApp(EMSFServiceType ServiceType, co
 
 void UMSFGameInstanceSubsystem::SetChatVisible(EMSFServiceType ServiceType, bool bIsVisible)
 {
-    UObject* ServiceObject = ServiceRegistry->GetService(ServiceType, EMSFServiceCategory::Chat);
+    UObject* ServiceObject = GetServiceObject(ServiceType, EMSFServiceCategory::Chat);
     if (!ServiceObject)
     {
         UE_LOG(LogMSF, Warning, TEXT("MSFGameInstanceSubsystem: No chat service registered for type %d"),
@@ -786,6 +859,10 @@ void UMSFGameInstanceSubsystem::SetChatVisible(EMSFServiceType ServiceType, bool
 
 void UMSFGameInstanceSubsystem::HandleCreateSessionComplete(const FMSFSessionResult& Result)
 {
+	if (Result.bWasSuccessful)
+	{
+		LastCreatedSessionService = Result.ServiceUsed;
+	}
 	OnCreateSessionComplete.Broadcast(Result);
 }
 
@@ -802,6 +879,7 @@ void UMSFGameInstanceSubsystem::HandleEndSessionComplete(const FMSFSessionResult
 void UMSFGameInstanceSubsystem::HandleDestroySessionComplete(const FMSFSessionResult& Result)
 {
 	OnDestroySessionComplete.Broadcast(Result);
+	LeaveGameServer(Result);
 }
 
 void UMSFGameInstanceSubsystem::HandleFindSessionsComplete(const FMSFFindSessionsResult& Result)
@@ -817,6 +895,7 @@ void UMSFGameInstanceSubsystem::HandleJoinSessionComplete(const FMSFSessionResul
 void UMSFGameInstanceSubsystem::HandleLeaveSessionComplete(const FMSFSessionResult& Result)
 {
 	OnLeaveSessionComplete.Broadcast(Result);
+	LeaveGameServer(Result);
 }
 
 void UMSFGameInstanceSubsystem::HandleSendInviteComplete(const FMSFInviteResult& Result)
@@ -827,6 +906,53 @@ void UMSFGameInstanceSubsystem::HandleSendInviteComplete(const FMSFInviteResult&
 void UMSFGameInstanceSubsystem::HandleSessionInviteReceived(const FMSFSessionInvite& Invite)
 {
 	OnSessionInviteReceived.Broadcast(Invite);
+}
+
+void UMSFGameInstanceSubsystem::HandleSessionMemberChanged(const FMSFUserId& UserId, bool bJoined, EMSFServiceType ServiceType)
+{
+	OnSessionMemberChanged.Broadcast(ServiceType, UserId, bJoined);
+
+	const UWorld* World = GetWorld();
+	if (!bJoined && ServiceType == GameSessionService && !GameHostUserId.InternalId.IsEmpty()
+		&& UserId.InternalId == GameHostUserId.InternalId && World && World->GetNetMode() == NM_Standalone)
+	{
+		UE_LOG(LogMSF, Log, TEXT("MSFGameInstanceSubsystem: The host left before the connection finished, leaving session '%s'"),
+		       *LastJoinedSessionName.ToString());
+		LeaveSession(ServiceType, LastJoinedSessionName);
+	}
+}
+
+void UMSFGameInstanceSubsystem::HandleSessionMemberCountChanged(int32 CurrentSize, int32 MaxSize, EMSFServiceType ServiceType)
+{
+	OnSessionMemberCountChanged.Broadcast(ServiceType, CurrentSize, MaxSize);
+}
+
+void UMSFGameInstanceSubsystem::HandleNetworkFailure(UWorld* World, UNetDriver* NetDriver,
+	ENetworkFailure::Type FailureType, const FString& ErrorString)
+{
+	const FWorldContext* Context = GetGameInstance()->GetWorldContext();
+	if (GameSessionService == EMSFServiceType::None || !NetDriver || !Context)
+	{
+		return;
+	}
+
+	const UPendingNetGame* PendingGame = Context->PendingNetGame;
+	const bool bIsPendingDriver = PendingGame && PendingGame->NetDriver == NetDriver;
+	if (!bIsPendingDriver)
+	{
+		if (!World || World->GetGameInstance() != GetGameInstance() || NetDriver->NetDriverName != NAME_GameNetDriver
+			|| NetDriver->GetNetMode() != NM_Client || PendingGame)
+		{
+			return;
+		}
+	}
+
+	UE_LOG(LogMSF, Log, TEXT("MSFGameInstanceSubsystem: Connection with the host lost (%s), leaving session '%s'"),
+	       ENetworkFailure::ToString(FailureType), *LastJoinedSessionName.ToString());
+
+	const EMSFServiceType ServiceType = GameSessionService;
+	GameSessionService = EMSFServiceType::None;
+	LeaveSession(ServiceType, LastJoinedSessionName);
 }
 
 void UMSFGameInstanceSubsystem::HandleUpdatePresenceComplete(const FMSFPresenceResult& Result)
@@ -879,9 +1005,10 @@ void UMSFGameInstanceSubsystem::HandleOutputDevicesRetrieved(const TArray<FMSFAu
 	OnOutputDevicesRetrieved.Broadcast(Devices);
 }
 
-void UMSFGameInstanceSubsystem::JoinSessionFromOverlay(const FMSFJoinSessionOptions& Options)
+void UMSFGameInstanceSubsystem::JoinSessionFromOverlay(const FMSFJoinSessionOptions& Options,
+	EMSFServiceType ServiceType)
 {
-	JoinSession(EMSFServiceType::EOS, Options); 
+	JoinSession(ServiceType, Options);
 }
 
 void UMSFGameInstanceSubsystem::HandleFriendsListUpdated(EMSFServiceType ServiceType)
@@ -927,6 +1054,10 @@ void UMSFGameInstanceSubsystem::TravelToSession(const FMSFSessionResult& Result)
 
 	UE_LOG(LogMSF, Log, TEXT("MSFGameInstanceSubsystem: TravelToSession '%s'"), *Result.ConnectString);
 
+	CachePreSessionMap();
+	GameSessionService = Result.ServiceUsed;
+	GameHostUserId = Result.HostUserId;
+
 	PC->ClientTravel(Result.ConnectString, ETravelType::TRAVEL_Absolute);
 }
 
@@ -950,5 +1081,65 @@ void UMSFGameInstanceSubsystem::HostTravelToMap(const FString& MapPath, bool bIs
 
 	UE_LOG(LogMSF, Log, TEXT("MSFGameInstanceSubsystem: Host ServerTravel to '%s'"), *TravelURL);
 
+	if (bIsListenServer)
+	{
+		CachePreSessionMap();
+		GameSessionService = LastCreatedSessionService;
+		GameHostUserId = FMSFUserId();
+	}
+
 	World->ServerTravel(TravelURL, true, false);
+}
+
+void UMSFGameInstanceSubsystem::CachePreSessionMap()
+{
+	const UWorld* World = GetWorld();
+	if (!World || World->GetNetMode() != NM_Standalone)
+	{
+		return;
+	}
+
+	PreSessionMapPath = UWorld::RemovePIEPrefix(World->GetPackage()->GetName());
+}
+
+void UMSFGameInstanceSubsystem::LeaveGameServer(const FMSFSessionResult& Result)
+{
+	if (!Result.bWasSuccessful || GameSessionService == EMSFServiceType::None
+		|| Result.ServiceUsed != GameSessionService)
+	{
+		return;
+	}
+
+	GameSessionService = EMSFServiceType::None;
+
+	UWorld* World = GetWorld();
+	if (!World || !GEngine)
+	{
+		return;
+	}
+
+	const FWorldContext* Context = GetGameInstance()->GetWorldContext();
+	if (Context && Context->PendingNetGame)
+	{
+		UE_LOG(LogMSF, Log, TEXT("MSFGameInstanceSubsystem: Cancelling the connection in progress"));
+		GEngine->CancelPending(World);
+	}
+
+	const ENetMode NetMode = World->GetNetMode();
+	if (NetMode != NM_Client && NetMode != NM_ListenServer)
+	{
+		return;
+	}
+
+	if (PreSessionMapPath.IsEmpty())
+	{
+		UE_LOG(LogMSF, Log, TEXT("MSFGameInstanceSubsystem: Leaving game server, returning to the default map"));
+		GEngine->HandleDisconnect(World, World->GetNetDriver());
+		return;
+	}
+
+	UE_LOG(LogMSF, Log, TEXT("MSFGameInstanceSubsystem: Leaving game server, travelling to '%s'"),
+	       *PreSessionMapPath);
+
+	GEngine->SetClientTravel(World, *PreSessionMapPath, TRAVEL_Absolute);
 }

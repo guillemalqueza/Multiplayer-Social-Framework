@@ -2,20 +2,48 @@
 
 
 #include "MSFDiscordChatService.h"
+#include "MSFDiscordSessionService.h"
 
 #include "DiscordLocalPlayerSubsystem.h"
+#include "MSFGameInstanceSubsystem.h"
 #include "MSFLog.h"
 
 void UMSFDiscordChatService::Initialize()
 {
-	BindDiscordEvents();
+	if (UMSFGameInstanceSubsystem* Subsystem = Cast<UMSFGameInstanceSubsystem>(GetOuter()))
+	{
+		Subsystem->OnLoginComplete.AddDynamic(this, &UMSFDiscordChatService::HandleSubsystemLogin);
+		Subsystem->OnLogoutComplete.AddDynamic(this, &UMSFDiscordChatService::HandleSubsystemLogout);
+	}
 
 	UE_LOG(LogMSFDiscord, Log, TEXT("MSFDiscordChatService: Initialized"));
+}
+
+void UMSFDiscordChatService::HandleSubsystemLogin(const FMSFLoginResult& Result)
+{
+	if (Result.bWasSuccessful && Result.ServiceUsed == EMSFServiceType::Discord)
+	{
+		BindDiscordEvents();
+	}
+}
+
+void UMSFDiscordChatService::HandleSubsystemLogout(const FMSFLogoutResult& Result)
+{
+	if (Result.bWasSuccessful && Result.ServiceUsed == EMSFServiceType::Discord)
+	{
+		UnbindDiscordEvents();
+	}
 }
 
 void UMSFDiscordChatService::Shutdown()
 {
 	UnbindDiscordEvents();
+
+	if (UMSFGameInstanceSubsystem* Subsystem = Cast<UMSFGameInstanceSubsystem>(GetOuter()))
+	{
+		Subsystem->OnLoginComplete.RemoveDynamic(this, &UMSFDiscordChatService::HandleSubsystemLogin);
+		Subsystem->OnLogoutComplete.RemoveDynamic(this, &UMSFDiscordChatService::HandleSubsystemLogout);
+	}
 
 	Super::Shutdown();
 
@@ -26,6 +54,8 @@ void UMSFDiscordChatService::BindDiscordEvents()
 {
 	if (UDiscordLocalPlayerSubsystem* Discord = GetDiscordSubsystem())
 	{
+		UnbindDiscordEvents();
+
 		Discord->OnMessageCreated.AddDynamic(this, &UMSFDiscordChatService::OnDiscordMessageCreated);
 		Discord->OnMessageUpdated.AddDynamic(this, &UMSFDiscordChatService::OnDiscordMessageUpdated);
 		Discord->OnMessageDeleted.AddDynamic(this, &UMSFDiscordChatService::OnDiscordMessageDeleted);
@@ -47,7 +77,7 @@ void UMSFDiscordChatService::SendDirectMessage(const FString& RecipientId, const
 	if (UDiscordLocalPlayerSubsystem* Discord = GetDiscordSubsystem())
 	{
 		bool bSuccess = false;
-		FDiscordUniqueID TargetId = FDiscordUniqueID::FromString(RecipientId, bSuccess);
+		FDiscordUniqueID TargetId = FDiscordUniqueID::FromString(FMSFUserId::ToPlatformId(RecipientId), bSuccess);
 		if (bSuccess && Discord->Client)
 		{
 			Discord->Client->SendUserMessage(TargetId, Message, FDiscordClientSendUserMessageCallbackDynamic());
@@ -60,12 +90,22 @@ void UMSFDiscordChatService::SendDirectMessage(const FString& RecipientId, const
 	}
 }
 
+FString UMSFDiscordChatService::ResolveLobbyId(const FString& LobbyId) const
+{
+	if (LobbyId.IsEmpty())
+	{
+		const uint64 ActiveLobby = UMSFDiscordSessionService::GetActiveLobbyIdFromSibling(this);
+		return ActiveLobby != 0 ? FString::Printf(TEXT("%llu"), ActiveLobby) : FString();
+	}
+	return FMSFUserId::ToPlatformId(LobbyId);
+}
+
 void UMSFDiscordChatService::SendLobbyMessage(const FString& LobbyId, const FString& Message)
 {
 	if (UDiscordLocalPlayerSubsystem* Discord = GetDiscordSubsystem())
 	{
 		bool bSuccess = false;
-		FDiscordUniqueID TargetId = FDiscordUniqueID::FromString(LobbyId, bSuccess);
+		FDiscordUniqueID TargetId = FDiscordUniqueID::FromString(ResolveLobbyId(LobbyId), bSuccess);
 		if (bSuccess && Discord->Client)
 		{
 			Discord->Client->SendLobbyMessage(TargetId, Message, FDiscordClientSendUserMessageCallbackDynamic());
@@ -80,38 +120,50 @@ void UMSFDiscordChatService::SendLobbyMessage(const FString& LobbyId, const FStr
 
 void UMSFDiscordChatService::RequestLobbyHistory(const FString& LobbyId, int32 Limit)
 {
-	if (UDiscordLocalPlayerSubsystem* Discord = GetDiscordSubsystem())
+	const FString PlatformId = ResolveLobbyId(LobbyId);
+	bool bSuccess = false;
+	const FDiscordUniqueID TargetId = FDiscordUniqueID::FromString(PlatformId, bSuccess);
+
+	UDiscordLocalPlayerSubsystem* Discord = GetDiscordSubsystem();
+	if (!bSuccess || !Discord || !Discord->Client)
 	{
-		bool bSuccess = false;
-		FDiscordUniqueID TargetId = FDiscordUniqueID::FromString(LobbyId, bSuccess);
-		if (bSuccess && Discord->Client)
-		{
-			FDiscordClientGetLobbyMessagesCallbackDynamic Callback;
-			Callback.BindDynamic(this, &UMSFDiscordChatService::OnLobbyHistoryRetrieved);
-            
-			Discord->Client->GetLobbyMessagesWithLimit(TargetId, Limit, Callback);
-			UE_LOG(LogMSFDiscord, Log, TEXT("MSFDiscordChatService: Requesting lobby history for %s (limit: %d)"),
-				*LobbyId, Limit);
-		}
+		UE_LOG(LogMSFDiscord, Error, TEXT("MSFDiscordChatService: Cannot request lobby history for %s"), *LobbyId);
+		OnHistoryReceivedDelegate.Broadcast(PlatformId, TArray<FMSFChatMessage>());
+		return;
 	}
+
+	Discord->Client->GetLobbyMessagesWithLimit(TargetId, Limit,
+		FDiscordClientGetLobbyMessagesCallback::CreateWeakLambda(this,
+			[this, PlatformId](UDiscordClientResult* Result, const TArray<UDiscordMessageHandle*>& Messages)
+			{
+				BroadcastHistory(PlatformId, Result, Messages);
+			}));
+	UE_LOG(LogMSFDiscord, Log, TEXT("MSFDiscordChatService: Requesting lobby history for %s (limit: %d)"),
+		*LobbyId, Limit);
 }
 
 void UMSFDiscordChatService::RequestDirectMessageHistory(const FString& RecipientId, int32 Limit)
 {
-	if (UDiscordLocalPlayerSubsystem* Discord = GetDiscordSubsystem())
+	const FString PlatformId = FMSFUserId::ToPlatformId(RecipientId);
+	bool bSuccess = false;
+	const FDiscordUniqueID TargetId = FDiscordUniqueID::FromString(PlatformId, bSuccess);
+
+	UDiscordLocalPlayerSubsystem* Discord = GetDiscordSubsystem();
+	if (!bSuccess || !Discord || !Discord->Client)
 	{
-		bool bSuccess = false;
-		FDiscordUniqueID TargetId = FDiscordUniqueID::FromString(RecipientId, bSuccess);
-		if (bSuccess && Discord->Client)
-		{
-			FDiscordClientUserMessagesWithLimitCallbackDynamic Callback;
-			Callback.BindDynamic(this, &UMSFDiscordChatService::OnDMHistoryRetrieved);
-            
-			Discord->Client->GetUserMessagesWithLimit(TargetId, Limit, Callback);
-			UE_LOG(LogMSFDiscord, Log, TEXT("MSFDiscordChatService: Requesting DM history for %s (limit: %d)"),
-				*RecipientId, Limit);
-		}
+		UE_LOG(LogMSFDiscord, Error, TEXT("MSFDiscordChatService: Cannot request DM history for %s"), *RecipientId);
+		OnHistoryReceivedDelegate.Broadcast(PlatformId, TArray<FMSFChatMessage>());
+		return;
 	}
+
+	Discord->Client->GetUserMessagesWithLimit(TargetId, Limit,
+		FDiscordClientUserMessagesWithLimitCallback::CreateWeakLambda(this,
+			[this, PlatformId](UDiscordClientResult* Result, const TArray<UDiscordMessageHandle*>& Messages)
+			{
+				BroadcastHistory(PlatformId, Result, Messages);
+			}));
+	UE_LOG(LogMSFDiscord, Log, TEXT("MSFDiscordChatService: Requesting DM history for %s (limit: %d)"),
+		*RecipientId, Limit);
 }
 
 void UMSFDiscordChatService::EditMessage(const FString& RecipientId, const FString& MessageId,
@@ -121,7 +173,7 @@ void UMSFDiscordChatService::EditMessage(const FString& RecipientId, const FStri
 	{
 		bool bSuccessRec = false;
 		bool bSuccessMsg = false;
-		FDiscordUniqueID TargetRecipient = FDiscordUniqueID::FromString(RecipientId, bSuccessRec);
+		FDiscordUniqueID TargetRecipient = FDiscordUniqueID::FromString(FMSFUserId::ToPlatformId(RecipientId), bSuccessRec);
 		FDiscordUniqueID TargetMessage = FDiscordUniqueID::FromString(MessageId, bSuccessMsg);
         
 		if (bSuccessRec && bSuccessMsg && Discord->Client)
@@ -142,7 +194,7 @@ void UMSFDiscordChatService::DeleteMessage(const FString& RecipientId, const FSt
 	{
 		bool bSuccessRec = false;
 		bool bSuccessMsg = false;
-		FDiscordUniqueID TargetRecipient = FDiscordUniqueID::FromString(RecipientId, bSuccessRec);
+		FDiscordUniqueID TargetRecipient = FDiscordUniqueID::FromString(FMSFUserId::ToPlatformId(RecipientId), bSuccessRec);
 		FDiscordUniqueID TargetMessage = FDiscordUniqueID::FromString(MessageId, bSuccessMsg);
         
 		if (bSuccessRec && bSuccessMsg && Discord->Client)
@@ -205,9 +257,12 @@ UDiscordLocalPlayerSubsystem* UMSFDiscordChatService::GetDiscordSubsystem() cons
 {
 	if (const UWorld* World = GetWorld())
 	{
-		if (const ULocalPlayer* LP = World->GetGameInstance()->GetFirstGamePlayer())
+		if (const UGameInstance* GameInstance = World->GetGameInstance())
 		{
-			return LP->GetSubsystem<UDiscordLocalPlayerSubsystem>();
+			if (const ULocalPlayer* LP = GameInstance->GetFirstGamePlayer())
+			{
+				return LP->GetSubsystem<UDiscordLocalPlayerSubsystem>();
+			}
 		}
 	}
 	return nullptr;
@@ -220,11 +275,15 @@ FMSFChatMessage UMSFDiscordChatService::ConvertDiscordMessageToMSF(UDiscordMessa
 
     OutMsg.MessageId = DiscordMsg->Id().ToString();
     OutMsg.SenderId = DiscordMsg->AuthorId().ToString();
-	OutMsg.SenderName = DiscordMsg->Author()->Username();
+	if (UDiscordUserHandle* Author = DiscordMsg->Author())
+	{
+		OutMsg.SenderName = Author->Username();
+	}
     OutMsg.Content = DiscordMsg->Content();
     OutMsg.ChannelId = DiscordMsg->ChannelId().ToString();
 
-    if (UDiscordLocalPlayerSubsystem* Discord = GetDiscordSubsystem())
+    UDiscordLocalPlayerSubsystem* Discord = GetDiscordSubsystem();
+    if (Discord && Discord->Client)
     {
         if (auto Channel = Discord->Client->GetChannelHandle(DiscordMsg->ChannelId()))
         {
@@ -235,42 +294,30 @@ FMSFChatMessage UMSFDiscordChatService::ConvertDiscordMessageToMSF(UDiscordMessa
     return OutMsg;
 }
 
-void UMSFDiscordChatService::OnLobbyHistoryRetrieved(class UDiscordClientResult* Result,
-	const TArray<class UDiscordMessageHandle*>& Messages)
+void UMSFDiscordChatService::BroadcastHistory(const FString& RequestedId, UDiscordClientResult* Result,
+	const TArray<UDiscordMessageHandle*>& Messages)
 {
-	if (Result && Result->Successful() && Messages.Num() > 0)
-	{
-		UE_LOG(LogMSFDiscord, Log, TEXT("MSFDiscordChatService: Retrieved %d lobby messages"), Messages.Num());
+	TArray<FMSFChatMessage> MSFMessages;
 
-		TArray<FMSFChatMessage> MSFMessages;
-		FString TargetChannelId = Messages[0]->ChannelId().ToString();
+	if (Result && Result->Successful())
+	{
+		UE_LOG(LogMSFDiscord, Log, TEXT("MSFDiscordChatService: Retrieved %d messages for %s"), Messages.Num(), *RequestedId);
 
 		for (int32 i = Messages.Num() - 1; i >= 0; --i)
 		{
-			MSFMessages.Add(ConvertDiscordMessageToMSF(Messages[i]));
+			if (Messages[i])
+			{
+				MSFMessages.Add(ConvertDiscordMessageToMSF(Messages[i]));
+			}
 		}
-
-		OnHistoryReceivedDelegate.Broadcast(TargetChannelId, MSFMessages);
 	}
-}
-
-void UMSFDiscordChatService::OnDMHistoryRetrieved(class UDiscordClientResult* Result,
-	const TArray<class UDiscordMessageHandle*>& Messages)
-{
-	if (Result && Result->Successful() && Messages.Num() > 0)
+	else
 	{
-		UE_LOG(LogMSFDiscord, Log, TEXT("MSFDiscordChatService: Retrieved %d DM messages"), Messages.Num());
-
-		TArray<FMSFChatMessage> MSFMessages;
-		FString TargetChannelId = Messages[0]->ChannelId().ToString();
-
-		for (int32 i = Messages.Num() - 1; i >= 0; --i)
-		{
-			MSFMessages.Add(ConvertDiscordMessageToMSF(Messages[i]));
-		}
-
-		OnHistoryReceivedDelegate.Broadcast(TargetChannelId, MSFMessages);
+		UE_LOG(LogMSFDiscord, Error, TEXT("MSFDiscordChatService: Failed to retrieve history for %s: %s"),
+			*RequestedId, Result ? *Result->Error() : TEXT("Unknown error"));
 	}
+
+	OnHistoryReceivedDelegate.Broadcast(RequestedId, MSFMessages);
 }
 
 void UMSFDiscordChatService::OnMessageEditComplete(class UDiscordClientResult* Result)
@@ -317,7 +364,8 @@ void UMSFDiscordChatService::OnProvisionalMergeRequired()
 
 void UMSFDiscordChatService::OnDiscordMessageCreated(FDiscordUniqueID MessageId)
 {
-	if (UDiscordLocalPlayerSubsystem* Discord = GetDiscordSubsystem())
+	UDiscordLocalPlayerSubsystem* Discord = GetDiscordSubsystem();
+	if (Discord && Discord->Client)
 	{
 		if (auto MsgHandle = Discord->Client->GetMessageHandle(MessageId))
 		{
@@ -329,7 +377,8 @@ void UMSFDiscordChatService::OnDiscordMessageCreated(FDiscordUniqueID MessageId)
 
 void UMSFDiscordChatService::OnDiscordMessageUpdated(FDiscordUniqueID MessageId)
 {
-	if (UDiscordLocalPlayerSubsystem* Discord = GetDiscordSubsystem())
+	UDiscordLocalPlayerSubsystem* Discord = GetDiscordSubsystem();
+	if (Discord && Discord->Client)
 	{
 		if (auto MsgHandle = Discord->Client->GetMessageHandle(MessageId))
 		{

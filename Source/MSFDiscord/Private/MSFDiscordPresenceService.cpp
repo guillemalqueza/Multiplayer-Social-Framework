@@ -4,6 +4,7 @@
 #include "MSFDiscordPresenceService.h"
 
 #include "MSFLog.h"
+#include "MSFDiscordSessionService.h"
 
 void UMSFDiscordPresenceService::Initialize()
 {
@@ -12,6 +13,14 @@ void UMSFDiscordPresenceService::Initialize()
 
 void UMSFDiscordPresenceService::Shutdown()
 {
+	if (UDiscordLocalPlayerSubsystem* Discord = BoundDiscord.Get())
+	{
+		Discord->OnStatusChanged.RemoveDynamic(this, &UMSFDiscordPresenceService::OnDiscordStatusChanged);
+	}
+	BoundDiscord.Reset();
+	bHasPresence = false;
+	bReconnecting = false;
+
 	Super::Shutdown();
 	UE_LOG(LogMSFDiscord, Log, TEXT("MSFDiscordPresenceService: Shutdown"));
 }
@@ -24,6 +33,63 @@ void UMSFDiscordPresenceService::UpdatePresence(const FMSFPresenceOptions& Optio
 		UE_LOG(LogMSFDiscord, Warning, TEXT("MSFDiscordPresenceService: Discord client is not available."));
 		OnUpdatePresenceCompleteDelegate.Broadcast(
 			FMSFPresenceResult::MakeFail(EMSFServiceType::Discord, TEXT("Discord client not available.")));
+		return;
+	}
+
+	BindStatusChanged(Discord);
+	LastPresenceOptions = Options;
+	bHasPresence = true;
+
+	SendPresence(Options, true);
+}
+
+void UMSFDiscordPresenceService::BindStatusChanged(UDiscordLocalPlayerSubsystem* Discord)
+{
+	if (BoundDiscord.Get() == Discord)
+	{
+		return;
+	}
+
+	if (UDiscordLocalPlayerSubsystem* Previous = BoundDiscord.Get())
+	{
+		Previous->OnStatusChanged.RemoveDynamic(this, &UMSFDiscordPresenceService::OnDiscordStatusChanged);
+	}
+	Discord->OnStatusChanged.AddUniqueDynamic(this, &UMSFDiscordPresenceService::OnDiscordStatusChanged);
+	BoundDiscord = Discord;
+}
+
+void UMSFDiscordPresenceService::OnDiscordStatusChanged(EDiscordClientStatus Status, EDiscordClientError Error,
+                                                        int32 ErrorDetail)
+{
+	if (Status == EDiscordClientStatus::Disconnected)
+	{
+		bHasPresence = false;
+	}
+
+	if (Status != EDiscordClientStatus::Ready)
+	{
+		bReconnecting = true;
+		return;
+	}
+
+	if (bReconnecting && bHasPresence)
+	{
+		UE_LOG(LogMSFDiscord, Log, TEXT("MSFDiscordPresenceService: Client reconnected, restoring Rich Presence"));
+		SendPresence(LastPresenceOptions, false);
+	}
+	bReconnecting = false;
+}
+
+void UMSFDiscordPresenceService::SendPresence(const FMSFPresenceOptions& Options, bool bBroadcastResult)
+{
+	UDiscordLocalPlayerSubsystem* Discord = GetDiscordSubsystem();
+	if (!Discord || !Discord->Client)
+	{
+		if (bBroadcastResult)
+		{
+			OnUpdatePresenceCompleteDelegate.Broadcast(
+				FMSFPresenceResult::MakeFail(EMSFServiceType::Discord, TEXT("Discord client not available.")));
+		}
 		return;
 	}
 
@@ -45,7 +111,12 @@ void UMSFDiscordPresenceService::UpdatePresence(const FMSFPresenceOptions& Optio
 	{
 		UDiscordActivityParty* Party = NewObject<UDiscordActivityParty>();
 		Party->Init();
-		Party->SetId(TEXT("msf_party"));
+		const uint64 LobbyId = UMSFDiscordSessionService::GetActiveLobbyIdFromSibling(this);
+		if (LobbyId == 0 && SoloPartyId.IsEmpty())
+		{
+			SoloPartyId = FString::Printf(TEXT("msf_solo_%s"), *FGuid::NewGuid().ToString(EGuidFormats::Digits));
+		}
+		Party->SetId(LobbyId != 0 ? FString::Printf(TEXT("msf_lobby_%llu"), LobbyId) : SoloPartyId);
 		Party->SetCurrentSize(Options.PartyCurrentSize);
 		Party->SetMaxSize(Options.PartyMaxSize);
 		Party->SetPrivacy(EDiscordActivityPartyPrivacy::Public);
@@ -72,11 +143,27 @@ void UMSFDiscordPresenceService::UpdatePresence(const FMSFPresenceOptions& Optio
 
 	Discord->Client->UpdateRichPresence(
 		Activity,
-		FDiscordClientUpdateRichPresenceCallback::CreateLambda([this](UDiscordClientResult* Result)
+		FDiscordClientUpdateRichPresenceCallback::CreateWeakLambda(this, [this, bBroadcastResult](UDiscordClientResult* Result)
 		{
-			if (Result->Successful())
+			const bool bSuccess = Result && Result->Successful();
+			const FString Error = Result ? Result->Error() : TEXT("Unknown error");
+			if (bSuccess)
 			{
 				UE_LOG(LogMSFDiscord, Log, TEXT("MSFDiscordPresenceService: Rich Presence updated successfully"));
+			}
+			else
+			{
+				UE_LOG(LogMSFDiscord, Error, TEXT("MSFDiscordPresenceService: Failed to update Rich Presence: %s"),
+				       *Error);
+			}
+
+			if (!bBroadcastResult)
+			{
+				return;
+			}
+
+			if (bSuccess)
+			{
 				FMSFPresenceResult Res;
 				Res.bWasSuccessful = true;
 				Res.ServiceUsed = EMSFServiceType::Discord;
@@ -84,10 +171,7 @@ void UMSFDiscordPresenceService::UpdatePresence(const FMSFPresenceOptions& Optio
 			}
 			else
 			{
-				UE_LOG(LogMSFDiscord, Error, TEXT("MSFDiscordPresenceService: Failed to update Rich Presence: %s"),
-				       *Result->Error());
-				OnUpdatePresenceCompleteDelegate.Broadcast(
-					FMSFPresenceResult::MakeFail(EMSFServiceType::Discord, Result->Error()));
+				OnUpdatePresenceCompleteDelegate.Broadcast(FMSFPresenceResult::MakeFail(EMSFServiceType::Discord, Error));
 			}
 		})
 	);
@@ -105,6 +189,8 @@ void UMSFDiscordPresenceService::ClearPresence()
 		return;
 	}
 
+	bHasPresence = false;
+
 	UDiscordActivity* Activity = NewObject<UDiscordActivity>();
 	Activity->Init();
 	Activity->SetType(EDiscordActivityTypes::Playing);
@@ -114,7 +200,7 @@ void UMSFDiscordPresenceService::ClearPresence()
 
 	Discord->Client->UpdateRichPresence(
 		Activity,
-		FDiscordClientUpdateRichPresenceCallback::CreateLambda([this](UDiscordClientResult* Result)
+		FDiscordClientUpdateRichPresenceCallback::CreateWeakLambda(this, [this](UDiscordClientResult* Result)
 		{
 			if (Result->Successful())
 			{
@@ -139,9 +225,12 @@ UDiscordLocalPlayerSubsystem* UMSFDiscordPresenceService::GetDiscordSubsystem() 
 {
 	if (const UWorld* World = GetWorld())
 	{
-		if (const ULocalPlayer* LP = World->GetGameInstance()->GetFirstGamePlayer())
+		if (const UGameInstance* GameInstance = World->GetGameInstance())
 		{
-			return LP->GetSubsystem<UDiscordLocalPlayerSubsystem>();
+			if (const ULocalPlayer* LP = GameInstance->GetFirstGamePlayer())
+			{
+				return LP->GetSubsystem<UDiscordLocalPlayerSubsystem>();
+			}
 		}
 	}
 	return nullptr;

@@ -18,7 +18,10 @@ public class MSFEOS : ModuleRules
 		PrivateDependencyModuleNames.AddRange(
 			new string[]
 			{
+				"CoreOnline",
 				"CoreUObject",
+				"EOSSDK",
+				"EOSVoiceChat",
 				"Engine",
 				"MSFCore",
 				"MSFManager",

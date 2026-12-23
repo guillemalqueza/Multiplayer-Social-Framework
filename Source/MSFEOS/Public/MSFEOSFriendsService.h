@@ -9,6 +9,8 @@
 
 #include "CoreMinimal.h"
 #include "Interfaces/OnlineFriendsInterface.h"
+#include "Interfaces/OnlinePresenceInterface.h"
+#include "OnlineSubsystem.h"
 #include "Services/Base/MSFFriendsServiceBase.h"
 #include "MSFEOSFriendsService.generated.h"
 
@@ -50,11 +52,20 @@ public:
 	void UnbindEOSCallbacks(int32 LocalUserNum);
 
 private:
-	/// Callback triggered when reading the friends list completes.
-	void OnReadFriendsListComplete(int32 LocalUserNum, bool bWasSuccessful, const FString& ListName, const FString& ErrorStr);
-	
-	/// Callback triggered when a friend's status or relationship changes.
+	/// Callback triggered when a friend is added or removed, or when their relationship changes.
 	void OnFriendsChangeReceived(int32 LocalUserNum);
+
+	/// Callback triggered when the online status of a user changes. EOS does not report it as a friends list change.
+	void OnPresenceReceived(const FUniqueNetId& UserId, const TSharedRef<FOnlineUserPresence>& Presence);
+
+	/// Broadcasts OnFriendsListUpdated on the next tick. Several calls in the same frame produce a single broadcast.
+	void NotifyFriendsListUpdated();
+
+	/// Runs an action on the next tick, or immediately if there is no world.
+	void RunOnNextTick(TFunction<void()> Action) const;
+
+	/// Retrieves the EOS online presence interface.
+	IOnlinePresencePtr GetOnlinePresenceInterface() const;
 
 	/// Retrieves the EOS online friends interface.
 	IOnlineFriendsPtr GetOnlineFriendsInterface() const;
@@ -72,4 +83,10 @@ private:
 
 	/// Handle for the real-time friends change delegate.
 	FDelegateHandle FriendsChangeDelegateHandle;
+
+	/// Handle for the real-time presence delegate.
+	FDelegateHandle PresenceReceivedDelegateHandle;
+
+	/// True while an OnFriendsListUpdated broadcast is waiting for the next tick.
+	bool bFriendsListUpdatePending = false;
 };

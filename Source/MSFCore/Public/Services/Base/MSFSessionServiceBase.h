@@ -51,6 +51,7 @@ public:
 	virtual FOnMSFSessionInviteReceived& GetOnSessionInviteReceivedDelegate() override { return OnSessionInviteReceivedDelegate; }
 	virtual FOnMSFJoinSessionRequested& GetOnJoinSessionRequestedDelegate() override { return OnJoinSessionRequestedDelegate; }
 	virtual FOnMSFLobbyMembersChanged& GetOnLobbyMembersChangedDelegate() override { return OnLobbyMembersChangedDelegate; }
+	virtual FOnMSFSessionMemberChanged& GetOnSessionMemberChangedDelegate() override { return OnSessionMemberChangedDelegate; }
 	//~ End IMSFSessionInterface
 
 protected:
@@ -87,4 +88,7 @@ protected:
 
 	/// Delegate triggered when lobby members change.
 	FOnMSFLobbyMembersChanged OnLobbyMembersChangedDelegate;
+
+	/// Delegate triggered when another player joins or leaves the current session.
+	FOnMSFSessionMemberChanged OnSessionMemberChangedDelegate;
 };

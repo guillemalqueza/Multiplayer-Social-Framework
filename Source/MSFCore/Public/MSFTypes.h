@@ -115,6 +115,46 @@ struct MSFCORE_API FMSFUserId
        : InternalId(FString::Printf(TEXT("%d:%s"), static_cast<int32>(Service), *Id))
     {
     }
+
+	/**
+	 * @brief Returns the raw platform-specific identifier, without the "ServiceType:" prefix.
+	 * @return The identifier as expected by the backend SDK.
+	 */
+	FString GetPlatformId() const
+	{
+		return ToPlatformId(InternalId);
+	}
+
+	/**
+	 * @brief Strips the "ServiceType:" prefix from an identifier string, if present.
+	 *
+	 * Accepts both standardized ids ("2:123456") and raw platform ids ("123456"), so callers can
+	 * pass either form to any service API.
+	 * @param InId The identifier string, with or without prefix.
+	 * @return The raw platform-specific identifier.
+	 */
+	static FString ToPlatformId(const FString& InId)
+	{
+		int32 ColonIndex = INDEX_NONE;
+		if (InId.FindChar(TEXT(':'), ColonIndex) && ColonIndex > 0)
+		{
+			bool bPrefixIsDigits = true;
+			for (int32 Index = 0; Index < ColonIndex; ++Index)
+			{
+				if (!FChar::IsDigit(InId[Index]))
+				{
+					bPrefixIsDigits = false;
+					break;
+				}
+			}
+
+			if (bPrefixIsDigits)
+			{
+				return InId.Mid(ColonIndex + 1);
+			}
+		}
+		return InId;
+	}
 };
 
 /**
@@ -407,6 +447,10 @@ struct MSFCORE_API FMSFJoinSessionOptions
 	UPROPERTY(BlueprintReadWrite, Category = "MSF|Session")
 	int32 SearchResultHandle = INDEX_NONE;
 
+	/// The handle ID obtained from an FMSFSessionInvite. When set, it is used instead of SearchResultHandle.
+	UPROPERTY(BlueprintReadWrite, Category = "MSF|Session")
+	int32 InviteHandle = INDEX_NONE;
+
 	/// A secret string used for direct connects or Discord rich presence joins.
 	UPROPERTY(BlueprintReadWrite, Category = "MSF|Session")
 	FString JoinSecret;
@@ -433,9 +477,17 @@ struct MSFCORE_API FMSFSessionResult
 	UPROPERTY(BlueprintReadOnly, Category = "MSF|Session")
 	FString ConnectString;
 	
+	/// Player hosting the joined session. Empty if the backend does not report it.
+	UPROPERTY(BlueprintReadOnly, Category = "MSF|Session")
+	FMSFUserId HostUserId;
+
 	/// Secret string required to invite others or join via presence.
 	UPROPERTY(BlueprintReadOnly, Category = "MSF|Session")
 	FString SessionSecret;
+
+	/// Backend identifier of the session.
+	UPROPERTY(BlueprintReadOnly, Category = "MSF|Session")
+	FString SessionId;
 
 	/// Human-readable error message if the operation failed.
 	UPROPERTY(BlueprintReadOnly, Category = "MSF|Session")

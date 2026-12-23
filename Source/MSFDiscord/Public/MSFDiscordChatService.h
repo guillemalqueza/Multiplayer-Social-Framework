@@ -65,16 +65,11 @@ private:
 	/// Retrieves the Discord local player subsystem.
 	UDiscordLocalPlayerSubsystem* GetDiscordSubsystem() const;
 
+	/// Returns the Discord lobby ID to use: the given one without prefix, or the active lobby if it is empty.
+	FString ResolveLobbyId(const FString& LobbyId) const;
+
 	/// Converts a Discord message handle to the standardized MSF format.
 	FMSFChatMessage ConvertDiscordMessageToMSF(UDiscordMessageHandle* DiscordMsg);
-
-	/// Callback triggered when lobby history is retrieved.
-	UFUNCTION()
-	void OnLobbyHistoryRetrieved(UDiscordClientResult* Result, const TArray<UDiscordMessageHandle*>& Messages);
-
-	/// Callback triggered when DM history is retrieved.
-	UFUNCTION()
-	void OnDMHistoryRetrieved(UDiscordClientResult* Result, const TArray<UDiscordMessageHandle*>& Messages);
 
 	/// Callback triggered when editing a message completes.
 	UFUNCTION()
@@ -91,4 +86,15 @@ private:
 	/// Callback triggered when a provisional merge is required.
 	UFUNCTION()
 	void OnProvisionalMergeRequired();
+
+	/// Converts and broadcasts a history result; always broadcasts, even when it is empty or failed.
+	void BroadcastHistory(const FString& RequestedId, UDiscordClientResult* Result, const TArray<UDiscordMessageHandle*>& Messages);
+
+	/// Binds Discord chat events once the Discord login completes.
+	UFUNCTION()
+	void HandleSubsystemLogin(const FMSFLoginResult& Result);
+
+	/// Unbinds Discord chat events after a Discord logout.
+	UFUNCTION()
+	void HandleSubsystemLogout(const FMSFLogoutResult& Result);
 };

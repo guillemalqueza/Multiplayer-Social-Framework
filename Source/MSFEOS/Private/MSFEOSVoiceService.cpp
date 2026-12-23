@@ -2,11 +2,16 @@
 
 #include "MSFEOSVoiceService.h"
 
-#include "OnlineSubsystem.h"
+#include "Engine/World.h"
+#include "EOSVoiceChat.h"
+#include "GameFramework/GameStateBase.h"
+#include "GameFramework/PlayerState.h"
+#include "Interfaces/OnlineFriendsInterface.h"
 #include "Interfaces/OnlineIdentityInterface.h"
+#include "IOnlineSubsystemEOS.h"
 #include "MSFLog.h"
+#include "OnlineSubsystem.h"
 #include "OnlineSubsystemUtils.h"
-#include "OnlineSubsystemEOS/Private/OnlineSubsystemEOS.h"
 #include "VoiceChat.h"
 
 #if PLATFORM_ANDROID
@@ -16,6 +21,17 @@
 
 void UMSFEOSVoiceService::Initialize()
 {
+#if WITH_EOSVOICECHAT
+    AudioStatusChangedHandle = FEOSVoiceChatDelegates::OnAudioStatusChanged.AddWeakLambda(this,
+        [this](const FString& LocalPlayerName, const FString& ChannelName, const FString& PlayerName, const EOS_ERTCAudioStatus Status)
+        {
+            if (Status == EOS_ERTCAudioStatus::EOS_RTCAS_Enabled)
+            {
+                HandleParticipantAudioEnabled(LocalPlayerName, ChannelName, PlayerName);
+            }
+        });
+#endif
+
     UE_LOG(LogMSFEOS, Log, TEXT("MSFEOSVoiceService: Initialized using VoiceChat Interface"));
 }
 
@@ -27,6 +43,28 @@ void UMSFEOSVoiceService::Shutdown()
         Proxy->OnPermissionsGrantedDynamicDelegate.RemoveAll(this);
     }
 #endif
+
+#if WITH_EOSVOICECHAT
+    FEOSVoiceChatDelegates::OnAudioStatusChanged.Remove(AudioStatusChangedHandle);
+    AudioStatusChangedHandle.Reset();
+#endif
+
+    if (bVoiceEventsBound)
+    {
+        if (IVoiceChatUser* VoiceUser = GetVoiceChatUser())
+        {
+            VoiceUser->OnVoiceChatPlayerAdded().RemoveAll(this);
+            VoiceUser->OnVoiceChatPlayerRemoved().RemoveAll(this);
+            VoiceUser->OnVoiceChatPlayerTalkingUpdated().RemoveAll(this);
+            VoiceUser->OnVoiceChatChannelExited().RemoveAll(this);
+            VoiceUser->OnVoiceChatLoggedOut().RemoveAll(this);
+        }
+        bVoiceEventsBound = false;
+    }
+
+    ActiveChannelName.Reset();
+    AnnouncedParticipants.Reset();
+    bHasLeftVoice = false;
 
     Super::Shutdown();
     UE_LOG(LogMSFEOS, Log, TEXT("MSFEOSVoiceService: Shutdown"));
@@ -55,7 +93,7 @@ IVoiceChatUser* UMSFEOSVoiceService::GetVoiceChatUser() const
         return nullptr;
     }
 
-    FOnlineSubsystemEOS* EOSSub = static_cast<FOnlineSubsystemEOS*>(Subsystem);
+    IOnlineSubsystemEOS* EOSSub = static_cast<IOnlineSubsystemEOS*>(Subsystem);
     IVoiceChatUser* VoiceUser = EOSSub->GetVoiceChatUserInterface(*UserId);
     
     if (!VoiceUser)
@@ -65,6 +103,154 @@ IVoiceChatUser* UMSFEOSVoiceService::GetVoiceChatUser() const
     }
 
     return VoiceUser;
+}
+
+void UMSFEOSVoiceService::BindVoiceEvents(IVoiceChatUser& VoiceUser)
+{
+    if (bVoiceEventsBound)
+    {
+        return;
+    }
+
+    VoiceUser.OnVoiceChatPlayerAdded().AddUObject(this, &UMSFEOSVoiceService::HandlePlayerAdded);
+    VoiceUser.OnVoiceChatPlayerRemoved().AddUObject(this, &UMSFEOSVoiceService::HandlePlayerRemoved);
+    VoiceUser.OnVoiceChatPlayerTalkingUpdated().AddUObject(this, &UMSFEOSVoiceService::HandlePlayerTalkingUpdated);
+    VoiceUser.OnVoiceChatChannelExited().AddUObject(this, &UMSFEOSVoiceService::HandleChannelExited);
+    VoiceUser.OnVoiceChatLoggedOut().AddUObject(this, &UMSFEOSVoiceService::HandleVoiceLoggedOut);
+    bVoiceEventsBound = true;
+}
+
+void UMSFEOSVoiceService::ApplyAudioState(IVoiceChatUser& VoiceUser) const
+{
+    VoiceUser.SetAudioInputDeviceMuted(bIsMuted || bIsDeafened);
+    VoiceUser.SetAudioOutputDeviceMuted(bIsDeafened || bHasLeftVoice);
+
+    if (bHasLeftVoice)
+    {
+        VoiceUser.TransmitToNoChannels();
+    }
+    else
+    {
+        VoiceUser.TransmitToAllChannels();
+    }
+}
+
+void UMSFEOSVoiceService::AnnounceCurrentParticipants(const IVoiceChatUser& VoiceUser)
+{
+    const TArray<FString> PlayerNames = VoiceUser.GetPlayersInChannel(ActiveChannelName);
+    AnnouncedParticipants.Reset();
+    AnnouncedParticipants.Append(PlayerNames);
+
+    for (const FString& PlayerName : PlayerNames)
+    {
+        OnVoiceParticipantChangedDelegate.Broadcast(PlayerName, true);
+    }
+}
+
+void UMSFEOSVoiceService::RestoreParticipantAudio(IVoiceChatUser& VoiceUser, const FString& PlayerName) const
+{
+    if (PlayerName != VoiceUser.GetLoggedInPlayerName())
+    {
+        VoiceUser.SetPlayerVolume(PlayerName, VoiceUser.GetPlayerVolume(PlayerName));
+    }
+}
+
+void UMSFEOSVoiceService::HandleParticipantAudioEnabled(const FString& LocalPlayerName, const FString& ChannelName, const FString& PlayerName)
+{
+    if (!bIsInVoice || ChannelName != ActiveChannelName)
+    {
+        return;
+    }
+
+    IVoiceChatUser* VoiceUser = GetVoiceChatUser();
+    if (VoiceUser && VoiceUser->GetLoggedInPlayerName() == LocalPlayerName)
+    {
+        RestoreParticipantAudio(*VoiceUser, PlayerName);
+    }
+}
+
+void UMSFEOSVoiceService::ResetVoiceState()
+{
+    if (!bIsInVoice)
+    {
+        return;
+    }
+
+    bIsInVoice = false;
+    ActiveChannelName.Reset();
+
+    const TSet<FString> RemovedParticipants = MoveTemp(AnnouncedParticipants);
+    AnnouncedParticipants.Reset();
+    for (const FString& PlayerName : RemovedParticipants)
+    {
+        OnVoiceParticipantChangedDelegate.Broadcast(PlayerName, false);
+    }
+
+    OnVoiceCallStatusChangedDelegate.Broadcast(EMSFVoiceCallStatus::Disconnected);
+}
+
+FString UMSFEOSVoiceService::ToVoicePlayerName(const FString& UserId)
+{
+    const FString PlatformId = FMSFUserId::ToPlatformId(UserId);
+    FString EpicAccountId;
+    FString ProductUserId;
+    return PlatformId.Split(TEXT("|"), &EpicAccountId, &ProductUserId) ? ProductUserId : PlatformId;
+}
+
+void UMSFEOSVoiceService::HandlePlayerAdded(const FString& ChannelName, const FString& PlayerName)
+{
+    if (!bIsInVoice || ChannelName != ActiveChannelName)
+    {
+        return;
+    }
+
+    bool bAlreadyAnnounced = false;
+    AnnouncedParticipants.Add(PlayerName, &bAlreadyAnnounced);
+    if (!bAlreadyAnnounced)
+    {
+        UE_LOG(LogMSFEOS, Log, TEXT("MSFEOSVoiceService: Participant %s joined voice"), *PlayerName);
+        OnVoiceParticipantChangedDelegate.Broadcast(PlayerName, true);
+    }
+}
+
+void UMSFEOSVoiceService::HandlePlayerRemoved(const FString& ChannelName, const FString& PlayerName)
+{
+    if (!bIsInVoice || ChannelName != ActiveChannelName)
+    {
+        return;
+    }
+
+    if (AnnouncedParticipants.Remove(PlayerName) > 0)
+    {
+        UE_LOG(LogMSFEOS, Log, TEXT("MSFEOSVoiceService: Participant %s left voice"), *PlayerName);
+        OnVoiceParticipantChangedDelegate.Broadcast(PlayerName, false);
+    }
+}
+
+void UMSFEOSVoiceService::HandlePlayerTalkingUpdated(const FString& ChannelName, const FString& PlayerName, bool bIsTalking)
+{
+    if (bIsInVoice && ChannelName == ActiveChannelName)
+    {
+        OnVoiceSpeakingStatusChangedDelegate.Broadcast(PlayerName, bIsTalking);
+    }
+}
+
+void UMSFEOSVoiceService::HandleChannelExited(const FString& ChannelName, const FVoiceChatResult& Reason)
+{
+    if (bIsInVoice && ChannelName == ActiveChannelName)
+    {
+        UE_LOG(LogMSFEOS, Log, TEXT("MSFEOSVoiceService: Voice channel closed"));
+        ResetVoiceState();
+    }
+}
+
+void UMSFEOSVoiceService::HandleVoiceLoggedOut(const FString& PlayerName)
+{
+    bVoiceEventsBound = false;
+    bIsMuted = false;
+    bIsDeafened = false;
+    bHasLeftVoice = false;
+    ResetVoiceState();
 }
 
 void UMSFEOSVoiceService::JoinVoice(const FMSFVoiceOptions& Options)
@@ -80,11 +266,12 @@ void UMSFEOSVoiceService::JoinVoice(const FMSFVoiceOptions& Options)
 
     if (bIsInVoice)
     {
-        UE_LOG(LogMSFEOS, Warning, TEXT("MSFEOSVoiceService: Already in voice"));
+        UE_LOG(LogMSFEOS, Log, TEXT("MSFEOSVoiceService: Already in voice, announcing current participants again"));
         FMSFVoiceResult Result;
         Result.bWasSuccessful = true;
         Result.ServiceUsed = EMSFServiceType::EOS;
         OnJoinVoiceCompleteDelegate.Broadcast(Result);
+        AnnounceCurrentParticipants(*VoiceUser);
         return;
     }
 
@@ -103,7 +290,7 @@ void UMSFEOSVoiceService::JoinVoice(const FMSFVoiceOptions& Options)
 
         PendingVoiceOptions = Options;
 
-        UAndroidPermissionCallbackProxy::GetInstance()->OnPermissionsGrantedDynamicDelegate.AddDynamic(
+        UAndroidPermissionCallbackProxy::GetInstance()->OnPermissionsGrantedDynamicDelegate.AddUniqueDynamic(
             this, &UMSFEOSVoiceService::OnAndroidMicrophonePermissionGranted);
 
         UAndroidPermissionFunctionLibrary::AcquirePermissions(PermissionsToRequest);
@@ -125,12 +312,24 @@ void UMSFEOSVoiceService::ExecuteJoinVoice(const FMSFVoiceOptions& Options)
         return;
     }
 
+    const TArray<FString> Channels = VoiceUser->GetChannels();
+    if (Channels.IsEmpty())
+    {
+        UE_LOG(LogMSFEOS, Warning,
+               TEXT("MSFEOSVoiceService: No voice channel. Join a lobby created with bUseLobbiesVoiceChatIfAvailable first"));
+        OnJoinVoiceCompleteDelegate.Broadcast(
+            FMSFVoiceResult::MakeFail(EMSFServiceType::EOS, TEXT("The current lobby has no voice channel.")));
+        return;
+    }
+
+    ActiveChannelName = Channels.Last();
     bIsInVoice = true;
+    bHasLeftVoice = false;
+    bIsMuted = Options.bMuted;
+    bIsDeafened = Options.bDeafened;
 
-    SetMuted(Options.bMuted);
-    SetDeafened(Options.bDeafened);
-
-    VoiceUser->TransmitToAllChannels();
+    BindVoiceEvents(*VoiceUser);
+    ApplyAudioState(*VoiceUser);
 
     UE_LOG(LogMSFEOS, Log, TEXT("MSFEOSVoiceService: Joined voice successfully"));
 
@@ -138,6 +337,13 @@ void UMSFEOSVoiceService::ExecuteJoinVoice(const FMSFVoiceOptions& Options)
     Result.bWasSuccessful = true;
     Result.ServiceUsed = EMSFServiceType::EOS;
     OnJoinVoiceCompleteDelegate.Broadcast(Result);
+    OnVoiceCallStatusChangedDelegate.Broadcast(EMSFVoiceCallStatus::Connected);
+
+    for (const FString& PlayerName : VoiceUser->GetPlayersInChannel(ActiveChannelName))
+    {
+        RestoreParticipantAudio(*VoiceUser, PlayerName);
+    }
+    AnnounceCurrentParticipants(*VoiceUser);
 }
 
 void UMSFEOSVoiceService::OnAndroidMicrophonePermissionGranted(const TArray<FString>& Permissions, const TArray<bool>& GrantResults)
@@ -169,45 +375,28 @@ void UMSFEOSVoiceService::LeaveVoice(FName SessionName)
 {
     if (IVoiceChatUser* VoiceUser = GetVoiceChatUser())
     {
-        VoiceUser->LeaveChannel(SessionName.ToString(), FOnVoiceChatChannelLeaveCompleteDelegate::CreateLambda(
-            [this](const FString& ChannelName, const FVoiceChatResult& Result)
-            {
-                bIsInVoice = false;
-
-                FMSFVoiceResult VoiceResult;
-                VoiceResult.bWasSuccessful = Result.IsSuccess();
-                VoiceResult.ServiceUsed = EMSFServiceType::EOS;
-
-                if (Result.IsSuccess())
-                {
-                    UE_LOG(LogMSFEOS, Log, TEXT("MSFEOSVoiceService: Left voice successfully"));
-                }
-                else
-                {
-                    UE_LOG(LogMSFEOS, Error, TEXT("MSFEOSVoiceService: Failed to leave voice channel: %s"), *Result.ErrorDesc);
-                }
-
-                OnLeaveVoiceCompleteDelegate.Broadcast(VoiceResult);
-            }
-        ));
+        bHasLeftVoice = true;
+        BindVoiceEvents(*VoiceUser);
+        ApplyAudioState(*VoiceUser);
     }
-    else
-    {
-        bIsInVoice = false;
-        
-        FMSFVoiceResult Result;
-        Result.bWasSuccessful = true;
-        Result.ServiceUsed = EMSFServiceType::EOS;
-        OnLeaveVoiceCompleteDelegate.Broadcast(Result);
-    }
+
+    ResetVoiceState();
+
+    UE_LOG(LogMSFEOS, Log, TEXT("MSFEOSVoiceService: Left voice successfully"));
+
+    FMSFVoiceResult Result;
+    Result.bWasSuccessful = true;
+    Result.ServiceUsed = EMSFServiceType::EOS;
+    OnLeaveVoiceCompleteDelegate.Broadcast(Result);
 }
 
 void UMSFEOSVoiceService::SetMuted(bool bNewMuted)
 {
     if (IVoiceChatUser* VoiceUser = GetVoiceChatUser())
     {
-        VoiceUser->SetAudioInputDeviceMuted(bNewMuted);
         bIsMuted = bNewMuted;
+        BindVoiceEvents(*VoiceUser);
+        ApplyAudioState(*VoiceUser);
         UE_LOG(LogMSFEOS, Log, TEXT("MSFEOSVoiceService: Mute set to %s"), bNewMuted ? TEXT("true") : TEXT("false"));
     }
     else
@@ -220,9 +409,9 @@ void UMSFEOSVoiceService::SetDeafened(bool bNewDeafened)
 {
     if (IVoiceChatUser* VoiceUser = GetVoiceChatUser())
     {
-        VoiceUser->SetAudioOutputDeviceMuted(bNewDeafened);
-        VoiceUser->SetAudioInputDeviceMuted(bNewDeafened);
         bIsDeafened = bNewDeafened;
+        BindVoiceEvents(*VoiceUser);
+        ApplyAudioState(*VoiceUser);
         UE_LOG(LogMSFEOS, Log, TEXT("MSFEOSVoiceService: Deafened set to %s"), bNewDeafened ? TEXT("true") : TEXT("false"));
     }
     else
@@ -340,7 +529,7 @@ void UMSFEOSVoiceService::SetParticipantVolume(const FString& UserId, float Volu
 {
     if (IVoiceChatUser* VoiceUser = GetVoiceChatUser())
     {
-        VoiceUser->SetPlayerVolume(UserId, Volume);
+        VoiceUser->SetPlayerVolume(ToVoicePlayerName(UserId), Volume);
         UE_LOG(LogMSFEOS, Log, TEXT("MSFEOSVoiceService: Participant %s volume set to %f"), *UserId, Volume);
     }
     else
@@ -353,7 +542,7 @@ float UMSFEOSVoiceService::GetParticipantVolume(const FString& UserId) const
 {
     if (IVoiceChatUser* VoiceUser = GetVoiceChatUser())
     {
-        return VoiceUser->GetPlayerVolume(UserId);
+        return VoiceUser->GetPlayerVolume(ToVoicePlayerName(UserId));
     }
     
     UE_LOG(LogMSFEOS, Warning, TEXT("MSFEOSVoiceService: VoiceChatUser not available for GetParticipantVolume"));
@@ -364,7 +553,7 @@ void UMSFEOSVoiceService::SetParticipantMuted(const FString& UserId, bool bMuted
 {
     if (IVoiceChatUser* VoiceUser = GetVoiceChatUser())
     {
-        VoiceUser->SetPlayerMuted(UserId, bMuted);
+        VoiceUser->SetPlayerMuted(ToVoicePlayerName(UserId), bMuted);
         UE_LOG(LogMSFEOS, Log, TEXT("MSFEOSVoiceService: Participant %s muted set to %s"), *UserId, bMuted ? TEXT("true") : TEXT("false"));
     }
     else
@@ -377,9 +566,60 @@ bool UMSFEOSVoiceService::IsParticipantMuted(const FString& UserId) const
 {
     if (IVoiceChatUser* VoiceUser = GetVoiceChatUser())
     {
-        return VoiceUser->IsPlayerMuted(UserId);
+        return VoiceUser->IsPlayerMuted(ToVoicePlayerName(UserId));
     }
     
     UE_LOG(LogMSFEOS, Warning, TEXT("MSFEOSVoiceService: VoiceChatUser not available for IsParticipantMuted"));
     return false;
+}
+
+FString UMSFEOSVoiceService::GetParticipantDisplayName(const FString& UserId) const
+{
+    const FString PlayerName = ToVoicePlayerName(UserId);
+    if (PlayerName.IsEmpty())
+    {
+        return UserId;
+    }
+
+    const UWorld* World = GetWorld();
+    if (const AGameStateBase* GameState = World ? World->GetGameState() : nullptr)
+    {
+        for (const APlayerState* PlayerState : GameState->PlayerArray)
+        {
+            if (PlayerState && PlayerState->GetUniqueId().IsValid()
+                && ToVoicePlayerName(PlayerState->GetUniqueId().ToString()) == PlayerName
+                && !PlayerState->GetPlayerName().IsEmpty())
+            {
+                return PlayerState->GetPlayerName();
+            }
+        }
+    }
+
+    if (const IOnlineSubsystem* Subsystem = Online::GetSubsystem(World, FName("EOS")))
+    {
+        const IOnlineIdentityPtr Identity = Subsystem->GetIdentityInterface();
+        const FUniqueNetIdPtr LocalUserId = Identity.IsValid() ? Identity->GetUniquePlayerId(0) : nullptr;
+        if (LocalUserId.IsValid() && ToVoicePlayerName(LocalUserId->ToString()) == PlayerName)
+        {
+            const FString Nickname = Identity->GetPlayerNickname(0);
+            return Nickname.IsEmpty() ? PlayerName : Nickname;
+        }
+
+        const IOnlineFriendsPtr FriendsInterface = Subsystem->GetFriendsInterface();
+        TArray<TSharedRef<FOnlineFriend>> Friends;
+        if (FriendsInterface.IsValid()
+            && FriendsInterface->GetFriendsList(0, EFriendsLists::ToString(EFriendsLists::Default), Friends))
+        {
+            for (const TSharedRef<FOnlineFriend>& Friend : Friends)
+            {
+                if (ToVoicePlayerName(Friend->GetUserId()->ToString()) == PlayerName
+                    && !Friend->GetDisplayName().IsEmpty())
+                {
+                    return Friend->GetDisplayName();
+                }
+            }
+        }
+    }
+
+    return PlayerName;
 }
