@@ -447,6 +447,10 @@ struct MSFCORE_API FMSFJoinSessionOptions
 	UPROPERTY(BlueprintReadWrite, Category = "MSF|Session")
 	int32 SearchResultHandle = INDEX_NONE;
 
+	/// The handle ID obtained from an FMSFSessionInvite. When set, it is used instead of SearchResultHandle.
+	UPROPERTY(BlueprintReadWrite, Category = "MSF|Session")
+	int32 InviteHandle = INDEX_NONE;
+
 	/// A secret string used for direct connects or Discord rich presence joins.
 	UPROPERTY(BlueprintReadWrite, Category = "MSF|Session")
 	FString JoinSecret;
@@ -473,6 +477,10 @@ struct MSFCORE_API FMSFSessionResult
 	UPROPERTY(BlueprintReadOnly, Category = "MSF|Session")
 	FString ConnectString;
 	
+	/// Player hosting the joined session. Empty if the backend does not report it.
+	UPROPERTY(BlueprintReadOnly, Category = "MSF|Session")
+	FMSFUserId HostUserId;
+
 	/// Secret string required to invite others or join via presence.
 	UPROPERTY(BlueprintReadOnly, Category = "MSF|Session")
 	FString SessionSecret;

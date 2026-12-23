@@ -30,6 +30,8 @@ DECLARE_MULTICAST_DELEGATE_OneParam(FOnMSFSessionInviteReceived, const FMSFSessi
 DECLARE_MULTICAST_DELEGATE_OneParam(FOnMSFJoinSessionRequested, const FMSFJoinSessionOptions& /*Options*/);
 /// Delegate triggered when the number of members in a lobby changes.
 DECLARE_MULTICAST_DELEGATE_TwoParams(FOnMSFLobbyMembersChanged, int32 /*CurrentSize*/, int32 /*MaxSize*/);
+/// Delegate triggered when another player joins or leaves the current session.
+DECLARE_MULTICAST_DELEGATE_TwoParams(FOnMSFSessionMemberChanged, const FMSFUserId& /*UserId*/, bool /*bJoined*/);
 
 /**
  * @class IMSFSessionInterface
@@ -118,4 +120,6 @@ public:
 	virtual FOnMSFJoinSessionRequested& GetOnJoinSessionRequestedDelegate() = 0;
 	/// Gets the delegate triggered when lobby members change.
 	virtual FOnMSFLobbyMembersChanged& GetOnLobbyMembersChangedDelegate() = 0;
+	/// Gets the delegate triggered when another player joins or leaves the current session.
+	virtual FOnMSFSessionMemberChanged& GetOnSessionMemberChangedDelegate() = 0;
 };
