@@ -534,6 +534,17 @@
 </dl>
 </dd></dl>
 
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4NK10FMSFUserId13GetPlatformIdEv">
+<span id="_CPPv3NK10FMSFUserId13GetPlatformIdEv"></span><span id="_CPPv2NK10FMSFUserId13GetPlatformIdEv"></span><span id="FMSFUserId::GetPlatformIdC"></span><span class="target" id="structFMSFUserId_1a38d54d339827465ec0bb23ebce59ecf7"></span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="n"><span class="pre">FString</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">GetPlatformId</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">const</span></span><a class="headerlink" href="#_CPPv4NK10FMSFUserId13GetPlatformIdEv" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Returns the raw platform-specific identifier, without the “ServiceType:” prefix. </p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>The identifier as expected by the backend SDK. </p>
+</dd>
+</dl>
+</dd></dl>
+
 </div>
 <div class="breathe-sectiondef docutils container">
 <p class="breathe-sectiondef-title rubric" id="breathe-section-title-public-members">Public Members</p>
@@ -541,6 +552,24 @@
 <dt class="sig sig-object cpp" id="_CPPv4N10FMSFUserId10InternalIdE">
 <span id="_CPPv3N10FMSFUserId10InternalIdE"></span><span id="_CPPv2N10FMSFUserId10InternalIdE"></span><span id="FMSFUserId::InternalId__FString"></span><span class="target" id="structFMSFUserId_1a77ff4be2c66089237a5c2f52a14a800e"></span><span class="n"><span class="pre">FString</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">InternalId</span></span></span><a class="headerlink" href="#_CPPv4N10FMSFUserId10InternalIdE" title="Link to this definition">¶</a><br /></dt>
 <dd><p>The internal string representation of the user ID (usually formatted as “ServiceType:Id”). </p>
+</dd></dl>
+
+</div>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-public-static-functions">Public Static Functions</p>
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N10FMSFUserId12ToPlatformIdERK7FString">
+<span id="_CPPv3N10FMSFUserId12ToPlatformIdERK7FString"></span><span id="_CPPv2N10FMSFUserId12ToPlatformIdERK7FString"></span><span id="FMSFUserId::ToPlatformId__FStringCR"></span><span class="target" id="structFMSFUserId_1ac107312ec74622b8fa6c8bccffd9d5dd"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="n"><span class="pre">FString</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">ToPlatformId</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="n"><span class="pre">FString</span></span><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">InId</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N10FMSFUserId12ToPlatformIdERK7FString" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Strips the “ServiceType:” prefix from an identifier string, if present. </p>
+<p>Accepts both standardized ids (“2:123456”) and raw platform ids (“123456”), so callers can pass either form to any service API. </p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>InId</strong> – The identifier string, with or without prefix. </p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The raw platform-specific identifier. </p>
+</dd>
+</dl>
 </dd></dl>
 
 </div>
@@ -932,6 +961,12 @@
 </dd></dl>
 
 <dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N22FMSFJoinSessionOptions12InviteHandleE">
+<span id="_CPPv3N22FMSFJoinSessionOptions12InviteHandleE"></span><span id="_CPPv2N22FMSFJoinSessionOptions12InviteHandleE"></span><span id="FMSFJoinSessionOptions::InviteHandle__int32"></span><span class="target" id="structFMSFJoinSessionOptions_1a7f006e069083bfbb517265a63f445e07"></span><span class="n"><span class="pre">int32</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">InviteHandle</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="n"><span class="pre">INDEX_NONE</span></span><a class="headerlink" href="#_CPPv4N22FMSFJoinSessionOptions12InviteHandleE" title="Link to this definition">¶</a><br /></dt>
+<dd><p>The handle ID obtained from an <a class="reference internal" href="#structFMSFSessionInvite"><span class="std std-ref">FMSFSessionInvite</span></a>. When set, it is used instead of SearchResultHandle. </p>
+</dd></dl>
+
+<dl class="cpp var">
 <dt class="sig sig-object cpp" id="_CPPv4N22FMSFJoinSessionOptions10JoinSecretE">
 <span id="_CPPv3N22FMSFJoinSessionOptions10JoinSecretE"></span><span id="_CPPv2N22FMSFJoinSessionOptions10JoinSecretE"></span><span id="FMSFJoinSessionOptions::JoinSecret__FString"></span><span class="target" id="structFMSFJoinSessionOptions_1a52debd500bfaee8f9c0a3980d74d158b"></span><span class="n"><span class="pre">FString</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">JoinSecret</span></span></span><a class="headerlink" href="#_CPPv4N22FMSFJoinSessionOptions10JoinSecretE" title="Link to this definition">¶</a><br /></dt>
 <dd><p>A secret string used for direct connects or Discord rich presence joins. </p>
@@ -967,9 +1002,21 @@
 </dd></dl>
 
 <dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N17FMSFSessionResult10HostUserIdE">
+<span id="_CPPv3N17FMSFSessionResult10HostUserIdE"></span><span id="_CPPv2N17FMSFSessionResult10HostUserIdE"></span><span id="FMSFSessionResult::HostUserId__FMSFUserId"></span><span class="target" id="structFMSFSessionResult_1a94d9d7641222e245c19ff581001c3ab1"></span><a class="reference internal" href="#_CPPv410FMSFUserId" title="FMSFUserId"><span class="n"><span class="pre">FMSFUserId</span></span></a><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">HostUserId</span></span></span><a class="headerlink" href="#_CPPv4N17FMSFSessionResult10HostUserIdE" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Player hosting the joined session. Empty if the backend does not report it. </p>
+</dd></dl>
+
+<dl class="cpp var">
 <dt class="sig sig-object cpp" id="_CPPv4N17FMSFSessionResult13SessionSecretE">
 <span id="_CPPv3N17FMSFSessionResult13SessionSecretE"></span><span id="_CPPv2N17FMSFSessionResult13SessionSecretE"></span><span id="FMSFSessionResult::SessionSecret__FString"></span><span class="target" id="structFMSFSessionResult_1aeb811edb71081958b40fc683dbf27303"></span><span class="n"><span class="pre">FString</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">SessionSecret</span></span></span><a class="headerlink" href="#_CPPv4N17FMSFSessionResult13SessionSecretE" title="Link to this definition">¶</a><br /></dt>
 <dd><p>Secret string required to invite others or join via presence. </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N17FMSFSessionResult9SessionIdE">
+<span id="_CPPv3N17FMSFSessionResult9SessionIdE"></span><span id="_CPPv2N17FMSFSessionResult9SessionIdE"></span><span id="FMSFSessionResult::SessionId__FString"></span><span class="target" id="structFMSFSessionResult_1af6fc6b2b6de98d54cba5ef27d144b9c6"></span><span class="n"><span class="pre">FString</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">SessionId</span></span></span><a class="headerlink" href="#_CPPv4N17FMSFSessionResult9SessionIdE" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Backend identifier of the session. </p>
 </dd></dl>
 
 <dl class="cpp var">
@@ -2141,6 +2188,12 @@
 <dd><p>Delegate triggered when the number of members in a lobby changes. </p>
 </dd></dl>
 
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv436DECLARE_MULTICAST_DELEGATE_TwoParams26FOnMSFSessionMemberChangedRK10FMSFUserIdb">
+<span id="_CPPv336DECLARE_MULTICAST_DELEGATE_TwoParams26FOnMSFSessionMemberChangedRK10FMSFUserIdb"></span><span id="_CPPv236DECLARE_MULTICAST_DELEGATE_TwoParams26FOnMSFSessionMemberChangedRK10FMSFUserIdb"></span><span id="DECLARE_MULTICAST_DELEGATE_TwoParams__FOnMSFSessionMemberChanged.FMSFUserIdCR.b"></span><span class="target" id="MSFSessionInterface_8h_1aadf22997b702f9865e09faaa2fec69c7"></span><span class="sig-name descname"><span class="n"><span class="pre">DECLARE_MULTICAST_DELEGATE_TwoParams</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">FOnMSFSessionMemberChanged</span></span>, <span class="k"><span class="pre">const</span></span><span class="w"> </span><a class="reference internal" href="#_CPPv410FMSFUserId" title="FMSFUserId"><span class="n"><span class="pre">FMSFUserId</span></span></a><span class="p"><span class="pre">&amp;</span></span>, <span class="kt"><span class="pre">bool</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv436DECLARE_MULTICAST_DELEGATE_TwoParams26FOnMSFSessionMemberChangedRK10FMSFUserIdb" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Delegate triggered when another player joins or leaves the current session. </p>
+</dd></dl>
+
 </div>
 <dl class="cpp class">
 <dt class="sig sig-object cpp" id="_CPPv420UMSFSessionInterface">
@@ -2322,6 +2375,12 @@
 <dt class="sig sig-object cpp" id="_CPPv4N20IMSFSessionInterface32GetOnLobbyMembersChangedDelegateEv">
 <span id="_CPPv3N20IMSFSessionInterface32GetOnLobbyMembersChangedDelegateEv"></span><span id="_CPPv2N20IMSFSessionInterface32GetOnLobbyMembersChangedDelegateEv"></span><span id="IMSFSessionInterface::GetOnLobbyMembersChangedDelegate"></span><span class="target" id="classIMSFSessionInterface_1a3c1491c350964b8e53d1eb65d653f962"></span><span class="k"><span class="pre">virtual</span></span><span class="w"> </span><span class="n"><span class="pre">FOnMSFLobbyMembersChanged</span></span><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="sig-name descname"><span class="n"><span class="pre">GetOnLobbyMembersChangedDelegate</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="m"><span class="pre">0</span></span><a class="headerlink" href="#_CPPv4N20IMSFSessionInterface32GetOnLobbyMembersChangedDelegateEv" title="Link to this definition">¶</a><br /></dt>
 <dd><p>Gets the delegate triggered when lobby members change. </p>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N20IMSFSessionInterface33GetOnSessionMemberChangedDelegateEv">
+<span id="_CPPv3N20IMSFSessionInterface33GetOnSessionMemberChangedDelegateEv"></span><span id="_CPPv2N20IMSFSessionInterface33GetOnSessionMemberChangedDelegateEv"></span><span id="IMSFSessionInterface::GetOnSessionMemberChangedDelegate"></span><span class="target" id="classIMSFSessionInterface_1ae6b3919e86c9ed9dbf576a6198eea8de"></span><span class="k"><span class="pre">virtual</span></span><span class="w"> </span><span class="n"><span class="pre">FOnMSFSessionMemberChanged</span></span><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="sig-name descname"><span class="n"><span class="pre">GetOnSessionMemberChangedDelegate</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="m"><span class="pre">0</span></span><a class="headerlink" href="#_CPPv4N20IMSFSessionInterface33GetOnSessionMemberChangedDelegateEv" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Gets the delegate triggered when another player joins or leaves the current session. </p>
 </dd></dl>
 
 </div>
@@ -2559,6 +2618,20 @@
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
 <dd class="field-even"><p>True if muted locally. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4NK18IMSFVoiceInterface25GetParticipantDisplayNameERK7FString">
+<span id="_CPPv3NK18IMSFVoiceInterface25GetParticipantDisplayNameERK7FString"></span><span id="_CPPv2NK18IMSFVoiceInterface25GetParticipantDisplayNameERK7FString"></span><span id="IMSFVoiceInterface::GetParticipantDisplayName__FStringCRC"></span><span class="target" id="classIMSFVoiceInterface_1a8610281532998539a763abbec4d4e5e4"></span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="k"><span class="pre">virtual</span></span><span class="w"> </span><span class="n"><span class="pre">FString</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">GetParticipantDisplayName</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="n"><span class="pre">FString</span></span><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">UserId</span></span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">const</span></span><a class="headerlink" href="#_CPPv4NK18IMSFVoiceInterface25GetParticipantDisplayNameERK7FString" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Returns the display name of a voice participant. </p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>UserId</strong> – The ID of the participant, as given by the participant events. </p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The name, or the ID itself if the service cannot resolve it. </p>
 </dd>
 </dl>
 </dd></dl>
@@ -3426,6 +3499,12 @@
 <dd><p>Gets the delegate triggered when lobby members change. </p>
 </dd></dl>
 
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N22UMSFSessionServiceBase33GetOnSessionMemberChangedDelegateEv">
+<span id="_CPPv3N22UMSFSessionServiceBase33GetOnSessionMemberChangedDelegateEv"></span><span id="_CPPv2N22UMSFSessionServiceBase33GetOnSessionMemberChangedDelegateEv"></span><span id="UMSFSessionServiceBase::GetOnSessionMemberChangedDelegate"></span><span class="target" id="classUMSFSessionServiceBase_1a3378d8bbf15304b7ddc813ebcaf92f44"></span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="k"><span class="pre">virtual</span></span><span class="w"> </span><span class="n"><span class="pre">FOnMSFSessionMemberChanged</span></span><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="sig-name descname"><span class="n"><span class="pre">GetOnSessionMemberChangedDelegate</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N22UMSFSessionServiceBase33GetOnSessionMemberChangedDelegateEv" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Gets the delegate triggered when another player joins or leaves the current session. </p>
+</dd></dl>
+
 </div>
 <div class="breathe-sectiondef docutils container">
 <p class="breathe-sectiondef-title rubric" id="breathe-section-title-protected-attributes">Protected Attributes</p>
@@ -3493,6 +3572,12 @@
 <dt class="sig sig-object cpp" id="_CPPv4N22UMSFSessionServiceBase29OnLobbyMembersChangedDelegateE">
 <span id="_CPPv3N22UMSFSessionServiceBase29OnLobbyMembersChangedDelegateE"></span><span id="_CPPv2N22UMSFSessionServiceBase29OnLobbyMembersChangedDelegateE"></span><span id="UMSFSessionServiceBase::OnLobbyMembersChangedDelegate__FOnMSFLobbyMembersChanged"></span><span class="target" id="classUMSFSessionServiceBase_1a7f1636ce4ab5c1324de86a676d3ff5a0"></span><span class="n"><span class="pre">FOnMSFLobbyMembersChanged</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">OnLobbyMembersChangedDelegate</span></span></span><a class="headerlink" href="#_CPPv4N22UMSFSessionServiceBase29OnLobbyMembersChangedDelegateE" title="Link to this definition">¶</a><br /></dt>
 <dd><p>Delegate triggered when lobby members change. </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N22UMSFSessionServiceBase30OnSessionMemberChangedDelegateE">
+<span id="_CPPv3N22UMSFSessionServiceBase30OnSessionMemberChangedDelegateE"></span><span id="_CPPv2N22UMSFSessionServiceBase30OnSessionMemberChangedDelegateE"></span><span id="UMSFSessionServiceBase::OnSessionMemberChangedDelegate__FOnMSFSessionMemberChanged"></span><span class="target" id="classUMSFSessionServiceBase_1a95b9b1e659fe9b9b36dc78991c649cbf"></span><span class="n"><span class="pre">FOnMSFSessionMemberChanged</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">OnSessionMemberChangedDelegate</span></span></span><a class="headerlink" href="#_CPPv4N22UMSFSessionServiceBase30OnSessionMemberChangedDelegateE" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Delegate triggered when another player joins or leaves the current session. </p>
 </dd></dl>
 
 </div>
@@ -3949,7 +4034,9 @@
 <li><a class="reference internal" href="#_CPPv410FMSFUserId"><code class="docutils literal notranslate"><span class="pre">FMSFUserId</span></code></a><ul>
 <li><a class="reference internal" href="#_CPPv4N10FMSFUserId10FMSFUserIdEv"><code class="docutils literal notranslate"><span class="pre">FMSFUserId()</span></code></a></li>
 <li><a class="reference internal" href="#_CPPv4N10FMSFUserId10FMSFUserIdE15EMSFServiceTypeRK7FString"><code class="docutils literal notranslate"><span class="pre">FMSFUserId()</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4NK10FMSFUserId13GetPlatformIdEv"><code class="docutils literal notranslate"><span class="pre">GetPlatformId()</span></code></a></li>
 <li><a class="reference internal" href="#_CPPv4N10FMSFUserId10InternalIdE"><code class="docutils literal notranslate"><span class="pre">InternalId</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4N10FMSFUserId12ToPlatformIdERK7FString"><code class="docutils literal notranslate"><span class="pre">ToPlatformId()</span></code></a></li>
 </ul>
 </li>
 <li><a class="reference internal" href="#_CPPv412FMSFUserInfo"><code class="docutils literal notranslate"><span class="pre">FMSFUserInfo</span></code></a><ul>
@@ -4018,6 +4105,7 @@
 <li><a class="reference internal" href="#_CPPv422FMSFJoinSessionOptions"><code class="docutils literal notranslate"><span class="pre">FMSFJoinSessionOptions</span></code></a><ul>
 <li><a class="reference internal" href="#_CPPv4N22FMSFJoinSessionOptions11SessionNameE"><code class="docutils literal notranslate"><span class="pre">SessionName</span></code></a></li>
 <li><a class="reference internal" href="#_CPPv4N22FMSFJoinSessionOptions18SearchResultHandleE"><code class="docutils literal notranslate"><span class="pre">SearchResultHandle</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4N22FMSFJoinSessionOptions12InviteHandleE"><code class="docutils literal notranslate"><span class="pre">InviteHandle</span></code></a></li>
 <li><a class="reference internal" href="#_CPPv4N22FMSFJoinSessionOptions10JoinSecretE"><code class="docutils literal notranslate"><span class="pre">JoinSecret</span></code></a></li>
 </ul>
 </li>
@@ -4025,7 +4113,9 @@
 <li><a class="reference internal" href="#_CPPv4N17FMSFSessionResult14bWasSuccessfulE"><code class="docutils literal notranslate"><span class="pre">bWasSuccessful</span></code></a></li>
 <li><a class="reference internal" href="#_CPPv4N17FMSFSessionResult11ServiceUsedE"><code class="docutils literal notranslate"><span class="pre">ServiceUsed</span></code></a></li>
 <li><a class="reference internal" href="#_CPPv4N17FMSFSessionResult13ConnectStringE"><code class="docutils literal notranslate"><span class="pre">ConnectString</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4N17FMSFSessionResult10HostUserIdE"><code class="docutils literal notranslate"><span class="pre">HostUserId</span></code></a></li>
 <li><a class="reference internal" href="#_CPPv4N17FMSFSessionResult13SessionSecretE"><code class="docutils literal notranslate"><span class="pre">SessionSecret</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4N17FMSFSessionResult9SessionIdE"><code class="docutils literal notranslate"><span class="pre">SessionId</span></code></a></li>
 <li><a class="reference internal" href="#_CPPv4N17FMSFSessionResult12ErrorMessageE"><code class="docutils literal notranslate"><span class="pre">ErrorMessage</span></code></a></li>
 <li><a class="reference internal" href="#_CPPv4N17FMSFSessionResult14CustomSettingsE"><code class="docutils literal notranslate"><span class="pre">CustomSettings</span></code></a></li>
 <li><a class="reference internal" href="#_CPPv4N17FMSFSessionResult8MakeFailE15EMSFServiceTypeRK7FString"><code class="docutils literal notranslate"><span class="pre">MakeFail()</span></code></a></li>
@@ -4216,6 +4306,7 @@
 <li><a class="reference internal" href="#_CPPv435DECLARE_MULTICAST_DELEGATE_OneParam27FOnMSFSessionInviteReceivedRK17FMSFSessionInvite"><code class="docutils literal notranslate"><span class="pre">DECLARE_MULTICAST_DELEGATE_OneParam()</span></code></a></li>
 <li><a class="reference internal" href="#_CPPv435DECLARE_MULTICAST_DELEGATE_OneParam26FOnMSFJoinSessionRequestedRK22FMSFJoinSessionOptions"><code class="docutils literal notranslate"><span class="pre">DECLARE_MULTICAST_DELEGATE_OneParam()</span></code></a></li>
 <li><a class="reference internal" href="#_CPPv436DECLARE_MULTICAST_DELEGATE_TwoParams25FOnMSFLobbyMembersChanged5int325int32"><code class="docutils literal notranslate"><span class="pre">DECLARE_MULTICAST_DELEGATE_TwoParams()</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv436DECLARE_MULTICAST_DELEGATE_TwoParams26FOnMSFSessionMemberChangedRK10FMSFUserIdb"><code class="docutils literal notranslate"><span class="pre">DECLARE_MULTICAST_DELEGATE_TwoParams()</span></code></a></li>
 <li><a class="reference internal" href="#_CPPv420UMSFSessionInterface"><code class="docutils literal notranslate"><span class="pre">UMSFSessionInterface</span></code></a></li>
 <li><a class="reference internal" href="#_CPPv420IMSFSessionInterface"><code class="docutils literal notranslate"><span class="pre">IMSFSessionInterface</span></code></a><ul>
 <li><a class="reference internal" href="#_CPPv4N20IMSFSessionInterface13CreateSessionERK24FMSFCreateSessionOptions"><code class="docutils literal notranslate"><span class="pre">CreateSession()</span></code></a></li>
@@ -4238,6 +4329,7 @@
 <li><a class="reference internal" href="#_CPPv4N20IMSFSessionInterface34GetOnSessionInviteReceivedDelegateEv"><code class="docutils literal notranslate"><span class="pre">GetOnSessionInviteReceivedDelegate()</span></code></a></li>
 <li><a class="reference internal" href="#_CPPv4N20IMSFSessionInterface33GetOnJoinSessionRequestedDelegateEv"><code class="docutils literal notranslate"><span class="pre">GetOnJoinSessionRequestedDelegate()</span></code></a></li>
 <li><a class="reference internal" href="#_CPPv4N20IMSFSessionInterface32GetOnLobbyMembersChangedDelegateEv"><code class="docutils literal notranslate"><span class="pre">GetOnLobbyMembersChangedDelegate()</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4N20IMSFSessionInterface33GetOnSessionMemberChangedDelegateEv"><code class="docutils literal notranslate"><span class="pre">GetOnSessionMemberChangedDelegate()</span></code></a></li>
 </ul>
 </li>
 </ul>
@@ -4268,6 +4360,7 @@
 <li><a class="reference internal" href="#_CPPv4NK18IMSFVoiceInterface20GetParticipantVolumeERK7FString"><code class="docutils literal notranslate"><span class="pre">GetParticipantVolume()</span></code></a></li>
 <li><a class="reference internal" href="#_CPPv4N18IMSFVoiceInterface19SetParticipantMutedERK7FStringb"><code class="docutils literal notranslate"><span class="pre">SetParticipantMuted()</span></code></a></li>
 <li><a class="reference internal" href="#_CPPv4NK18IMSFVoiceInterface18IsParticipantMutedERK7FString"><code class="docutils literal notranslate"><span class="pre">IsParticipantMuted()</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4NK18IMSFVoiceInterface25GetParticipantDisplayNameERK7FString"><code class="docutils literal notranslate"><span class="pre">GetParticipantDisplayName()</span></code></a></li>
 <li><a class="reference internal" href="#_CPPv4NK18IMSFVoiceInterface7IsMutedEv"><code class="docutils literal notranslate"><span class="pre">IsMuted()</span></code></a></li>
 <li><a class="reference internal" href="#_CPPv4NK18IMSFVoiceInterface10IsDeafenedEv"><code class="docutils literal notranslate"><span class="pre">IsDeafened()</span></code></a></li>
 <li><a class="reference internal" href="#_CPPv4NK18IMSFVoiceInterface9IsInVoiceEv"><code class="docutils literal notranslate"><span class="pre">IsInVoice()</span></code></a></li>
@@ -4396,6 +4489,7 @@
 <li><a class="reference internal" href="#_CPPv4N22UMSFSessionServiceBase34GetOnSessionInviteReceivedDelegateEv"><code class="docutils literal notranslate"><span class="pre">GetOnSessionInviteReceivedDelegate()</span></code></a></li>
 <li><a class="reference internal" href="#_CPPv4N22UMSFSessionServiceBase33GetOnJoinSessionRequestedDelegateEv"><code class="docutils literal notranslate"><span class="pre">GetOnJoinSessionRequestedDelegate()</span></code></a></li>
 <li><a class="reference internal" href="#_CPPv4N22UMSFSessionServiceBase32GetOnLobbyMembersChangedDelegateEv"><code class="docutils literal notranslate"><span class="pre">GetOnLobbyMembersChangedDelegate()</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4N22UMSFSessionServiceBase33GetOnSessionMemberChangedDelegateEv"><code class="docutils literal notranslate"><span class="pre">GetOnSessionMemberChangedDelegate()</span></code></a></li>
 <li><a class="reference internal" href="#_CPPv4N22UMSFSessionServiceBase31OnCreateSessionCompleteDelegateE"><code class="docutils literal notranslate"><span class="pre">OnCreateSessionCompleteDelegate</span></code></a></li>
 <li><a class="reference internal" href="#_CPPv4N22UMSFSessionServiceBase30OnStartSessionCompleteDelegateE"><code class="docutils literal notranslate"><span class="pre">OnStartSessionCompleteDelegate</span></code></a></li>
 <li><a class="reference internal" href="#_CPPv4N22UMSFSessionServiceBase28OnEndSessionCompleteDelegateE"><code class="docutils literal notranslate"><span class="pre">OnEndSessionCompleteDelegate</span></code></a></li>
@@ -4407,6 +4501,7 @@
 <li><a class="reference internal" href="#_CPPv4N22UMSFSessionServiceBase31OnSessionInviteReceivedDelegateE"><code class="docutils literal notranslate"><span class="pre">OnSessionInviteReceivedDelegate</span></code></a></li>
 <li><a class="reference internal" href="#_CPPv4N22UMSFSessionServiceBase30OnJoinSessionRequestedDelegateE"><code class="docutils literal notranslate"><span class="pre">OnJoinSessionRequestedDelegate</span></code></a></li>
 <li><a class="reference internal" href="#_CPPv4N22UMSFSessionServiceBase29OnLobbyMembersChangedDelegateE"><code class="docutils literal notranslate"><span class="pre">OnLobbyMembersChangedDelegate</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4N22UMSFSessionServiceBase30OnSessionMemberChangedDelegateE"><code class="docutils literal notranslate"><span class="pre">OnSessionMemberChangedDelegate</span></code></a></li>
 </ul>
 </li>
 </ul>

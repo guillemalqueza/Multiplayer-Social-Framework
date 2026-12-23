@@ -344,9 +344,34 @@
 </dd></dl>
 
 <dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N28UMSFEOSAuthenticationService14StartEOSLogoutEv">
+<span id="_CPPv3N28UMSFEOSAuthenticationService14StartEOSLogoutEv"></span><span id="_CPPv2N28UMSFEOSAuthenticationService14StartEOSLogoutEv"></span><span id="UMSFEOSAuthenticationService::StartEOSLogout"></span><span class="target" id="classUMSFEOSAuthenticationService_1a5a222fb5370e37281e4d099af4a3a94c"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">StartEOSLogout</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N28UMSFEOSAuthenticationService14StartEOSLogoutEv" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Starts the EOS logout, once the current session has been left. </p>
+</dd></dl>
+
+<dl class="cpp function">
 <dt class="sig sig-object cpp" id="_CPPv4N28UMSFEOSAuthenticationService19OnEOSLogoutCompleteE5int32b">
 <span id="_CPPv3N28UMSFEOSAuthenticationService19OnEOSLogoutCompleteE5int32b"></span><span id="_CPPv2N28UMSFEOSAuthenticationService19OnEOSLogoutCompleteE5int32b"></span><span id="UMSFEOSAuthenticationService::OnEOSLogoutComplete__int32.b"></span><span class="target" id="classUMSFEOSAuthenticationService_1ab6d6c78872634f9e639c27121b81fba8"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">OnEOSLogoutComplete</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">int32</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">LocalUserNum</span></span>, <span class="kt"><span class="pre">bool</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">bWasSuccessful</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N28UMSFEOSAuthenticationService19OnEOSLogoutCompleteE5int32b" title="Link to this definition">¶</a><br /></dt>
 <dd><p>Callback triggered when the EOS logout process completes. </p>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N28UMSFEOSAuthenticationService23OnEOSLoginStatusChangedE5int32N12ELoginStatus4TypeEN12ELoginStatus4TypeERK12FUniqueNetId">
+<span id="_CPPv3N28UMSFEOSAuthenticationService23OnEOSLoginStatusChangedE5int32N12ELoginStatus4TypeEN12ELoginStatus4TypeERK12FUniqueNetId"></span><span id="_CPPv2N28UMSFEOSAuthenticationService23OnEOSLoginStatusChangedE5int32N12ELoginStatus4TypeEN12ELoginStatus4TypeERK12FUniqueNetId"></span><span id="UMSFEOSAuthenticationService::OnEOSLoginStatusChanged__int32.ELoginStatus::Type.ELoginStatus::Type.FUniqueNetIdCR"></span><span class="target" id="classUMSFEOSAuthenticationService_1aaf68d519c685a09ac4a4646a61af0d70"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">OnEOSLoginStatusChanged</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">int32</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">LocalUserNum</span></span>, <span class="n"><span class="pre">ELoginStatus</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">Type</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">OldStatus</span></span>, <span class="n"><span class="pre">ELoginStatus</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">Type</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">NewStatus</span></span>, <span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="n"><span class="pre">FUniqueNetId</span></span><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">NewId</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N28UMSFEOSAuthenticationService23OnEOSLoginStatusChangedE5int32N12ELoginStatus4TypeEN12ELoginStatus4TypeERK12FUniqueNetId" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Reports a lost EOS session as a logout. </p>
+<p>EOS can log the user out without a Logout call: the service is then no longer logged in and the framework is told through OnLogoutComplete. </p>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N28UMSFEOSAuthenticationService22BindLoginStatusChangedERK18IOnlineIdentityPtr">
+<span id="_CPPv3N28UMSFEOSAuthenticationService22BindLoginStatusChangedERK18IOnlineIdentityPtr"></span><span id="_CPPv2N28UMSFEOSAuthenticationService22BindLoginStatusChangedERK18IOnlineIdentityPtr"></span><span id="UMSFEOSAuthenticationService::BindLoginStatusChanged__IOnlineIdentityPtrCR"></span><span class="target" id="classUMSFEOSAuthenticationService_1a291192b96365329bf053c539863d731f"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">BindLoginStatusChanged</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="n"><span class="pre">IOnlineIdentityPtr</span></span><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">IdentityInterface</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N28UMSFEOSAuthenticationService22BindLoginStatusChangedERK18IOnlineIdentityPtr" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Starts listening to EOS login status changes for the local user, once. </p>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N28UMSFEOSAuthenticationService24UnbindLoginStatusChangedEv">
+<span id="_CPPv3N28UMSFEOSAuthenticationService24UnbindLoginStatusChangedEv"></span><span id="_CPPv2N28UMSFEOSAuthenticationService24UnbindLoginStatusChangedEv"></span><span id="UMSFEOSAuthenticationService::UnbindLoginStatusChanged"></span><span class="target" id="classUMSFEOSAuthenticationService_1a2240a069f867e76514ea55e029d3079f"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">UnbindLoginStatusChanged</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N28UMSFEOSAuthenticationService24UnbindLoginStatusChangedEv" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Stops listening to EOS login status changes. </p>
 </dd></dl>
 
 <dl class="cpp function">
@@ -368,6 +393,12 @@
 <dt class="sig sig-object cpp" id="_CPPv4N28UMSFEOSAuthenticationService20LogoutDelegateHandleE">
 <span id="_CPPv3N28UMSFEOSAuthenticationService20LogoutDelegateHandleE"></span><span id="_CPPv2N28UMSFEOSAuthenticationService20LogoutDelegateHandleE"></span><span id="UMSFEOSAuthenticationService::LogoutDelegateHandle__FDelegateHandle"></span><span class="target" id="classUMSFEOSAuthenticationService_1ae61c0d3709d8043833fc83a945964329"></span><span class="n"><span class="pre">FDelegateHandle</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">LogoutDelegateHandle</span></span></span><a class="headerlink" href="#_CPPv4N28UMSFEOSAuthenticationService20LogoutDelegateHandleE" title="Link to this definition">¶</a><br /></dt>
 <dd><p>Handle for the EOS logout delegate. </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N28UMSFEOSAuthenticationService24LoginStatusChangedHandleE">
+<span id="_CPPv3N28UMSFEOSAuthenticationService24LoginStatusChangedHandleE"></span><span id="_CPPv2N28UMSFEOSAuthenticationService24LoginStatusChangedHandleE"></span><span id="UMSFEOSAuthenticationService::LoginStatusChangedHandle__FDelegateHandle"></span><span class="target" id="classUMSFEOSAuthenticationService_1a71ff475974ecde9962f905f381c15761"></span><span class="n"><span class="pre">FDelegateHandle</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">LoginStatusChangedHandle</span></span></span><a class="headerlink" href="#_CPPv4N28UMSFEOSAuthenticationService24LoginStatusChangedHandleE" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Handle for the EOS login status changed delegate, bound while the user is logged in. </p>
 </dd></dl>
 
 </div>
@@ -551,15 +582,33 @@
 <div class="breathe-sectiondef docutils container">
 <p class="breathe-sectiondef-title rubric" id="breathe-section-title-private-functions">Private Functions</p>
 <dl class="cpp function">
-<dt class="sig sig-object cpp" id="_CPPv4N21UMSFEOSFriendsService25OnReadFriendsListCompleteE5int32bRK7FStringRK7FString">
-<span id="_CPPv3N21UMSFEOSFriendsService25OnReadFriendsListCompleteE5int32bRK7FStringRK7FString"></span><span id="_CPPv2N21UMSFEOSFriendsService25OnReadFriendsListCompleteE5int32bRK7FStringRK7FString"></span><span id="UMSFEOSFriendsService::OnReadFriendsListComplete__int32.b.FStringCR.FStringCR"></span><span class="target" id="classUMSFEOSFriendsService_1a588650f7051ed87a46fecb8973c0c094"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">OnReadFriendsListComplete</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">int32</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">LocalUserNum</span></span>, <span class="kt"><span class="pre">bool</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">bWasSuccessful</span></span>, <span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="n"><span class="pre">FString</span></span><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">ListName</span></span>, <span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="n"><span class="pre">FString</span></span><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">ErrorStr</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N21UMSFEOSFriendsService25OnReadFriendsListCompleteE5int32bRK7FStringRK7FString" title="Link to this definition">¶</a><br /></dt>
-<dd><p>Callback triggered when reading the friends list completes. </p>
+<dt class="sig sig-object cpp" id="_CPPv4N21UMSFEOSFriendsService23OnFriendsChangeReceivedE5int32">
+<span id="_CPPv3N21UMSFEOSFriendsService23OnFriendsChangeReceivedE5int32"></span><span id="_CPPv2N21UMSFEOSFriendsService23OnFriendsChangeReceivedE5int32"></span><span id="UMSFEOSFriendsService::OnFriendsChangeReceived__int32"></span><span class="target" id="classUMSFEOSFriendsService_1acc24d709a61cd666f6f270bc3cc9262a"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">OnFriendsChangeReceived</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">int32</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">LocalUserNum</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N21UMSFEOSFriendsService23OnFriendsChangeReceivedE5int32" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Callback triggered when a friend is added or removed, or when their relationship changes. </p>
 </dd></dl>
 
 <dl class="cpp function">
-<dt class="sig sig-object cpp" id="_CPPv4N21UMSFEOSFriendsService23OnFriendsChangeReceivedE5int32">
-<span id="_CPPv3N21UMSFEOSFriendsService23OnFriendsChangeReceivedE5int32"></span><span id="_CPPv2N21UMSFEOSFriendsService23OnFriendsChangeReceivedE5int32"></span><span id="UMSFEOSFriendsService::OnFriendsChangeReceived__int32"></span><span class="target" id="classUMSFEOSFriendsService_1acc24d709a61cd666f6f270bc3cc9262a"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">OnFriendsChangeReceived</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">int32</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">LocalUserNum</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N21UMSFEOSFriendsService23OnFriendsChangeReceivedE5int32" title="Link to this definition">¶</a><br /></dt>
-<dd><p>Callback triggered when a friend’s status or relationship changes. </p>
+<dt class="sig sig-object cpp" id="_CPPv4N21UMSFEOSFriendsService18OnPresenceReceivedERK12FUniqueNetIdRK10TSharedRefI19FOnlineUserPresenceE">
+<span id="_CPPv3N21UMSFEOSFriendsService18OnPresenceReceivedERK12FUniqueNetIdRK10TSharedRefI19FOnlineUserPresenceE"></span><span id="_CPPv2N21UMSFEOSFriendsService18OnPresenceReceivedERK12FUniqueNetIdRK10TSharedRefI19FOnlineUserPresenceE"></span><span id="UMSFEOSFriendsService::OnPresenceReceived__FUniqueNetIdCR.TSharedRef:FOnlineUserPresence:CR"></span><span class="target" id="classUMSFEOSFriendsService_1a1959ff81ddef2d86e12ad8a0b7b9c44f"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">OnPresenceReceived</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="n"><span class="pre">FUniqueNetId</span></span><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">UserId</span></span>, <span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="n"><span class="pre">TSharedRef</span></span><span class="p"><span class="pre">&lt;</span></span><span class="n"><span class="pre">FOnlineUserPresence</span></span><span class="p"><span class="pre">&gt;</span></span><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">Presence</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N21UMSFEOSFriendsService18OnPresenceReceivedERK12FUniqueNetIdRK10TSharedRefI19FOnlineUserPresenceE" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Callback triggered when the online status of a user changes. EOS does not report it as a friends list change. </p>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N21UMSFEOSFriendsService24NotifyFriendsListUpdatedEv">
+<span id="_CPPv3N21UMSFEOSFriendsService24NotifyFriendsListUpdatedEv"></span><span id="_CPPv2N21UMSFEOSFriendsService24NotifyFriendsListUpdatedEv"></span><span id="UMSFEOSFriendsService::NotifyFriendsListUpdated"></span><span class="target" id="classUMSFEOSFriendsService_1ac70b26f7a65e709372fb340b92e8bef0"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">NotifyFriendsListUpdated</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N21UMSFEOSFriendsService24NotifyFriendsListUpdatedEv" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Broadcasts OnFriendsListUpdated on the next tick. Several calls in the same frame produce a single broadcast. </p>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4NK21UMSFEOSFriendsService13RunOnNextTickE9TFunctionIFvvEE">
+<span id="_CPPv3NK21UMSFEOSFriendsService13RunOnNextTickE9TFunctionIFvvEE"></span><span id="_CPPv2NK21UMSFEOSFriendsService13RunOnNextTickE9TFunctionIFvvEE"></span><span class="target" id="classUMSFEOSFriendsService_1a1dca7d82a6dba02cb04691896cf23653"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">RunOnNextTick</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">TFunction</span></span><span class="p"><span class="pre">&lt;</span></span><span class="kt"><span class="pre">void</span></span><span class="p"><span class="pre">(</span></span><span class="p"><span class="pre">)</span></span><span class="p"><span class="pre">&gt;</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">Action</span></span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">const</span></span><a class="headerlink" href="#_CPPv4NK21UMSFEOSFriendsService13RunOnNextTickE9TFunctionIFvvEE" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Runs an action on the next tick, or immediately if there is no world. </p>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4NK21UMSFEOSFriendsService26GetOnlinePresenceInterfaceEv">
+<span id="_CPPv3NK21UMSFEOSFriendsService26GetOnlinePresenceInterfaceEv"></span><span id="_CPPv2NK21UMSFEOSFriendsService26GetOnlinePresenceInterfaceEv"></span><span id="UMSFEOSFriendsService::GetOnlinePresenceInterfaceC"></span><span class="target" id="classUMSFEOSFriendsService_1a8dca80be28fd14ae50fa514f7ea2d161"></span><span class="n"><span class="pre">IOnlinePresencePtr</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">GetOnlinePresenceInterface</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">const</span></span><a class="headerlink" href="#_CPPv4NK21UMSFEOSFriendsService26GetOnlinePresenceInterfaceEv" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Retrieves the EOS online presence interface. </p>
 </dd></dl>
 
 <dl class="cpp function">
@@ -593,6 +642,18 @@
 <dt class="sig sig-object cpp" id="_CPPv4N21UMSFEOSFriendsService27FriendsChangeDelegateHandleE">
 <span id="_CPPv3N21UMSFEOSFriendsService27FriendsChangeDelegateHandleE"></span><span id="_CPPv2N21UMSFEOSFriendsService27FriendsChangeDelegateHandleE"></span><span id="UMSFEOSFriendsService::FriendsChangeDelegateHandle__FDelegateHandle"></span><span class="target" id="classUMSFEOSFriendsService_1a63144affa82dd43cd877563d84153374"></span><span class="n"><span class="pre">FDelegateHandle</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">FriendsChangeDelegateHandle</span></span></span><a class="headerlink" href="#_CPPv4N21UMSFEOSFriendsService27FriendsChangeDelegateHandleE" title="Link to this definition">¶</a><br /></dt>
 <dd><p>Handle for the real-time friends change delegate. </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N21UMSFEOSFriendsService30PresenceReceivedDelegateHandleE">
+<span id="_CPPv3N21UMSFEOSFriendsService30PresenceReceivedDelegateHandleE"></span><span id="_CPPv2N21UMSFEOSFriendsService30PresenceReceivedDelegateHandleE"></span><span id="UMSFEOSFriendsService::PresenceReceivedDelegateHandle__FDelegateHandle"></span><span class="target" id="classUMSFEOSFriendsService_1a0d633b6c61138ba9501f9f251fbe67a8"></span><span class="n"><span class="pre">FDelegateHandle</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">PresenceReceivedDelegateHandle</span></span></span><a class="headerlink" href="#_CPPv4N21UMSFEOSFriendsService30PresenceReceivedDelegateHandleE" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Handle for the real-time presence delegate. </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N21UMSFEOSFriendsService25bFriendsListUpdatePendingE">
+<span id="_CPPv3N21UMSFEOSFriendsService25bFriendsListUpdatePendingE"></span><span id="_CPPv2N21UMSFEOSFriendsService25bFriendsListUpdatePendingE"></span><span id="UMSFEOSFriendsService::bFriendsListUpdatePending__b"></span><span class="target" id="classUMSFEOSFriendsService_1af5dcdd286ae5a7452c1c5ba81be13799"></span><span class="kt"><span class="pre">bool</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">bFriendsListUpdatePending</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="k"><span class="pre">false</span></span><a class="headerlink" href="#_CPPv4N21UMSFEOSFriendsService25bFriendsListUpdatePendingE" title="Link to this definition">¶</a><br /></dt>
+<dd><p>True while an OnFriendsListUpdated broadcast is waiting for the next tick. </p>
 </dd></dl>
 
 </div>
@@ -643,15 +704,46 @@
 <div class="breathe-sectiondef docutils container">
 <p class="breathe-sectiondef-title rubric" id="breathe-section-title-private-functions">Private Functions</p>
 <dl class="cpp function">
-<dt class="sig sig-object cpp" id="_CPPv4NK22UMSFEOSPresenceService20GetPresenceInterfaceEv">
-<span id="_CPPv3NK22UMSFEOSPresenceService20GetPresenceInterfaceEv"></span><span id="_CPPv2NK22UMSFEOSPresenceService20GetPresenceInterfaceEv"></span><span id="UMSFEOSPresenceService::GetPresenceInterfaceC"></span><span class="target" id="classUMSFEOSPresenceService_1a9c4dab1def6aa41e25e9d95c91256f34"></span><span class="n"><span class="pre">IOnlinePresencePtr</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">GetPresenceInterface</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">const</span></span><a class="headerlink" href="#_CPPv4NK22UMSFEOSPresenceService20GetPresenceInterfaceEv" title="Link to this definition">¶</a><br /></dt>
-<dd><p>Retrieves the EOS online presence interface. </p>
+<dt class="sig sig-object cpp" id="_CPPv4NK22UMSFEOSPresenceService21GetLocalEpicAccountIdEv">
+<span id="_CPPv3NK22UMSFEOSPresenceService21GetLocalEpicAccountIdEv"></span><span id="_CPPv2NK22UMSFEOSPresenceService21GetLocalEpicAccountIdEv"></span><span id="UMSFEOSPresenceService::GetLocalEpicAccountIdC"></span><span class="target" id="classUMSFEOSPresenceService_1a6ec46457cb5b5a992c8c8a9f98dc4753"></span><span class="n"><span class="pre">FString</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">GetLocalEpicAccountId</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">const</span></span><a class="headerlink" href="#_CPPv4NK22UMSFEOSPresenceService21GetLocalEpicAccountIdEv" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Retrieves the Epic Account ID of the local user. Empty if not logged in or logged in without an Epic account. </p>
 </dd></dl>
 
 <dl class="cpp function">
-<dt class="sig sig-object cpp" id="_CPPv4NK22UMSFEOSPresenceService14GetLocalUserIdEv">
-<span id="_CPPv3NK22UMSFEOSPresenceService14GetLocalUserIdEv"></span><span id="_CPPv2NK22UMSFEOSPresenceService14GetLocalUserIdEv"></span><span id="UMSFEOSPresenceService::GetLocalUserIdC"></span><span class="target" id="classUMSFEOSPresenceService_1afef13bfe0efd2dbb860b7667c5fd8bb7"></span><span class="n"><span class="pre">FUniqueNetIdPtr</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">GetLocalUserId</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">const</span></span><a class="headerlink" href="#_CPPv4NK22UMSFEOSPresenceService14GetLocalUserIdEv" title="Link to this definition">¶</a><br /></dt>
-<dd><p>Retrieves the local user’s EOS unique ID. </p>
+<dt class="sig sig-object cpp" id="_CPPv4N22UMSFEOSPresenceService12SendPresenceERK7FStringRK4TMapI7FString7FStringEb">
+<span id="_CPPv3N22UMSFEOSPresenceService12SendPresenceERK7FStringRK4TMapI7FString7FStringEb"></span><span id="_CPPv2N22UMSFEOSPresenceService12SendPresenceERK7FStringRK4TMapI7FString7FStringEb"></span><span id="UMSFEOSPresenceService::SendPresence__FStringCR.TMap:FString.FString:CR.b"></span><span class="target" id="classUMSFEOSPresenceService_1abec6749313afcbeae3633e12bda052a5"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">SendPresence</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="n"><span class="pre">FString</span></span><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">StatusText</span></span>, <span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="n"><span class="pre">TMap</span></span><span class="p"><span class="pre">&lt;</span></span><span class="n"><span class="pre">FString</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="n"><span class="pre">FString</span></span><span class="p"><span class="pre">&gt;</span></span><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">Data</span></span>, <span class="kt"><span class="pre">bool</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">bIsClear</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N22UMSFEOSPresenceService12SendPresenceERK7FStringRK4TMapI7FString7FStringEb" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Replaces the whole presence of the local user and answers through the update or clear delegate. </p>
+<p>It uses the EOS SDK because OnlineSubsystemEOS only adds or overwrites presence data, it never removes it. </p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>StatusText</strong> – Text shown to other users. </p></li>
+<li><p><strong>Data</strong> – Key-value data to publish. Data published before and missing here is removed. </p></li>
+<li><p><strong>bIsClear</strong> – True to answer through the clear delegate. </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N22UMSFEOSPresenceService13FinishRequestEbRK7FString">
+<span id="_CPPv3N22UMSFEOSPresenceService13FinishRequestEbRK7FString"></span><span id="_CPPv2N22UMSFEOSPresenceService13FinishRequestEbRK7FString"></span><span id="UMSFEOSPresenceService::FinishRequest__b.FStringCR"></span><span class="target" id="classUMSFEOSPresenceService_1ac463390f686a235588a1490c37ab2f89"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">FinishRequest</span></span></span><span class="sig-paren">(</span><span class="kt"><span class="pre">bool</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">bIsClear</span></span>, <span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="n"><span class="pre">FString</span></span><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">ErrorMessage</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N22UMSFEOSPresenceService13FinishRequestEbRK7FString" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Broadcasts the result of a request. An empty error means success. </p>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N22UMSFEOSPresenceService12HandleLogoutERK16FMSFLogoutResult">
+<span id="_CPPv3N22UMSFEOSPresenceService12HandleLogoutERK16FMSFLogoutResult"></span><span id="_CPPv2N22UMSFEOSPresenceService12HandleLogoutERK16FMSFLogoutResult"></span><span id="UMSFEOSPresenceService::HandleLogout__FMSFLogoutResultCR"></span><span class="target" id="classUMSFEOSPresenceService_1ae2fbcf97fb72cb85d30cfee980f567be"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">HandleLogout</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><a class="reference internal" href="msf_core.html#_CPPv416FMSFLogoutResult" title="FMSFLogoutResult"><span class="n"><span class="pre">FMSFLogoutResult</span></span></a><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">Result</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N22UMSFEOSPresenceService12HandleLogoutERK16FMSFLogoutResult" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Forgets the published data, because EOS resets the presence on logout. </p>
+</dd></dl>
+
+</div>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-private-members">Private Members</p>
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N22UMSFEOSPresenceService17PublishedDataKeysE">
+<span id="_CPPv3N22UMSFEOSPresenceService17PublishedDataKeysE"></span><span id="_CPPv2N22UMSFEOSPresenceService17PublishedDataKeysE"></span><span id="UMSFEOSPresenceService::PublishedDataKeys__TSet:FString:"></span><span class="target" id="classUMSFEOSPresenceService_1ad0ae57f356c67c6dc232f18b5685378c"></span><span class="n"><span class="pre">TSet</span></span><span class="p"><span class="pre">&lt;</span></span><span class="n"><span class="pre">FString</span></span><span class="p"><span class="pre">&gt;</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">PublishedDataKeys</span></span></span><a class="headerlink" href="#_CPPv4N22UMSFEOSPresenceService17PublishedDataKeysE" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Keys of the presence data currently published. </p>
 </dd></dl>
 
 </div>
@@ -792,6 +884,22 @@
 </dl>
 </dd></dl>
 
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N21UMSFEOSSessionService17LeaveBeforeLogoutE9TFunctionIFvvEE">
+<span id="_CPPv3N21UMSFEOSSessionService17LeaveBeforeLogoutE9TFunctionIFvvEE"></span><span id="_CPPv2N21UMSFEOSSessionService17LeaveBeforeLogoutE9TFunctionIFvvEE"></span><span class="target" id="classUMSFEOSSessionService_1a9e57520f2661387dbb2de40dcd63f44e"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">LeaveBeforeLogout</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">TFunction</span></span><span class="p"><span class="pre">&lt;</span></span><span class="kt"><span class="pre">void</span></span><span class="p"><span class="pre">(</span></span><span class="p"><span class="pre">)</span></span><span class="p"><span class="pre">&gt;</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">OnDone</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N21UMSFEOSSessionService17LeaveBeforeLogoutE9TFunctionIFvvEE" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Leaves the current session, if any, and then calls OnDone. </p>
+<p>EOS does not leave the lobby when the user logs out: the lobby stays without owner and the local session blocks the next one. OnDone is always called, even if leaving fails. </p>
+</dd></dl>
+
+</div>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-public-static-functions">Public Static Functions</p>
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N21UMSFEOSSessionService15FindFromSiblingEPK7UObject">
+<span id="_CPPv3N21UMSFEOSSessionService15FindFromSiblingEPK7UObject"></span><span id="_CPPv2N21UMSFEOSSessionService15FindFromSiblingEPK7UObject"></span><span id="UMSFEOSSessionService::FindFromSibling__UObjectCP"></span><span class="target" id="classUMSFEOSSessionService_1a62b217e8816fb84159d2374b50481398"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><a class="reference internal" href="#_CPPv421UMSFEOSSessionService" title="UMSFEOSSessionService"><span class="n"><span class="pre">UMSFEOSSessionService</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">FindFromSibling</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="n"><span class="pre">UObject</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n sig-param"><span class="pre">SiblingService</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N21UMSFEOSSessionService15FindFromSiblingEPK7UObject" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Finds the EOS session service created by the same owner as another MSF service. </p>
+</dd></dl>
+
 </div>
 <div class="breathe-sectiondef docutils container">
 <p class="breathe-sectiondef-title rubric" id="breathe-section-title-private-functions">Private Functions</p>
@@ -826,9 +934,69 @@
 </dd></dl>
 
 <dl class="cpp function">
-<dt class="sig sig-object cpp" id="_CPPv4N21UMSFEOSSessionService24OnDestroySessionCompleteE5FNameb">
-<span id="_CPPv3N21UMSFEOSSessionService24OnDestroySessionCompleteE5FNameb"></span><span id="_CPPv2N21UMSFEOSSessionService24OnDestroySessionCompleteE5FNameb"></span><span id="UMSFEOSSessionService::OnDestroySessionComplete__FName.b"></span><span class="target" id="classUMSFEOSSessionService_1a441816155b17f40c83a9ec700d4c8275"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">OnDestroySessionComplete</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">FName</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">SessionName</span></span>, <span class="kt"><span class="pre">bool</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">bWasSuccessful</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N21UMSFEOSSessionService24OnDestroySessionCompleteE5FNameb" title="Link to this definition">¶</a><br /></dt>
-<dd><p>Callback for session destruction completion. </p>
+<dt class="sig sig-object cpp" id="_CPPv4NK21UMSFEOSSessionService17MakeSessionResultE5FNamebPK5TCHAR">
+<span id="_CPPv3NK21UMSFEOSSessionService17MakeSessionResultE5FNamebPK5TCHAR"></span><span id="_CPPv2NK21UMSFEOSSessionService17MakeSessionResultE5FNamebPK5TCHAR"></span><span id="UMSFEOSSessionService::MakeSessionResult__FName.b.TCHARCPC"></span><span class="target" id="classUMSFEOSSessionService_1a050fc840e73a6b1c5f1ee3d00401adf3"></span><a class="reference internal" href="msf_core.html#_CPPv417FMSFSessionResult" title="FMSFSessionResult"><span class="n"><span class="pre">FMSFSessionResult</span></span></a><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">MakeSessionResult</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">FName</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">SessionName</span></span>, <span class="kt"><span class="pre">bool</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">bWasSuccessful</span></span>, <span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="n"><span class="pre">TCHAR</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n sig-param"><span class="pre">ActionName</span></span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">const</span></span><a class="headerlink" href="#_CPPv4NK21UMSFEOSSessionService17MakeSessionResultE5FNamebPK5TCHAR" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Logs the outcome of a session operation and builds its result (with the session ID when it still exists). </p>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N21UMSFEOSSessionService21CreateSessionInternalERK24FMSFCreateSessionOptions">
+<span id="_CPPv3N21UMSFEOSSessionService21CreateSessionInternalERK24FMSFCreateSessionOptions"></span><span id="_CPPv2N21UMSFEOSSessionService21CreateSessionInternalERK24FMSFCreateSessionOptions"></span><span id="UMSFEOSSessionService::CreateSessionInternal__FMSFCreateSessionOptionsCR"></span><span class="target" id="classUMSFEOSSessionService_1a3857404540a14b028fded05335c7aa8c"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">CreateSessionInternal</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><a class="reference internal" href="msf_core.html#_CPPv424FMSFCreateSessionOptions" title="FMSFCreateSessionOptions"><span class="n"><span class="pre">FMSFCreateSessionOptions</span></span></a><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">Options</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N21UMSFEOSSessionService21CreateSessionInternalERK24FMSFCreateSessionOptions" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Builds the OSS settings from the MSF options and starts the creation. </p>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N21UMSFEOSSessionService19JoinSessionInternalE5FNameRK26FOnlineSessionSearchResult">
+<span id="_CPPv3N21UMSFEOSSessionService19JoinSessionInternalE5FNameRK26FOnlineSessionSearchResult"></span><span id="_CPPv2N21UMSFEOSSessionService19JoinSessionInternalE5FNameRK26FOnlineSessionSearchResult"></span><span id="UMSFEOSSessionService::JoinSessionInternal__FName.FOnlineSessionSearchResultCR"></span><span class="target" id="classUMSFEOSSessionService_1a89840da32602da78be722a2f3183b92e"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">JoinSessionInternal</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">FName</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">SessionName</span></span>, <span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="n"><span class="pre">FOnlineSessionSearchResult</span></span><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">SearchResult</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N21UMSFEOSSessionService19JoinSessionInternalE5FNameRK26FOnlineSessionSearchResult" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Starts the OSS join for an already resolved search result or invite. </p>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N21UMSFEOSSessionService26DestroySessionWithCallbackE5FName9TFunctionIFvbEE">
+<span id="_CPPv3N21UMSFEOSSessionService26DestroySessionWithCallbackE5FName9TFunctionIFvbEE"></span><span id="_CPPv2N21UMSFEOSSessionService26DestroySessionWithCallbackE5FName9TFunctionIFvbEE"></span><span class="target" id="classUMSFEOSSessionService_1a3b72ea7872ac42c9b147742398ddfc7b"></span><span class="kt"><span class="pre">bool</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">DestroySessionWithCallback</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">FName</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">SessionName</span></span>, <span class="n"><span class="pre">TFunction</span></span><span class="p"><span class="pre">&lt;</span></span><span class="kt"><span class="pre">void</span></span><span class="p"><span class="pre">(</span></span><span class="kt"><span class="pre">bool</span></span><span class="p"><span class="pre">)</span></span><span class="p"><span class="pre">&gt;</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">OnDone</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N21UMSFEOSSessionService26DestroySessionWithCallbackE5FName9TFunctionIFvbEE" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Destroys a session and calls OnDone when the destruction of that same session completes. </p>
+<p>Every call registers its own OSS delegate, so overlapping destroy, leave, recreate and rejoin requests never overwrite each other. It also succeeds when EOS no longer knows the lobby, because the local session is gone anyway. </p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>False if the destruction could not start (OnDone is not called). </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4NK21UMSFEOSSessionService18IsLocalSessionGoneE5FName">
+<span id="_CPPv3NK21UMSFEOSSessionService18IsLocalSessionGoneE5FName"></span><span id="_CPPv2NK21UMSFEOSSessionService18IsLocalSessionGoneE5FName"></span><span id="UMSFEOSSessionService::IsLocalSessionGone__FNameC"></span><span class="target" id="classUMSFEOSSessionService_1a1e661bb80ef791665edff61d13006d3d"></span><span class="kt"><span class="pre">bool</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">IsLocalSessionGone</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">FName</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">SessionName</span></span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">const</span></span><a class="headerlink" href="#_CPPv4NK21UMSFEOSSessionService18IsLocalSessionGoneE5FName" title="Link to this definition">¶</a><br /></dt>
+<dd><p>True if the session no longer exists locally, even if EOS reported an error when leaving its lobby. </p>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N21UMSFEOSSessionService21OnAnySessionDestroyedE5FNameb">
+<span id="_CPPv3N21UMSFEOSSessionService21OnAnySessionDestroyedE5FNameb"></span><span id="_CPPv2N21UMSFEOSSessionService21OnAnySessionDestroyedE5FNameb"></span><span id="UMSFEOSSessionService::OnAnySessionDestroyed__FName.b"></span><span class="target" id="classUMSFEOSSessionService_1a8d492e7e6ed50b460d8cd33cb40fc5b1"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">OnAnySessionDestroyed</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">FName</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">SessionName</span></span>, <span class="kt"><span class="pre">bool</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">bWasSuccessful</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N21UMSFEOSSessionService21OnAnySessionDestroyedE5FNameb" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Callback for every destroyed session. Reports as left the ones closed by EOS and not requested by MSF. </p>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N21UMSFEOSSessionService19OnParticipantJoinedE5FNameRK12FUniqueNetId">
+<span id="_CPPv3N21UMSFEOSSessionService19OnParticipantJoinedE5FNameRK12FUniqueNetId"></span><span id="_CPPv2N21UMSFEOSSessionService19OnParticipantJoinedE5FNameRK12FUniqueNetId"></span><span id="UMSFEOSSessionService::OnParticipantJoined__FName.FUniqueNetIdCR"></span><span class="target" id="classUMSFEOSSessionService_1a4b06f9ee6db57914519cfa95b9f262f0"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">OnParticipantJoined</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">FName</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">SessionName</span></span>, <span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="n"><span class="pre">FUniqueNetId</span></span><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">UserId</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N21UMSFEOSSessionService19OnParticipantJoinedE5FNameRK12FUniqueNetId" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Callback triggered when a player joins the lobby. </p>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N21UMSFEOSSessionService17OnParticipantLeftE5FNameRK12FUniqueNetId31EOnSessionParticipantLeftReason">
+<span id="_CPPv3N21UMSFEOSSessionService17OnParticipantLeftE5FNameRK12FUniqueNetId31EOnSessionParticipantLeftReason"></span><span id="_CPPv2N21UMSFEOSSessionService17OnParticipantLeftE5FNameRK12FUniqueNetId31EOnSessionParticipantLeftReason"></span><span id="UMSFEOSSessionService::OnParticipantLeft__FName.FUniqueNetIdCR.EOnSessionParticipantLeftReason"></span><span class="target" id="classUMSFEOSSessionService_1af703085d6f4597ed217f689316a77ace"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">OnParticipantLeft</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">FName</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">SessionName</span></span>, <span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="n"><span class="pre">FUniqueNetId</span></span><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">UserId</span></span>, <span class="n"><span class="pre">EOnSessionParticipantLeftReason</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">Reason</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N21UMSFEOSSessionService17OnParticipantLeftE5FNameRK12FUniqueNetId31EOnSessionParticipantLeftReason" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Callback triggered when a player leaves the lobby. </p>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N21UMSFEOSSessionService19NotifyMemberChangedE5FNameRK12FUniqueNetIdb">
+<span id="_CPPv3N21UMSFEOSSessionService19NotifyMemberChangedE5FNameRK12FUniqueNetIdb"></span><span id="_CPPv2N21UMSFEOSSessionService19NotifyMemberChangedE5FNameRK12FUniqueNetIdb"></span><span id="UMSFEOSSessionService::NotifyMemberChanged__FName.FUniqueNetIdCR.b"></span><span class="target" id="classUMSFEOSSessionService_1ae36dfee9ef1c8e57cb788d0563ed5a4d"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">NotifyMemberChanged</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">FName</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">SessionName</span></span>, <span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="n"><span class="pre">FUniqueNetId</span></span><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">UserId</span></span>, <span class="kt"><span class="pre">bool</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">bJoined</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N21UMSFEOSSessionService19NotifyMemberChangedE5FNameRK12FUniqueNetIdb" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Broadcasts the member and member count changes of a lobby. </p>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N21UMSFEOSSessionService20ReleaseDestroyHandleE15FDelegateHandle">
+<span id="_CPPv3N21UMSFEOSSessionService20ReleaseDestroyHandleE15FDelegateHandle"></span><span id="_CPPv2N21UMSFEOSSessionService20ReleaseDestroyHandleE15FDelegateHandle"></span><span id="UMSFEOSSessionService::ReleaseDestroyHandle__FDelegateHandle"></span><span class="target" id="classUMSFEOSSessionService_1a7ee14680ac4f14f446cd0ce011993fd6"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">ReleaseDestroyHandle</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">FDelegateHandle</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">Handle</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N21UMSFEOSSessionService20ReleaseDestroyHandleE15FDelegateHandle" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Clears an OSS destroy delegate registered by DestroySessionWithCallback. </p>
 </dd></dl>
 
 <dl class="cpp function">
@@ -841,6 +1009,13 @@
 <dt class="sig sig-object cpp" id="_CPPv4N21UMSFEOSSessionService21OnJoinSessionCompleteE5FNameN28EOnJoinSessionCompleteResult4TypeE">
 <span id="_CPPv3N21UMSFEOSSessionService21OnJoinSessionCompleteE5FNameN28EOnJoinSessionCompleteResult4TypeE"></span><span id="_CPPv2N21UMSFEOSSessionService21OnJoinSessionCompleteE5FNameN28EOnJoinSessionCompleteResult4TypeE"></span><span id="UMSFEOSSessionService::OnJoinSessionComplete__FName.EOnJoinSessionCompleteResult::Type"></span><span class="target" id="classUMSFEOSSessionService_1a5dcba7ce72e90d2eac1bc627f6dc676c"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">OnJoinSessionComplete</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">FName</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">SessionName</span></span>, <span class="n"><span class="pre">EOnJoinSessionCompleteResult</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">Type</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">Result</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N21UMSFEOSSessionService21OnJoinSessionCompleteE5FNameN28EOnJoinSessionCompleteResult4TypeE" title="Link to this definition">¶</a><br /></dt>
 <dd><p>Callback for session join completion. </p>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N21UMSFEOSSessionService16AddPendingInviteERK26FOnlineSessionSearchResult">
+<span id="_CPPv3N21UMSFEOSSessionService16AddPendingInviteERK26FOnlineSessionSearchResult"></span><span id="_CPPv2N21UMSFEOSSessionService16AddPendingInviteERK26FOnlineSessionSearchResult"></span><span id="UMSFEOSSessionService::AddPendingInvite__FOnlineSessionSearchResultCR"></span><span class="target" id="classUMSFEOSSessionService_1a8637e067dcdba9620fb5225643b9d2bf"></span><span class="n"><span class="pre">int32</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">AddPendingInvite</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="n"><span class="pre">FOnlineSessionSearchResult</span></span><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">InviteResult</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N21UMSFEOSSessionService16AddPendingInviteERK26FOnlineSessionSearchResult" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Stores an invite and returns its handle. </p>
+<p>If the lobby was also in the last search, OnlineSubsystemEOS writes its owner only in the search result and leaves the invite without owner, so it is copied from there. </p>
 </dd></dl>
 
 <dl class="cpp function">
@@ -877,9 +1052,39 @@
 </dd></dl>
 
 <dl class="cpp var">
-<dt class="sig sig-object cpp" id="_CPPv4N21UMSFEOSSessionService28DestroySessionDelegateHandleE">
-<span id="_CPPv3N21UMSFEOSSessionService28DestroySessionDelegateHandleE"></span><span id="_CPPv2N21UMSFEOSSessionService28DestroySessionDelegateHandleE"></span><span id="UMSFEOSSessionService::DestroySessionDelegateHandle__FDelegateHandle"></span><span class="target" id="classUMSFEOSSessionService_1ae682570315cb1e9ea80b9556def23b81"></span><span class="n"><span class="pre">FDelegateHandle</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">DestroySessionDelegateHandle</span></span></span><a class="headerlink" href="#_CPPv4N21UMSFEOSSessionService28DestroySessionDelegateHandleE" title="Link to this definition">¶</a><br /></dt>
-<dd><p>Handle for the destroy session delegate. </p>
+<dt class="sig sig-object cpp" id="_CPPv4N21UMSFEOSSessionService21PendingDestroyHandlesE">
+<span id="_CPPv3N21UMSFEOSSessionService21PendingDestroyHandlesE"></span><span id="_CPPv2N21UMSFEOSSessionService21PendingDestroyHandlesE"></span><span id="UMSFEOSSessionService::PendingDestroyHandles__TArray:FDelegateHandle:"></span><span class="target" id="classUMSFEOSSessionService_1ada24b7d6be48a810ccdf7167b03b6336"></span><span class="n"><span class="pre">TArray</span></span><span class="p"><span class="pre">&lt;</span></span><span class="n"><span class="pre">FDelegateHandle</span></span><span class="p"><span class="pre">&gt;</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">PendingDestroyHandles</span></span></span><a class="headerlink" href="#_CPPv4N21UMSFEOSSessionService21PendingDestroyHandlesE" title="Link to this definition">¶</a><br /></dt>
+<dd><p>OSS destroy delegates still waiting for their session (see DestroySessionWithCallback). </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N21UMSFEOSSessionService18CurrentSessionNameE">
+<span id="_CPPv3N21UMSFEOSSessionService18CurrentSessionNameE"></span><span id="_CPPv2N21UMSFEOSSessionService18CurrentSessionNameE"></span><span id="UMSFEOSSessionService::CurrentSessionName__FName"></span><span class="target" id="classUMSFEOSSessionService_1a8a0a4f84f27986ff37560146e207240d"></span><span class="n"><span class="pre">FName</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">CurrentSessionName</span></span></span><a class="headerlink" href="#_CPPv4N21UMSFEOSSessionService18CurrentSessionNameE" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Local name of the last session created or joined. </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N21UMSFEOSSessionService22SessionsBeingDestroyedE">
+<span id="_CPPv3N21UMSFEOSSessionService22SessionsBeingDestroyedE"></span><span id="_CPPv2N21UMSFEOSSessionService22SessionsBeingDestroyedE"></span><span id="UMSFEOSSessionService::SessionsBeingDestroyed__TSet:FName:"></span><span class="target" id="classUMSFEOSSessionService_1af030deb20f5800c64f4cb31752f82a89"></span><span class="n"><span class="pre">TSet</span></span><span class="p"><span class="pre">&lt;</span></span><span class="n"><span class="pre">FName</span></span><span class="p"><span class="pre">&gt;</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">SessionsBeingDestroyed</span></span></span><a class="headerlink" href="#_CPPv4N21UMSFEOSSessionService22SessionsBeingDestroyedE" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Sessions whose destruction was requested by MSF and has not finished. </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N21UMSFEOSSessionService25AnySessionDestroyedHandleE">
+<span id="_CPPv3N21UMSFEOSSessionService25AnySessionDestroyedHandleE"></span><span id="_CPPv2N21UMSFEOSSessionService25AnySessionDestroyedHandleE"></span><span id="UMSFEOSSessionService::AnySessionDestroyedHandle__FDelegateHandle"></span><span class="target" id="classUMSFEOSSessionService_1ab65c92e074f25997e07308b482a764d1"></span><span class="n"><span class="pre">FDelegateHandle</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">AnySessionDestroyedHandle</span></span></span><a class="headerlink" href="#_CPPv4N21UMSFEOSSessionService25AnySessionDestroyedHandleE" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Handle for the delegate that detects sessions closed by EOS. </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N21UMSFEOSSessionService23ParticipantJoinedHandleE">
+<span id="_CPPv3N21UMSFEOSSessionService23ParticipantJoinedHandleE"></span><span id="_CPPv2N21UMSFEOSSessionService23ParticipantJoinedHandleE"></span><span id="UMSFEOSSessionService::ParticipantJoinedHandle__FDelegateHandle"></span><span class="target" id="classUMSFEOSSessionService_1a1ad837769037b4fef48ac0f5d35073e8"></span><span class="n"><span class="pre">FDelegateHandle</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">ParticipantJoinedHandle</span></span></span><a class="headerlink" href="#_CPPv4N21UMSFEOSSessionService23ParticipantJoinedHandleE" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Handle for the participant joined delegate. </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N21UMSFEOSSessionService21ParticipantLeftHandleE">
+<span id="_CPPv3N21UMSFEOSSessionService21ParticipantLeftHandleE"></span><span id="_CPPv2N21UMSFEOSSessionService21ParticipantLeftHandleE"></span><span id="UMSFEOSSessionService::ParticipantLeftHandle__FDelegateHandle"></span><span class="target" id="classUMSFEOSSessionService_1aa9a238199d84219a911f9a95c747f429"></span><span class="n"><span class="pre">FDelegateHandle</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">ParticipantLeftHandle</span></span></span><a class="headerlink" href="#_CPPv4N21UMSFEOSSessionService21ParticipantLeftHandleE" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Handle for the participant left delegate. </p>
 </dd></dl>
 
 <dl class="cpp var">
@@ -902,8 +1107,14 @@
 
 <dl class="cpp var">
 <dt class="sig sig-object cpp" id="_CPPv4N21UMSFEOSSessionService14PendingInvitesE">
-<span id="_CPPv3N21UMSFEOSSessionService14PendingInvitesE"></span><span id="_CPPv2N21UMSFEOSSessionService14PendingInvitesE"></span><span id="UMSFEOSSessionService::PendingInvites__TArray:FOnlineSessionSearchResult:"></span><span class="target" id="classUMSFEOSSessionService_1aa0480aa0e76ab396ede9a9dda4395c7b"></span><span class="n"><span class="pre">TArray</span></span><span class="p"><span class="pre">&lt;</span></span><span class="n"><span class="pre">FOnlineSessionSearchResult</span></span><span class="p"><span class="pre">&gt;</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">PendingInvites</span></span></span><a class="headerlink" href="#_CPPv4N21UMSFEOSSessionService14PendingInvitesE" title="Link to this definition">¶</a><br /></dt>
-<dd><p>List of received invites pending action. </p>
+<span id="_CPPv3N21UMSFEOSSessionService14PendingInvitesE"></span><span id="_CPPv2N21UMSFEOSSessionService14PendingInvitesE"></span><span id="UMSFEOSSessionService::PendingInvites__TMap:int32.FOnlineSessionSearchResult:"></span><span class="target" id="classUMSFEOSSessionService_1a800ef118f278dd620fb3ca82ad39805f"></span><span class="n"><span class="pre">TMap</span></span><span class="p"><span class="pre">&lt;</span></span><span class="n"><span class="pre">int32</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="n"><span class="pre">FOnlineSessionSearchResult</span></span><span class="p"><span class="pre">&gt;</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">PendingInvites</span></span></span><a class="headerlink" href="#_CPPv4N21UMSFEOSSessionService14PendingInvitesE" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Received invites pending action, keyed by invite handle. An invite is removed once it is used. </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N21UMSFEOSSessionService16NextInviteHandleE">
+<span id="_CPPv3N21UMSFEOSSessionService16NextInviteHandleE"></span><span id="_CPPv2N21UMSFEOSSessionService16NextInviteHandleE"></span><span id="UMSFEOSSessionService::NextInviteHandle__int32"></span><span class="target" id="classUMSFEOSSessionService_1abdfc240af1c08e90dfc1712337b4cee7"></span><span class="n"><span class="pre">int32</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">NextInviteHandle</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="m"><span class="pre">0</span></span><a class="headerlink" href="#_CPPv4N21UMSFEOSSessionService16NextInviteHandleE" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Next handle to assign to a received invite (handles stay stable when invites are removed). </p>
 </dd></dl>
 
 <dl class="cpp var">
@@ -916,12 +1127,6 @@
 <dt class="sig sig-object cpp" id="_CPPv4N21UMSFEOSSessionService13SessionSearchE">
 <span id="_CPPv3N21UMSFEOSSessionService13SessionSearchE"></span><span id="_CPPv2N21UMSFEOSSessionService13SessionSearchE"></span><span id="UMSFEOSSessionService::SessionSearch__TSharedPtr:FOnlineSessionSearch:"></span><span class="target" id="classUMSFEOSSessionService_1a2d0c285056aabc447d867dedbaa1ca24"></span><span class="n"><span class="pre">TSharedPtr</span></span><span class="p"><span class="pre">&lt;</span></span><span class="n"><span class="pre">FOnlineSessionSearch</span></span><span class="p"><span class="pre">&gt;</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">SessionSearch</span></span></span><a class="headerlink" href="#_CPPv4N21UMSFEOSSessionService13SessionSearchE" title="Link to this definition">¶</a><br /></dt>
 <dd><p>Reference to the active session search object. </p>
-</dd></dl>
-
-<dl class="cpp var">
-<dt class="sig sig-object cpp" id="_CPPv4N21UMSFEOSSessionService22PendingJoinSessionNameE">
-<span id="_CPPv3N21UMSFEOSSessionService22PendingJoinSessionNameE"></span><span id="_CPPv2N21UMSFEOSSessionService22PendingJoinSessionNameE"></span><span id="UMSFEOSSessionService::PendingJoinSessionName__FName"></span><span class="target" id="classUMSFEOSSessionService_1a121fc3abfa5cca888665b364429c64d8"></span><span class="n"><span class="pre">FName</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">PendingJoinSessionName</span></span></span><a class="headerlink" href="#_CPPv4N21UMSFEOSSessionService22PendingJoinSessionNameE" title="Link to this definition">¶</a><br /></dt>
-<dd><p>Name of the session currently being joined. </p>
 </dd></dl>
 
 </div>
@@ -946,6 +1151,7 @@
 <dd><div class="docutils container">
 <em>#include &lt;MSFEOSVoiceService.h&gt;</em></div>
 <p>Handles voice communications utilizing the EOS VoiceChat interface. </p>
+<p>The voice channel belongs to the EOS lobby: OnlineSubsystemEOS joins it when a lobby with voice enabled is created or joined, and leaves it with the lobby. JoinVoice attaches to that channel and starts reporting its participants; calling it again while in voice announces them again, so widgets recreated by a map travel can rebuild their list. </p>
 <div class="breathe-sectiondef docutils container">
 <p class="breathe-sectiondef-title rubric" id="breathe-section-title-public-functions">Public Functions</p>
 <dl class="cpp function">
@@ -1127,6 +1333,20 @@
 </dl>
 </dd></dl>
 
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4NK19UMSFEOSVoiceService25GetParticipantDisplayNameERK7FString">
+<span id="_CPPv3NK19UMSFEOSVoiceService25GetParticipantDisplayNameERK7FString"></span><span id="_CPPv2NK19UMSFEOSVoiceService25GetParticipantDisplayNameERK7FString"></span><span id="UMSFEOSVoiceService::GetParticipantDisplayName__FStringCRC"></span><span class="target" id="classUMSFEOSVoiceService_1a57206d0c5c4b8edd7a317ac76af53127"></span><span class="k"><span class="pre">virtual</span></span><span class="w"> </span><span class="n"><span class="pre">FString</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">GetParticipantDisplayName</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="n"><span class="pre">FString</span></span><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">UserId</span></span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">const</span></span><a class="headerlink" href="#_CPPv4NK19UMSFEOSVoiceService25GetParticipantDisplayNameERK7FString" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Returns the display name of a voice participant. </p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>UserId</strong> – The ID of the participant, as given by the participant events. </p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The name, or the ID itself if the service cannot resolve it. </p>
+</dd>
+</dl>
+</dd></dl>
+
 </div>
 <div class="breathe-sectiondef docutils container">
 <p class="breathe-sectiondef-title rubric" id="breathe-section-title-private-functions">Private Functions</p>
@@ -1143,9 +1363,118 @@
 </dd></dl>
 
 <dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N19UMSFEOSVoiceService15BindVoiceEventsER14IVoiceChatUser">
+<span id="_CPPv3N19UMSFEOSVoiceService15BindVoiceEventsER14IVoiceChatUser"></span><span id="_CPPv2N19UMSFEOSVoiceService15BindVoiceEventsER14IVoiceChatUser"></span><span id="UMSFEOSVoiceService::BindVoiceEvents__IVoiceChatUserR"></span><span class="target" id="classUMSFEOSVoiceService_1acf4d9ac10cacf3b98d3da9559f5242e1"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">BindVoiceEvents</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">IVoiceChatUser</span></span><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">VoiceUser</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N19UMSFEOSVoiceService15BindVoiceEventsER14IVoiceChatUser" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Binds the VoiceChat events. Safe to call several times. </p>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4NK19UMSFEOSVoiceService15ApplyAudioStateER14IVoiceChatUser">
+<span id="_CPPv3NK19UMSFEOSVoiceService15ApplyAudioStateER14IVoiceChatUser"></span><span id="_CPPv2NK19UMSFEOSVoiceService15ApplyAudioStateER14IVoiceChatUser"></span><span id="UMSFEOSVoiceService::ApplyAudioState__IVoiceChatUserRC"></span><span class="target" id="classUMSFEOSVoiceService_1a2d539a1ec166471f42b73220bf9ef528"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">ApplyAudioState</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">IVoiceChatUser</span></span><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">VoiceUser</span></span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">const</span></span><a class="headerlink" href="#_CPPv4NK19UMSFEOSVoiceService15ApplyAudioStateER14IVoiceChatUser" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Sends the current mute, deafen and left-voice state to the VoiceChat user. </p>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N19UMSFEOSVoiceService27AnnounceCurrentParticipantsERK14IVoiceChatUser">
+<span id="_CPPv3N19UMSFEOSVoiceService27AnnounceCurrentParticipantsERK14IVoiceChatUser"></span><span id="_CPPv2N19UMSFEOSVoiceService27AnnounceCurrentParticipantsERK14IVoiceChatUser"></span><span id="UMSFEOSVoiceService::AnnounceCurrentParticipants__IVoiceChatUserCR"></span><span class="target" id="classUMSFEOSVoiceService_1a221185be1eab12f7990c7d0e6d239bc7"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">AnnounceCurrentParticipants</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="n"><span class="pre">IVoiceChatUser</span></span><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">VoiceUser</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N19UMSFEOSVoiceService27AnnounceCurrentParticipantsERK14IVoiceChatUser" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Announces every player that is currently in the active channel. </p>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4NK19UMSFEOSVoiceService23RestoreParticipantAudioER14IVoiceChatUserRK7FString">
+<span id="_CPPv3NK19UMSFEOSVoiceService23RestoreParticipantAudioER14IVoiceChatUserRK7FString"></span><span id="_CPPv2NK19UMSFEOSVoiceService23RestoreParticipantAudioER14IVoiceChatUserRK7FString"></span><span id="UMSFEOSVoiceService::RestoreParticipantAudio__IVoiceChatUserR.FStringCRC"></span><span class="target" id="classUMSFEOSVoiceService_1af493426fb908fd117f5ed9d2f5efd596"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">RestoreParticipantAudio</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">IVoiceChatUser</span></span><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">VoiceUser</span></span>, <span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="n"><span class="pre">FString</span></span><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">PlayerName</span></span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">const</span></span><a class="headerlink" href="#_CPPv4NK19UMSFEOSVoiceService23RestoreParticipantAudioER14IVoiceChatUserRK7FString" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Enables receiving the audio of a remote participant again. Participants muted by the user stay muted. </p>
+<p>When a player joins, EOS disables their audio while it checks the block lists, and the engine leaves it disabled even if the player is not blocked. </p>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N19UMSFEOSVoiceService29HandleParticipantAudioEnabledERK7FStringRK7FStringRK7FString">
+<span id="_CPPv3N19UMSFEOSVoiceService29HandleParticipantAudioEnabledERK7FStringRK7FStringRK7FString"></span><span id="_CPPv2N19UMSFEOSVoiceService29HandleParticipantAudioEnabledERK7FStringRK7FStringRK7FString"></span><span id="UMSFEOSVoiceService::HandleParticipantAudioEnabled__FStringCR.FStringCR.FStringCR"></span><span class="target" id="classUMSFEOSVoiceService_1a400d30ee41a8147e0d316a9295b83e0f"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">HandleParticipantAudioEnabled</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="n"><span class="pre">FString</span></span><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">LocalPlayerName</span></span>, <span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="n"><span class="pre">FString</span></span><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">ChannelName</span></span>, <span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="n"><span class="pre">FString</span></span><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">PlayerName</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N19UMSFEOSVoiceService29HandleParticipantAudioEnabledERK7FStringRK7FStringRK7FString" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Triggered when the microphone of a participant becomes active in a channel of the given local player. </p>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N19UMSFEOSVoiceService15ResetVoiceStateEv">
+<span id="_CPPv3N19UMSFEOSVoiceService15ResetVoiceStateEv"></span><span id="_CPPv2N19UMSFEOSVoiceService15ResetVoiceStateEv"></span><span id="UMSFEOSVoiceService::ResetVoiceState"></span><span class="target" id="classUMSFEOSVoiceService_1afd2129a5e5ba8a6c5feec061d24113c1"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">ResetVoiceState</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N19UMSFEOSVoiceService15ResetVoiceStateEv" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Leaves the in-voice state, reporting the participants as gone and the call as disconnected. </p>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N19UMSFEOSVoiceService17HandlePlayerAddedERK7FStringRK7FString">
+<span id="_CPPv3N19UMSFEOSVoiceService17HandlePlayerAddedERK7FStringRK7FString"></span><span id="_CPPv2N19UMSFEOSVoiceService17HandlePlayerAddedERK7FStringRK7FString"></span><span id="UMSFEOSVoiceService::HandlePlayerAdded__FStringCR.FStringCR"></span><span class="target" id="classUMSFEOSVoiceService_1a8798efd55963a0510a2e9de96fa10026"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">HandlePlayerAdded</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="n"><span class="pre">FString</span></span><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">ChannelName</span></span>, <span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="n"><span class="pre">FString</span></span><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">PlayerName</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N19UMSFEOSVoiceService17HandlePlayerAddedERK7FStringRK7FString" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Triggered when a player joins a voice channel. </p>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N19UMSFEOSVoiceService19HandlePlayerRemovedERK7FStringRK7FString">
+<span id="_CPPv3N19UMSFEOSVoiceService19HandlePlayerRemovedERK7FStringRK7FString"></span><span id="_CPPv2N19UMSFEOSVoiceService19HandlePlayerRemovedERK7FStringRK7FString"></span><span id="UMSFEOSVoiceService::HandlePlayerRemoved__FStringCR.FStringCR"></span><span class="target" id="classUMSFEOSVoiceService_1a20e660bca91d91d6a47c65f261d32e73"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">HandlePlayerRemoved</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="n"><span class="pre">FString</span></span><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">ChannelName</span></span>, <span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="n"><span class="pre">FString</span></span><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">PlayerName</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N19UMSFEOSVoiceService19HandlePlayerRemovedERK7FStringRK7FString" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Triggered when a player leaves a voice channel. </p>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N19UMSFEOSVoiceService26HandlePlayerTalkingUpdatedERK7FStringRK7FStringb">
+<span id="_CPPv3N19UMSFEOSVoiceService26HandlePlayerTalkingUpdatedERK7FStringRK7FStringb"></span><span id="_CPPv2N19UMSFEOSVoiceService26HandlePlayerTalkingUpdatedERK7FStringRK7FStringb"></span><span id="UMSFEOSVoiceService::HandlePlayerTalkingUpdated__FStringCR.FStringCR.b"></span><span class="target" id="classUMSFEOSVoiceService_1a1c4ed3aa67495376ceb2251e0aa748ba"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">HandlePlayerTalkingUpdated</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="n"><span class="pre">FString</span></span><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">ChannelName</span></span>, <span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="n"><span class="pre">FString</span></span><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">PlayerName</span></span>, <span class="kt"><span class="pre">bool</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">bIsTalking</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N19UMSFEOSVoiceService26HandlePlayerTalkingUpdatedERK7FStringRK7FStringb" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Triggered when a player starts or stops talking. </p>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N19UMSFEOSVoiceService19HandleChannelExitedERK7FStringRK16FVoiceChatResult">
+<span id="_CPPv3N19UMSFEOSVoiceService19HandleChannelExitedERK7FStringRK16FVoiceChatResult"></span><span id="_CPPv2N19UMSFEOSVoiceService19HandleChannelExitedERK7FStringRK16FVoiceChatResult"></span><span id="UMSFEOSVoiceService::HandleChannelExited__FStringCR.FVoiceChatResultCR"></span><span class="target" id="classUMSFEOSVoiceService_1af3ec598c5e2bf9f36e65c217ec5ad254"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">HandleChannelExited</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="n"><span class="pre">FString</span></span><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">ChannelName</span></span>, <span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="n"><span class="pre">FVoiceChatResult</span></span><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">Reason</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N19UMSFEOSVoiceService19HandleChannelExitedERK7FStringRK16FVoiceChatResult" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Triggered when a voice channel is closed, for example when leaving the lobby. </p>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N19UMSFEOSVoiceService20HandleVoiceLoggedOutERK7FString">
+<span id="_CPPv3N19UMSFEOSVoiceService20HandleVoiceLoggedOutERK7FString"></span><span id="_CPPv2N19UMSFEOSVoiceService20HandleVoiceLoggedOutERK7FString"></span><span id="UMSFEOSVoiceService::HandleVoiceLoggedOut__FStringCR"></span><span class="target" id="classUMSFEOSVoiceService_1ad76166d3b976243e10bf1ea0efcb8512"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">HandleVoiceLoggedOut</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="n"><span class="pre">FString</span></span><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">PlayerName</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N19UMSFEOSVoiceService20HandleVoiceLoggedOutERK7FString" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Triggered when the VoiceChat user is logged out. </p>
+</dd></dl>
+
+<dl class="cpp function">
 <dt class="sig sig-object cpp" id="_CPPv4N19UMSFEOSVoiceService36OnAndroidMicrophonePermissionGrantedERK6TArrayI7FStringERK6TArrayIbE">
 <span id="_CPPv3N19UMSFEOSVoiceService36OnAndroidMicrophonePermissionGrantedERK6TArrayI7FStringERK6TArrayIbE"></span><span id="_CPPv2N19UMSFEOSVoiceService36OnAndroidMicrophonePermissionGrantedERK6TArrayI7FStringERK6TArrayIbE"></span><span id="UMSFEOSVoiceService::OnAndroidMicrophonePermissionGranted__TArray:FString:CR.TArray:b:CR"></span><span class="target" id="classUMSFEOSVoiceService_1a3d2c760d41598304cb92a2ac37370b43"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">OnAndroidMicrophonePermissionGranted</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="n"><span class="pre">TArray</span></span><span class="p"><span class="pre">&lt;</span></span><span class="n"><span class="pre">FString</span></span><span class="p"><span class="pre">&gt;</span></span><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">Permissions</span></span>, <span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="n"><span class="pre">TArray</span></span><span class="p"><span class="pre">&lt;</span></span><span class="kt"><span class="pre">bool</span></span><span class="p"><span class="pre">&gt;</span></span><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">GrantResults</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N19UMSFEOSVoiceService36OnAndroidMicrophonePermissionGrantedERK6TArrayI7FStringERK6TArrayIbE" title="Link to this definition">¶</a><br /></dt>
 <dd><p>Callback triggered when Android microphone permissions are evaluated. </p>
+</dd></dl>
+
+</div>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-private-members">Private Members</p>
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N19UMSFEOSVoiceService17ActiveChannelNameE">
+<span id="_CPPv3N19UMSFEOSVoiceService17ActiveChannelNameE"></span><span id="_CPPv2N19UMSFEOSVoiceService17ActiveChannelNameE"></span><span id="UMSFEOSVoiceService::ActiveChannelName__FString"></span><span class="target" id="classUMSFEOSVoiceService_1a05c9e4f345b80c0b58dbd3e49ef345a8"></span><span class="n"><span class="pre">FString</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">ActiveChannelName</span></span></span><a class="headerlink" href="#_CPPv4N19UMSFEOSVoiceService17ActiveChannelNameE" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Name of the lobby voice channel in use. Empty when not in voice. </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N19UMSFEOSVoiceService21AnnouncedParticipantsE">
+<span id="_CPPv3N19UMSFEOSVoiceService21AnnouncedParticipantsE"></span><span id="_CPPv2N19UMSFEOSVoiceService21AnnouncedParticipantsE"></span><span id="UMSFEOSVoiceService::AnnouncedParticipants__TSet:FString:"></span><span class="target" id="classUMSFEOSVoiceService_1aba30a1c89cb64ada64fbba85bbb473ff"></span><span class="n"><span class="pre">TSet</span></span><span class="p"><span class="pre">&lt;</span></span><span class="n"><span class="pre">FString</span></span><span class="p"><span class="pre">&gt;</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">AnnouncedParticipants</span></span></span><a class="headerlink" href="#_CPPv4N19UMSFEOSVoiceService21AnnouncedParticipantsE" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Players announced through OnVoiceParticipantChanged, by Product User Id. </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N19UMSFEOSVoiceService24AudioStatusChangedHandleE">
+<span id="_CPPv3N19UMSFEOSVoiceService24AudioStatusChangedHandleE"></span><span id="_CPPv2N19UMSFEOSVoiceService24AudioStatusChangedHandleE"></span><span id="UMSFEOSVoiceService::AudioStatusChangedHandle__FDelegateHandle"></span><span class="target" id="classUMSFEOSVoiceService_1a0eedf0b21b208b62e4e53d9437dff17f"></span><span class="n"><span class="pre">FDelegateHandle</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">AudioStatusChangedHandle</span></span></span><a class="headerlink" href="#_CPPv4N19UMSFEOSVoiceService24AudioStatusChangedHandleE" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Handle of the EOS audio status event, which is shared by every VoiceChat user. </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N19UMSFEOSVoiceService13bHasLeftVoiceE">
+<span id="_CPPv3N19UMSFEOSVoiceService13bHasLeftVoiceE"></span><span id="_CPPv2N19UMSFEOSVoiceService13bHasLeftVoiceE"></span><span id="UMSFEOSVoiceService::bHasLeftVoice__b"></span><span class="target" id="classUMSFEOSVoiceService_1a0bc878dd19d44825e19ebdd0eebab51b"></span><span class="kt"><span class="pre">bool</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">bHasLeftVoice</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="k"><span class="pre">false</span></span><a class="headerlink" href="#_CPPv4N19UMSFEOSVoiceService13bHasLeftVoiceE" title="Link to this definition">¶</a><br /></dt>
+<dd><p>True after LeaveVoice, until voice is joined again. Keeps the lobby channel silent. </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N19UMSFEOSVoiceService17bVoiceEventsBoundE">
+<span id="_CPPv3N19UMSFEOSVoiceService17bVoiceEventsBoundE"></span><span id="_CPPv2N19UMSFEOSVoiceService17bVoiceEventsBoundE"></span><span id="UMSFEOSVoiceService::bVoiceEventsBound__b"></span><span class="target" id="classUMSFEOSVoiceService_1a90cd383a29dfbc40bd0108a9c450f490"></span><span class="kt"><span class="pre">bool</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">bVoiceEventsBound</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="k"><span class="pre">false</span></span><a class="headerlink" href="#_CPPv4N19UMSFEOSVoiceService17bVoiceEventsBoundE" title="Link to this definition">¶</a><br /></dt>
+<dd><p>True while the VoiceChat events are bound to the current VoiceChat user. </p>
+</dd></dl>
+
+</div>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-private-static-functions">Private Static Functions</p>
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N19UMSFEOSVoiceService17ToVoicePlayerNameERK7FString">
+<span id="_CPPv3N19UMSFEOSVoiceService17ToVoicePlayerNameERK7FString"></span><span id="_CPPv2N19UMSFEOSVoiceService17ToVoicePlayerNameERK7FString"></span><span id="UMSFEOSVoiceService::ToVoicePlayerName__FStringCR"></span><span class="target" id="classUMSFEOSVoiceService_1af14e05f0ad280b4bd820a14aea5cc52f"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="n"><span class="pre">FString</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">ToVoicePlayerName</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="n"><span class="pre">FString</span></span><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">UserId</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N19UMSFEOSVoiceService17ToVoicePlayerNameERK7FString" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Extracts the Product User Id, which is the VoiceChat player name, from any EOS user id format. </p>
 </dd></dl>
 
 </div>
@@ -1232,10 +1561,15 @@
 <li><a class="reference internal" href="#_CPPv4N28UMSFEOSAuthenticationService5LoginERK16FMSFLoginOptions"><code class="docutils literal notranslate"><span class="pre">Login()</span></code></a></li>
 <li><a class="reference internal" href="#_CPPv4N28UMSFEOSAuthenticationService6LogoutEv"><code class="docutils literal notranslate"><span class="pre">Logout()</span></code></a></li>
 <li><a class="reference internal" href="#_CPPv4N28UMSFEOSAuthenticationService18OnEOSLoginCompleteE5int32bRK12FUniqueNetIdRK7FString"><code class="docutils literal notranslate"><span class="pre">OnEOSLoginComplete()</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4N28UMSFEOSAuthenticationService14StartEOSLogoutEv"><code class="docutils literal notranslate"><span class="pre">StartEOSLogout()</span></code></a></li>
 <li><a class="reference internal" href="#_CPPv4N28UMSFEOSAuthenticationService19OnEOSLogoutCompleteE5int32b"><code class="docutils literal notranslate"><span class="pre">OnEOSLogoutComplete()</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4N28UMSFEOSAuthenticationService23OnEOSLoginStatusChangedE5int32N12ELoginStatus4TypeEN12ELoginStatus4TypeERK12FUniqueNetId"><code class="docutils literal notranslate"><span class="pre">OnEOSLoginStatusChanged()</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4N28UMSFEOSAuthenticationService22BindLoginStatusChangedERK18IOnlineIdentityPtr"><code class="docutils literal notranslate"><span class="pre">BindLoginStatusChanged()</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4N28UMSFEOSAuthenticationService24UnbindLoginStatusChangedEv"><code class="docutils literal notranslate"><span class="pre">UnbindLoginStatusChanged()</span></code></a></li>
 <li><a class="reference internal" href="#_CPPv4NK28UMSFEOSAuthenticationService14GetEOSIdentityEv"><code class="docutils literal notranslate"><span class="pre">GetEOSIdentity()</span></code></a></li>
 <li><a class="reference internal" href="#_CPPv4N28UMSFEOSAuthenticationService19LoginDelegateHandleE"><code class="docutils literal notranslate"><span class="pre">LoginDelegateHandle</span></code></a></li>
 <li><a class="reference internal" href="#_CPPv4N28UMSFEOSAuthenticationService20LogoutDelegateHandleE"><code class="docutils literal notranslate"><span class="pre">LogoutDelegateHandle</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4N28UMSFEOSAuthenticationService24LoginStatusChangedHandleE"><code class="docutils literal notranslate"><span class="pre">LoginStatusChangedHandle</span></code></a></li>
 <li><a class="reference internal" href="#_CPPv4N28UMSFEOSAuthenticationService14LocalUserIndexE"><code class="docutils literal notranslate"><span class="pre">LocalUserIndex</span></code></a></li>
 </ul>
 </li>
@@ -1255,13 +1589,18 @@
 <li><a class="reference internal" href="#_CPPv4N21UMSFEOSFriendsService11UnblockUserE5int32RK10FMSFUserIdRK23FOnFriendActionComplete"><code class="docutils literal notranslate"><span class="pre">UnblockUser()</span></code></a></li>
 <li><a class="reference internal" href="#_CPPv4N21UMSFEOSFriendsService16BindEOSCallbacksE5int32"><code class="docutils literal notranslate"><span class="pre">BindEOSCallbacks()</span></code></a></li>
 <li><a class="reference internal" href="#_CPPv4N21UMSFEOSFriendsService18UnbindEOSCallbacksE5int32"><code class="docutils literal notranslate"><span class="pre">UnbindEOSCallbacks()</span></code></a></li>
-<li><a class="reference internal" href="#_CPPv4N21UMSFEOSFriendsService25OnReadFriendsListCompleteE5int32bRK7FStringRK7FString"><code class="docutils literal notranslate"><span class="pre">OnReadFriendsListComplete()</span></code></a></li>
 <li><a class="reference internal" href="#_CPPv4N21UMSFEOSFriendsService23OnFriendsChangeReceivedE5int32"><code class="docutils literal notranslate"><span class="pre">OnFriendsChangeReceived()</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4N21UMSFEOSFriendsService18OnPresenceReceivedERK12FUniqueNetIdRK10TSharedRefI19FOnlineUserPresenceE"><code class="docutils literal notranslate"><span class="pre">OnPresenceReceived()</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4N21UMSFEOSFriendsService24NotifyFriendsListUpdatedEv"><code class="docutils literal notranslate"><span class="pre">NotifyFriendsListUpdated()</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4NK21UMSFEOSFriendsService13RunOnNextTickE9TFunctionIFvvEE"><code class="docutils literal notranslate"><span class="pre">RunOnNextTick()</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4NK21UMSFEOSFriendsService26GetOnlinePresenceInterfaceEv"><code class="docutils literal notranslate"><span class="pre">GetOnlinePresenceInterface()</span></code></a></li>
 <li><a class="reference internal" href="#_CPPv4NK21UMSFEOSFriendsService25GetOnlineFriendsInterfaceEv"><code class="docutils literal notranslate"><span class="pre">GetOnlineFriendsInterface()</span></code></a></li>
 <li><a class="reference internal" href="#_CPPv4NK21UMSFEOSFriendsService10ParseEOSIdERK10FMSFUserId"><code class="docutils literal notranslate"><span class="pre">ParseEOSId()</span></code></a></li>
 <li><a class="reference internal" href="#_CPPv4N21UMSFEOSFriendsService16BindEOSCallbacksERK15FMSFLoginResult"><code class="docutils literal notranslate"><span class="pre">BindEOSCallbacks()</span></code></a></li>
 <li><a class="reference internal" href="#_CPPv4N21UMSFEOSFriendsService18UnbindEOSCallbacksERK16FMSFLogoutResult"><code class="docutils literal notranslate"><span class="pre">UnbindEOSCallbacks()</span></code></a></li>
 <li><a class="reference internal" href="#_CPPv4N21UMSFEOSFriendsService27FriendsChangeDelegateHandleE"><code class="docutils literal notranslate"><span class="pre">FriendsChangeDelegateHandle</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4N21UMSFEOSFriendsService30PresenceReceivedDelegateHandleE"><code class="docutils literal notranslate"><span class="pre">PresenceReceivedDelegateHandle</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4N21UMSFEOSFriendsService25bFriendsListUpdatePendingE"><code class="docutils literal notranslate"><span class="pre">bFriendsListUpdatePending</span></code></a></li>
 </ul>
 </li>
 </ul>
@@ -1272,8 +1611,11 @@
 <li><a class="reference internal" href="#_CPPv4N22UMSFEOSPresenceService8ShutdownEv"><code class="docutils literal notranslate"><span class="pre">Shutdown()</span></code></a></li>
 <li><a class="reference internal" href="#_CPPv4N22UMSFEOSPresenceService14UpdatePresenceERK19FMSFPresenceOptions"><code class="docutils literal notranslate"><span class="pre">UpdatePresence()</span></code></a></li>
 <li><a class="reference internal" href="#_CPPv4N22UMSFEOSPresenceService13ClearPresenceEv"><code class="docutils literal notranslate"><span class="pre">ClearPresence()</span></code></a></li>
-<li><a class="reference internal" href="#_CPPv4NK22UMSFEOSPresenceService20GetPresenceInterfaceEv"><code class="docutils literal notranslate"><span class="pre">GetPresenceInterface()</span></code></a></li>
-<li><a class="reference internal" href="#_CPPv4NK22UMSFEOSPresenceService14GetLocalUserIdEv"><code class="docutils literal notranslate"><span class="pre">GetLocalUserId()</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4NK22UMSFEOSPresenceService21GetLocalEpicAccountIdEv"><code class="docutils literal notranslate"><span class="pre">GetLocalEpicAccountId()</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4N22UMSFEOSPresenceService12SendPresenceERK7FStringRK4TMapI7FString7FStringEb"><code class="docutils literal notranslate"><span class="pre">SendPresence()</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4N22UMSFEOSPresenceService13FinishRequestEbRK7FString"><code class="docutils literal notranslate"><span class="pre">FinishRequest()</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4N22UMSFEOSPresenceService12HandleLogoutERK16FMSFLogoutResult"><code class="docutils literal notranslate"><span class="pre">HandleLogout()</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4N22UMSFEOSPresenceService17PublishedDataKeysE"><code class="docutils literal notranslate"><span class="pre">PublishedDataKeys</span></code></a></li>
 <li><a class="reference internal" href="#_CPPv4N22UMSFEOSPresenceService14LocalUserIndexE"><code class="docutils literal notranslate"><span class="pre">LocalUserIndex</span></code></a></li>
 </ul>
 </li>
@@ -1292,27 +1634,44 @@
 <li><a class="reference internal" href="#_CPPv4N21UMSFEOSSessionService12LeaveSessionE5FName"><code class="docutils literal notranslate"><span class="pre">LeaveSession()</span></code></a></li>
 <li><a class="reference internal" href="#_CPPv4N21UMSFEOSSessionService10SendInviteE5FNameRK7FString"><code class="docutils literal notranslate"><span class="pre">SendInvite()</span></code></a></li>
 <li><a class="reference internal" href="#_CPPv4N21UMSFEOSSessionService12AcceptInviteERK17FMSFSessionInvite"><code class="docutils literal notranslate"><span class="pre">AcceptInvite()</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4N21UMSFEOSSessionService17LeaveBeforeLogoutE9TFunctionIFvvEE"><code class="docutils literal notranslate"><span class="pre">LeaveBeforeLogout()</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4N21UMSFEOSSessionService15FindFromSiblingEPK7UObject"><code class="docutils literal notranslate"><span class="pre">FindFromSibling()</span></code></a></li>
 <li><a class="reference internal" href="#_CPPv4NK21UMSFEOSSessionService19GetSessionInterfaceEv"><code class="docutils literal notranslate"><span class="pre">GetSessionInterface()</span></code></a></li>
 <li><a class="reference internal" href="#_CPPv4N21UMSFEOSSessionService26OnSessionOperationCompleteE5FNamebR15FDelegateHandle9TFunctionIFvRK17IOnlineSessionPtrR15FDelegateHandleEER21FOnMSFSessionCompletePK5TCHAR"><code class="docutils literal notranslate"><span class="pre">OnSessionOperationComplete()</span></code></a></li>
 <li><a class="reference internal" href="#_CPPv4N21UMSFEOSSessionService23OnCreateSessionCompleteE5FNameb"><code class="docutils literal notranslate"><span class="pre">OnCreateSessionComplete()</span></code></a></li>
 <li><a class="reference internal" href="#_CPPv4N21UMSFEOSSessionService22OnStartSessionCompleteE5FNameb"><code class="docutils literal notranslate"><span class="pre">OnStartSessionComplete()</span></code></a></li>
 <li><a class="reference internal" href="#_CPPv4N21UMSFEOSSessionService20OnEndSessionCompleteE5FNameb"><code class="docutils literal notranslate"><span class="pre">OnEndSessionComplete()</span></code></a></li>
-<li><a class="reference internal" href="#_CPPv4N21UMSFEOSSessionService24OnDestroySessionCompleteE5FNameb"><code class="docutils literal notranslate"><span class="pre">OnDestroySessionComplete()</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4NK21UMSFEOSSessionService17MakeSessionResultE5FNamebPK5TCHAR"><code class="docutils literal notranslate"><span class="pre">MakeSessionResult()</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4N21UMSFEOSSessionService21CreateSessionInternalERK24FMSFCreateSessionOptions"><code class="docutils literal notranslate"><span class="pre">CreateSessionInternal()</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4N21UMSFEOSSessionService19JoinSessionInternalE5FNameRK26FOnlineSessionSearchResult"><code class="docutils literal notranslate"><span class="pre">JoinSessionInternal()</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4N21UMSFEOSSessionService26DestroySessionWithCallbackE5FName9TFunctionIFvbEE"><code class="docutils literal notranslate"><span class="pre">DestroySessionWithCallback()</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4NK21UMSFEOSSessionService18IsLocalSessionGoneE5FName"><code class="docutils literal notranslate"><span class="pre">IsLocalSessionGone()</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4N21UMSFEOSSessionService21OnAnySessionDestroyedE5FNameb"><code class="docutils literal notranslate"><span class="pre">OnAnySessionDestroyed()</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4N21UMSFEOSSessionService19OnParticipantJoinedE5FNameRK12FUniqueNetId"><code class="docutils literal notranslate"><span class="pre">OnParticipantJoined()</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4N21UMSFEOSSessionService17OnParticipantLeftE5FNameRK12FUniqueNetId31EOnSessionParticipantLeftReason"><code class="docutils literal notranslate"><span class="pre">OnParticipantLeft()</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4N21UMSFEOSSessionService19NotifyMemberChangedE5FNameRK12FUniqueNetIdb"><code class="docutils literal notranslate"><span class="pre">NotifyMemberChanged()</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4N21UMSFEOSSessionService20ReleaseDestroyHandleE15FDelegateHandle"><code class="docutils literal notranslate"><span class="pre">ReleaseDestroyHandle()</span></code></a></li>
 <li><a class="reference internal" href="#_CPPv4N21UMSFEOSSessionService22OnFindSessionsCompleteEb"><code class="docutils literal notranslate"><span class="pre">OnFindSessionsComplete()</span></code></a></li>
 <li><a class="reference internal" href="#_CPPv4N21UMSFEOSSessionService21OnJoinSessionCompleteE5FNameN28EOnJoinSessionCompleteResult4TypeE"><code class="docutils literal notranslate"><span class="pre">OnJoinSessionComplete()</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4N21UMSFEOSSessionService16AddPendingInviteERK26FOnlineSessionSearchResult"><code class="docutils literal notranslate"><span class="pre">AddPendingInvite()</span></code></a></li>
 <li><a class="reference internal" href="#_CPPv4N21UMSFEOSSessionService16OnInviteReceivedERK12FUniqueNetIdRK12FUniqueNetIdRK7FStringRK26FOnlineSessionSearchResult"><code class="docutils literal notranslate"><span class="pre">OnInviteReceived()</span></code></a></li>
 <li><a class="reference internal" href="#_CPPv4N21UMSFEOSSessionService27OnSessionUserInviteAcceptedEKbK5int3215FUniqueNetIdPtrRK26FOnlineSessionSearchResult"><code class="docutils literal notranslate"><span class="pre">OnSessionUserInviteAccepted()</span></code></a></li>
 <li><a class="reference internal" href="#_CPPv4N21UMSFEOSSessionService27CreateSessionDelegateHandleE"><code class="docutils literal notranslate"><span class="pre">CreateSessionDelegateHandle</span></code></a></li>
 <li><a class="reference internal" href="#_CPPv4N21UMSFEOSSessionService26StartSessionDelegateHandleE"><code class="docutils literal notranslate"><span class="pre">StartSessionDelegateHandle</span></code></a></li>
 <li><a class="reference internal" href="#_CPPv4N21UMSFEOSSessionService24EndSessionDelegateHandleE"><code class="docutils literal notranslate"><span class="pre">EndSessionDelegateHandle</span></code></a></li>
-<li><a class="reference internal" href="#_CPPv4N21UMSFEOSSessionService28DestroySessionDelegateHandleE"><code class="docutils literal notranslate"><span class="pre">DestroySessionDelegateHandle</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4N21UMSFEOSSessionService21PendingDestroyHandlesE"><code class="docutils literal notranslate"><span class="pre">PendingDestroyHandles</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4N21UMSFEOSSessionService18CurrentSessionNameE"><code class="docutils literal notranslate"><span class="pre">CurrentSessionName</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4N21UMSFEOSSessionService22SessionsBeingDestroyedE"><code class="docutils literal notranslate"><span class="pre">SessionsBeingDestroyed</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4N21UMSFEOSSessionService25AnySessionDestroyedHandleE"><code class="docutils literal notranslate"><span class="pre">AnySessionDestroyedHandle</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4N21UMSFEOSSessionService23ParticipantJoinedHandleE"><code class="docutils literal notranslate"><span class="pre">ParticipantJoinedHandle</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4N21UMSFEOSSessionService21ParticipantLeftHandleE"><code class="docutils literal notranslate"><span class="pre">ParticipantLeftHandle</span></code></a></li>
 <li><a class="reference internal" href="#_CPPv4N21UMSFEOSSessionService26FindSessionsDelegateHandleE"><code class="docutils literal notranslate"><span class="pre">FindSessionsDelegateHandle</span></code></a></li>
 <li><a class="reference internal" href="#_CPPv4N21UMSFEOSSessionService25JoinSessionDelegateHandleE"><code class="docutils literal notranslate"><span class="pre">JoinSessionDelegateHandle</span></code></a></li>
 <li><a class="reference internal" href="#_CPPv4N21UMSFEOSSessionService20InviteReceivedHandleE"><code class="docutils literal notranslate"><span class="pre">InviteReceivedHandle</span></code></a></li>
 <li><a class="reference internal" href="#_CPPv4N21UMSFEOSSessionService14PendingInvitesE"><code class="docutils literal notranslate"><span class="pre">PendingInvites</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4N21UMSFEOSSessionService16NextInviteHandleE"><code class="docutils literal notranslate"><span class="pre">NextInviteHandle</span></code></a></li>
 <li><a class="reference internal" href="#_CPPv4N21UMSFEOSSessionService39SessionUserInviteAcceptedDelegateHandleE"><code class="docutils literal notranslate"><span class="pre">SessionUserInviteAcceptedDelegateHandle</span></code></a></li>
 <li><a class="reference internal" href="#_CPPv4N21UMSFEOSSessionService13SessionSearchE"><code class="docutils literal notranslate"><span class="pre">SessionSearch</span></code></a></li>
-<li><a class="reference internal" href="#_CPPv4N21UMSFEOSSessionService22PendingJoinSessionNameE"><code class="docutils literal notranslate"><span class="pre">PendingJoinSessionName</span></code></a></li>
 <li><a class="reference internal" href="#_CPPv4N21UMSFEOSSessionService14LocalUserIndexE"><code class="docutils literal notranslate"><span class="pre">LocalUserIndex</span></code></a></li>
 </ul>
 </li>
@@ -1337,9 +1696,27 @@
 <li><a class="reference internal" href="#_CPPv4NK19UMSFEOSVoiceService20GetParticipantVolumeERK7FString"><code class="docutils literal notranslate"><span class="pre">GetParticipantVolume()</span></code></a></li>
 <li><a class="reference internal" href="#_CPPv4N19UMSFEOSVoiceService19SetParticipantMutedERK7FStringb"><code class="docutils literal notranslate"><span class="pre">SetParticipantMuted()</span></code></a></li>
 <li><a class="reference internal" href="#_CPPv4NK19UMSFEOSVoiceService18IsParticipantMutedERK7FString"><code class="docutils literal notranslate"><span class="pre">IsParticipantMuted()</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4NK19UMSFEOSVoiceService25GetParticipantDisplayNameERK7FString"><code class="docutils literal notranslate"><span class="pre">GetParticipantDisplayName()</span></code></a></li>
 <li><a class="reference internal" href="#_CPPv4NK19UMSFEOSVoiceService16GetVoiceChatUserEv"><code class="docutils literal notranslate"><span class="pre">GetVoiceChatUser()</span></code></a></li>
 <li><a class="reference internal" href="#_CPPv4N19UMSFEOSVoiceService16ExecuteJoinVoiceERK16FMSFVoiceOptions"><code class="docutils literal notranslate"><span class="pre">ExecuteJoinVoice()</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4N19UMSFEOSVoiceService15BindVoiceEventsER14IVoiceChatUser"><code class="docutils literal notranslate"><span class="pre">BindVoiceEvents()</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4NK19UMSFEOSVoiceService15ApplyAudioStateER14IVoiceChatUser"><code class="docutils literal notranslate"><span class="pre">ApplyAudioState()</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4N19UMSFEOSVoiceService27AnnounceCurrentParticipantsERK14IVoiceChatUser"><code class="docutils literal notranslate"><span class="pre">AnnounceCurrentParticipants()</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4NK19UMSFEOSVoiceService23RestoreParticipantAudioER14IVoiceChatUserRK7FString"><code class="docutils literal notranslate"><span class="pre">RestoreParticipantAudio()</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4N19UMSFEOSVoiceService29HandleParticipantAudioEnabledERK7FStringRK7FStringRK7FString"><code class="docutils literal notranslate"><span class="pre">HandleParticipantAudioEnabled()</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4N19UMSFEOSVoiceService15ResetVoiceStateEv"><code class="docutils literal notranslate"><span class="pre">ResetVoiceState()</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4N19UMSFEOSVoiceService17HandlePlayerAddedERK7FStringRK7FString"><code class="docutils literal notranslate"><span class="pre">HandlePlayerAdded()</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4N19UMSFEOSVoiceService19HandlePlayerRemovedERK7FStringRK7FString"><code class="docutils literal notranslate"><span class="pre">HandlePlayerRemoved()</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4N19UMSFEOSVoiceService26HandlePlayerTalkingUpdatedERK7FStringRK7FStringb"><code class="docutils literal notranslate"><span class="pre">HandlePlayerTalkingUpdated()</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4N19UMSFEOSVoiceService19HandleChannelExitedERK7FStringRK16FVoiceChatResult"><code class="docutils literal notranslate"><span class="pre">HandleChannelExited()</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4N19UMSFEOSVoiceService20HandleVoiceLoggedOutERK7FString"><code class="docutils literal notranslate"><span class="pre">HandleVoiceLoggedOut()</span></code></a></li>
 <li><a class="reference internal" href="#_CPPv4N19UMSFEOSVoiceService36OnAndroidMicrophonePermissionGrantedERK6TArrayI7FStringERK6TArrayIbE"><code class="docutils literal notranslate"><span class="pre">OnAndroidMicrophonePermissionGranted()</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4N19UMSFEOSVoiceService17ActiveChannelNameE"><code class="docutils literal notranslate"><span class="pre">ActiveChannelName</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4N19UMSFEOSVoiceService21AnnouncedParticipantsE"><code class="docutils literal notranslate"><span class="pre">AnnouncedParticipants</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4N19UMSFEOSVoiceService24AudioStatusChangedHandleE"><code class="docutils literal notranslate"><span class="pre">AudioStatusChangedHandle</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4N19UMSFEOSVoiceService13bHasLeftVoiceE"><code class="docutils literal notranslate"><span class="pre">bHasLeftVoice</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4N19UMSFEOSVoiceService17bVoiceEventsBoundE"><code class="docutils literal notranslate"><span class="pre">bVoiceEventsBound</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4N19UMSFEOSVoiceService17ToVoicePlayerNameERK7FString"><code class="docutils literal notranslate"><span class="pre">ToVoicePlayerName()</span></code></a></li>
 </ul>
 </li>
 </ul>
