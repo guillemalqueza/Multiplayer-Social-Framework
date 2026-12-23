@@ -8,6 +8,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "Net/Core/Connection/NetEnums.h"
 #include "Subsystems/GameInstanceSubsystem.h"
 #include "MSFTypes.h"
 #include "Interfaces/MSFFriendsInterface.h"
@@ -15,6 +16,7 @@
 
 class IMSFSessionInterface;
 class UMSFServiceRegistry;
+class UNetDriver;
 
 /// Triggered when a login operation completes.
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnMSFLoginCompleteDynamic, const FMSFLoginResult&, Result);
@@ -30,6 +32,10 @@ DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnMSFFindSessionsCompleteDynamic, c
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnMSFSendInviteCompleteDynamic, const FMSFInviteResult&, Result);
 /// Triggered when a session invite is received.
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnMSFSessionInviteReceivedDynamic, const FMSFSessionInvite&, Invite);
+/// Triggered when another player joins or leaves the current session.
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_ThreeParams(FOnMSFSessionMemberChangedDynamic, EMSFServiceType, ServiceType, const FMSFUserId&, UserId, bool, bJoined);
+/// Triggered when the number of players in the current session changes.
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_ThreeParams(FOnMSFSessionMemberCountChangedDynamic, EMSFServiceType, ServiceType, int32, CurrentSize, int32, MaxSize);
 
 /// Triggered when a presence update or clear operation completes.
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnMSFPresenceCompleteDynamic, const FMSFPresenceResult&, Result);
@@ -210,7 +216,11 @@ public:
 	UPROPERTY(BlueprintAssignable, Category = "MSF|Session")
 	FOnMSFSessionCompleteDynamic OnJoinSessionComplete;
 
-	/// Event triggered when leaving a session completes.
+	/**
+	 * @brief Event triggered when leaving a session completes.
+	 * @details Also triggered when the session is left automatically, because the connection with the host was lost
+	 * or because the backend closed the session.
+	 */
 	UPROPERTY(BlueprintAssignable, Category = "MSF|Session")
 	FOnMSFSessionCompleteDynamic OnLeaveSessionComplete;
 	
@@ -222,8 +232,18 @@ public:
 	UPROPERTY(BlueprintAssignable, Category = "MSF|Session")
 	FOnMSFSessionInviteReceivedDynamic OnSessionInviteReceived;
 
+	/// Event triggered when another player joins or leaves the current session.
+	UPROPERTY(BlueprintAssignable, Category = "MSF|Session")
+	FOnMSFSessionMemberChangedDynamic OnSessionMemberChanged;
+
+	/// Event triggered when the number of players in the current session changes.
+	UPROPERTY(BlueprintAssignable, Category = "MSF|Session")
+	FOnMSFSessionMemberCountChangedDynamic OnSessionMemberCountChanged;
+
 	/**
 	 * @brief Performs a ClientTravel to join a resolved session.
+	 * @details Leaving or destroying that session later disconnects from the game server and
+	 * returns to the map this player was on before travelling.
 	 * @param Result The successful session result containing a connect string.
 	 */
 	UFUNCTION(BlueprintCallable, Category = "MSF|Session")
@@ -231,6 +251,8 @@ public:
 	
 	/**
 	 * @brief Performs a ServerTravel to load a map as a host.
+	 * @details As a listen server, destroying or leaving the last created session later stops hosting
+	 * and returns to the map this player was on before travelling.
 	 * @param MapPath The path of the map to load.
 	 * @param bIsListenServer True to host as a listen server.
 	 */
@@ -647,6 +669,15 @@ private:
 	/// Callback triggered when sending an invite completes.
 	void HandleSendInviteComplete(const FMSFInviteResult& Result);
 
+	/// Callback triggered when another player joins or leaves the current session.
+	void HandleSessionMemberChanged(const FMSFUserId& UserId, bool bJoined, EMSFServiceType ServiceType);
+
+	/// Callback triggered when the number of players in the current session changes.
+	void HandleSessionMemberCountChanged(int32 CurrentSize, int32 MaxSize, EMSFServiceType ServiceType);
+
+	/// Leaves the session when a client loses the connection with the host, so it does not stay in a lobby without game.
+	void HandleNetworkFailure(UWorld* World, UNetDriver* NetDriver, ENetworkFailure::Type FailureType, const FString& ErrorString);
+
 	/// Callback triggered when a session invite is received.
 	void HandleSessionInviteReceived(const FMSFSessionInvite& Invite);
 
@@ -702,6 +733,31 @@ private:
 	/// Callback triggered when chat history is retrieved.
 	void HandleChatHistoryReceived(const FString& ChannelOrLobbyId, const TArray<FMSFChatMessage>& Messages);
 
+	/// Remembers the current map as the one to return to, if not already in a networked game.
+	void CachePreSessionMap();
+
+	/// Disconnects from the game server or cancels the connection in progress (client), or stops hosting
+	/// (listen server), after the session that started the networked game is left or destroyed.
+	void LeaveGameServer(const FMSFSessionResult& Result);
+
 	/// Cached options used for Discord rich presence updates.
 	FMSFPresenceOptions CachedDiscordPresenceOptions;
+
+	/// Service of the last session created successfully, used when hosting with HostTravelToMap.
+	EMSFServiceType LastCreatedSessionService = EMSFServiceType::None;
+
+	/// Service whose session started the current networked game, or None.
+	EMSFServiceType GameSessionService = EMSFServiceType::None;
+
+	/// Host of the session this client is travelling to or playing in. Empty when hosting.
+	FMSFUserId GameHostUserId;
+
+	/// Local name of the last session joined, used to leave it if the connection with the host is lost.
+	FName LastJoinedSessionName = NAME_GameSession;
+
+	/// Handle for the engine network failure event.
+	FDelegateHandle NetworkFailureHandle;
+
+	/// Map loaded before travelling to a networked game, without PIE prefix.
+	FString PreSessionMapPath;
 };

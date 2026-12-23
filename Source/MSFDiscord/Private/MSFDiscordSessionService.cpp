@@ -588,6 +588,8 @@ void UMSFDiscordSessionService::OnLobbyMemberAdded(FDiscordUniqueID LobbyId, FDi
 
 	const int32 MemberCount = Lobby->LobbyMemberIds().Num();
 	OnLobbyMembersChangedDelegate.Broadcast(MemberCount, CachedMaxPlayers);
+	OnSessionMemberChangedDelegate.Broadcast(
+		FMSFUserId(EMSFServiceType::Discord, FString::Printf(TEXT("%llu"), UserId.Value)), true);
 }
 
 void UMSFDiscordSessionService::OnLobbyMemberRemoved(FDiscordUniqueID LobbyId, FDiscordUniqueID UserId)
@@ -600,4 +602,6 @@ void UMSFDiscordSessionService::OnLobbyMemberRemoved(FDiscordUniqueID LobbyId, F
 
 	const int32 MemberCount = Lobby->LobbyMemberIds().Num();
 	OnLobbyMembersChangedDelegate.Broadcast(MemberCount, CachedMaxPlayers);
+	OnSessionMemberChangedDelegate.Broadcast(
+		FMSFUserId(EMSFServiceType::Discord, FString::Printf(TEXT("%llu"), UserId.Value)), false);
 }

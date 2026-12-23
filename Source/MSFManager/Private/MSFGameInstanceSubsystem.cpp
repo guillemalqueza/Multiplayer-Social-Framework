@@ -13,6 +13,12 @@
 #include "Interfaces/MSFChatInterface.h"
 #include "Interfaces/MSFVoiceInterface.h"
 #include "Services/Base/MSFServiceBase.h"
+#include "Engine/Engine.h"
+#include "Engine/GameInstance.h"
+#include "Engine/NetDriver.h"
+#include "Engine/PendingNetGame.h"
+#include "Engine/World.h"
+#include "GameFramework/PlayerController.h"
 
 void UMSFGameInstanceSubsystem::Initialize(FSubsystemCollectionBase& Collection)
 {
@@ -23,11 +29,22 @@ void UMSFGameInstanceSubsystem::Initialize(FSubsystemCollectionBase& Collection)
 	ServiceRegistry = NewObject<UMSFServiceRegistry>(this);
 	
 	InitializeServices();
+
+	if (GEngine)
+	{
+		NetworkFailureHandle = GEngine->OnNetworkFailure().AddUObject(this, &UMSFGameInstanceSubsystem::HandleNetworkFailure);
+	}
 }
 
 void UMSFGameInstanceSubsystem::Deinitialize()
 {
 	UE_LOG(LogMSF, Log, TEXT("MSFGameInstanceSubsystem: Deinitialized"));
+
+	if (GEngine)
+	{
+		GEngine->OnNetworkFailure().Remove(NetworkFailureHandle);
+	}
+	NetworkFailureHandle.Reset();
 	
 	if (ServiceRegistry)
 	{
@@ -173,6 +190,13 @@ void UMSFGameInstanceSubsystem::InitializeServices()
 					SessionService->GetOnJoinSessionRequestedDelegate().AddUObject(
 						this, &UMSFGameInstanceSubsystem::JoinSessionFromOverlay, Type);
 					SessionService->GetOnSessionInviteReceivedDelegate().AddUObject(this, &UMSFGameInstanceSubsystem::HandleSessionInviteReceived);
+					SessionService->GetOnSessionMemberChangedDelegate().AddUObject(
+						this, &UMSFGameInstanceSubsystem::HandleSessionMemberChanged, Type);
+					SessionService->GetOnLobbyMembersChangedDelegate().AddUObject(
+						this, &UMSFGameInstanceSubsystem::HandleSessionMemberCountChanged, Type);
+
+					SessionService->GetOnLeaveSessionCompleteDelegate().AddUObject(
+						this, &UMSFGameInstanceSubsystem::HandleLeaveSessionComplete);
 				}
 				else if (auto* FriendsService = Cast<IMSFFriendsInterface>(Obj)) 
 				{
@@ -320,6 +344,7 @@ void UMSFGameInstanceSubsystem::JoinSession(EMSFServiceType ServiceType, FMSFJoi
 		Service->GetOnJoinSessionCompleteDelegate().RemoveAll(this);
 		Service->GetOnJoinSessionCompleteDelegate().AddUObject(
 			this, &UMSFGameInstanceSubsystem::HandleJoinSessionComplete);
+		LastJoinedSessionName = Options.SessionName;
 		Service->JoinSession(Options);
 	});
 }
@@ -370,6 +395,7 @@ void UMSFGameInstanceSubsystem::AcceptInvite(EMSFServiceType ServiceType, const 
 	Service->GetOnJoinSessionCompleteDelegate().RemoveAll(this);
 	Service->GetOnJoinSessionCompleteDelegate().AddUObject(
 		this, &UMSFGameInstanceSubsystem::HandleJoinSessionComplete);
+	LastJoinedSessionName = NAME_GameSession;
 	Service->AcceptInvite(Invite);
 }
 
@@ -833,6 +859,10 @@ void UMSFGameInstanceSubsystem::SetChatVisible(EMSFServiceType ServiceType, bool
 
 void UMSFGameInstanceSubsystem::HandleCreateSessionComplete(const FMSFSessionResult& Result)
 {
+	if (Result.bWasSuccessful)
+	{
+		LastCreatedSessionService = Result.ServiceUsed;
+	}
 	OnCreateSessionComplete.Broadcast(Result);
 }
 
@@ -849,6 +879,7 @@ void UMSFGameInstanceSubsystem::HandleEndSessionComplete(const FMSFSessionResult
 void UMSFGameInstanceSubsystem::HandleDestroySessionComplete(const FMSFSessionResult& Result)
 {
 	OnDestroySessionComplete.Broadcast(Result);
+	LeaveGameServer(Result);
 }
 
 void UMSFGameInstanceSubsystem::HandleFindSessionsComplete(const FMSFFindSessionsResult& Result)
@@ -864,6 +895,7 @@ void UMSFGameInstanceSubsystem::HandleJoinSessionComplete(const FMSFSessionResul
 void UMSFGameInstanceSubsystem::HandleLeaveSessionComplete(const FMSFSessionResult& Result)
 {
 	OnLeaveSessionComplete.Broadcast(Result);
+	LeaveGameServer(Result);
 }
 
 void UMSFGameInstanceSubsystem::HandleSendInviteComplete(const FMSFInviteResult& Result)
@@ -874,6 +906,53 @@ void UMSFGameInstanceSubsystem::HandleSendInviteComplete(const FMSFInviteResult&
 void UMSFGameInstanceSubsystem::HandleSessionInviteReceived(const FMSFSessionInvite& Invite)
 {
 	OnSessionInviteReceived.Broadcast(Invite);
+}
+
+void UMSFGameInstanceSubsystem::HandleSessionMemberChanged(const FMSFUserId& UserId, bool bJoined, EMSFServiceType ServiceType)
+{
+	OnSessionMemberChanged.Broadcast(ServiceType, UserId, bJoined);
+
+	const UWorld* World = GetWorld();
+	if (!bJoined && ServiceType == GameSessionService && !GameHostUserId.InternalId.IsEmpty()
+		&& UserId.InternalId == GameHostUserId.InternalId && World && World->GetNetMode() == NM_Standalone)
+	{
+		UE_LOG(LogMSF, Log, TEXT("MSFGameInstanceSubsystem: The host left before the connection finished, leaving session '%s'"),
+		       *LastJoinedSessionName.ToString());
+		LeaveSession(ServiceType, LastJoinedSessionName);
+	}
+}
+
+void UMSFGameInstanceSubsystem::HandleSessionMemberCountChanged(int32 CurrentSize, int32 MaxSize, EMSFServiceType ServiceType)
+{
+	OnSessionMemberCountChanged.Broadcast(ServiceType, CurrentSize, MaxSize);
+}
+
+void UMSFGameInstanceSubsystem::HandleNetworkFailure(UWorld* World, UNetDriver* NetDriver,
+	ENetworkFailure::Type FailureType, const FString& ErrorString)
+{
+	const FWorldContext* Context = GetGameInstance()->GetWorldContext();
+	if (GameSessionService == EMSFServiceType::None || !NetDriver || !Context)
+	{
+		return;
+	}
+
+	const UPendingNetGame* PendingGame = Context->PendingNetGame;
+	const bool bIsPendingDriver = PendingGame && PendingGame->NetDriver == NetDriver;
+	if (!bIsPendingDriver)
+	{
+		if (!World || World->GetGameInstance() != GetGameInstance() || NetDriver->NetDriverName != NAME_GameNetDriver
+			|| NetDriver->GetNetMode() != NM_Client || PendingGame)
+		{
+			return;
+		}
+	}
+
+	UE_LOG(LogMSF, Log, TEXT("MSFGameInstanceSubsystem: Connection with the host lost (%s), leaving session '%s'"),
+	       ENetworkFailure::ToString(FailureType), *LastJoinedSessionName.ToString());
+
+	const EMSFServiceType ServiceType = GameSessionService;
+	GameSessionService = EMSFServiceType::None;
+	LeaveSession(ServiceType, LastJoinedSessionName);
 }
 
 void UMSFGameInstanceSubsystem::HandleUpdatePresenceComplete(const FMSFPresenceResult& Result)
@@ -975,6 +1054,10 @@ void UMSFGameInstanceSubsystem::TravelToSession(const FMSFSessionResult& Result)
 
 	UE_LOG(LogMSF, Log, TEXT("MSFGameInstanceSubsystem: TravelToSession '%s'"), *Result.ConnectString);
 
+	CachePreSessionMap();
+	GameSessionService = Result.ServiceUsed;
+	GameHostUserId = Result.HostUserId;
+
 	PC->ClientTravel(Result.ConnectString, ETravelType::TRAVEL_Absolute);
 }
 
@@ -998,5 +1081,65 @@ void UMSFGameInstanceSubsystem::HostTravelToMap(const FString& MapPath, bool bIs
 
 	UE_LOG(LogMSF, Log, TEXT("MSFGameInstanceSubsystem: Host ServerTravel to '%s'"), *TravelURL);
 
+	if (bIsListenServer)
+	{
+		CachePreSessionMap();
+		GameSessionService = LastCreatedSessionService;
+		GameHostUserId = FMSFUserId();
+	}
+
 	World->ServerTravel(TravelURL, true, false);
+}
+
+void UMSFGameInstanceSubsystem::CachePreSessionMap()
+{
+	const UWorld* World = GetWorld();
+	if (!World || World->GetNetMode() != NM_Standalone)
+	{
+		return;
+	}
+
+	PreSessionMapPath = UWorld::RemovePIEPrefix(World->GetPackage()->GetName());
+}
+
+void UMSFGameInstanceSubsystem::LeaveGameServer(const FMSFSessionResult& Result)
+{
+	if (!Result.bWasSuccessful || GameSessionService == EMSFServiceType::None
+		|| Result.ServiceUsed != GameSessionService)
+	{
+		return;
+	}
+
+	GameSessionService = EMSFServiceType::None;
+
+	UWorld* World = GetWorld();
+	if (!World || !GEngine)
+	{
+		return;
+	}
+
+	const FWorldContext* Context = GetGameInstance()->GetWorldContext();
+	if (Context && Context->PendingNetGame)
+	{
+		UE_LOG(LogMSF, Log, TEXT("MSFGameInstanceSubsystem: Cancelling the connection in progress"));
+		GEngine->CancelPending(World);
+	}
+
+	const ENetMode NetMode = World->GetNetMode();
+	if (NetMode != NM_Client && NetMode != NM_ListenServer)
+	{
+		return;
+	}
+
+	if (PreSessionMapPath.IsEmpty())
+	{
+		UE_LOG(LogMSF, Log, TEXT("MSFGameInstanceSubsystem: Leaving game server, returning to the default map"));
+		GEngine->HandleDisconnect(World, World->GetNetDriver());
+		return;
+	}
+
+	UE_LOG(LogMSF, Log, TEXT("MSFGameInstanceSubsystem: Leaving game server, travelling to '%s'"),
+	       *PreSessionMapPath);
+
+	GEngine->SetClientTravel(World, *PreSessionMapPath, TRAVEL_Absolute);
 }
