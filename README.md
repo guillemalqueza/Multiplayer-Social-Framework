@@ -35,7 +35,7 @@ Your game calls one interface (log in, create a session, update presence, send a
 | Unreal Engine | 5.7 |
 | Platforms     | Windows, Android |
 | EOS           | Unreal Engine's `OnlineSubsystemEOS`, `SocketSubsystemEOS` and `EOSVoiceChat` plugins (included with the engine) |
-| Discord       | Discord Social SDK Unreal plugin (`DiscordPartnerSDK`), tested with 1.8 |
+| Discord       | Discord Social SDK Unreal plugin (`DiscordPartnerSDK`), tested with 1.11.25943 |
 
 Support for more Unreal Engine versions is planned.
 

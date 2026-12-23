@@ -9,7 +9,7 @@
 project = 'Multiplayer Social Framework'
 copyright = '2026, Guillem Alqueza Mayench'
 author = 'Guillem Alqueza Mayench'
-release = '0.1.0'
+release = '0.2.0'
 
 # -- General configuration ---------------------------------------------------
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#general-configuration
