@@ -40,6 +40,7 @@ public:
 	virtual void AcceptInvite(const FMSFSessionInvite& Invite) override;
 
 	virtual bool GetCurrentSession(FMSFSessionInfo& OutSession) const override;
+	virtual TArray<FMSFSessionMember> GetSessionMembers() const override;
 	//~ End IMSFSessionInterface
 
 	/// Finds the EOS session service created by the same owner as another MSF service.
@@ -97,6 +98,12 @@ private:
 
 	/// Callback triggered when a player leaves the lobby.
 	void OnParticipantLeft(FName SessionName, const FUniqueNetId& UserId, EOnSessionParticipantLeftReason Reason);
+
+	/// Gets the session the local player is in, or null while it is being created, joined or destroyed.
+	const FNamedOnlineSession* GetActiveSession() const;
+
+	/// Gets the name of a player in the session, or its platform id if the name is not known.
+	FString GetMemberDisplayName(const FNamedOnlineSession& Session, const FUniqueNetId& UserId) const;
 
 	/// Broadcasts the member and member count changes of a lobby.
 	void NotifyMemberChanged(FName SessionName, const FUniqueNetId& UserId, bool bJoined);

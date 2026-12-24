@@ -38,6 +38,7 @@ public:
 	virtual void AcceptInvite(const FMSFSessionInvite& Invite) override;
 
 	virtual bool GetCurrentSession(FMSFSessionInfo& OutSession) const override;
+	virtual TArray<FMSFSessionMember> GetSessionMembers() const override;
 	//~ End IMSFSessionInterface
 
 	/**
@@ -73,6 +74,9 @@ public:
 private:
 	/// Retrieves the Discord local player subsystem.
 	UDiscordLocalPlayerSubsystem* GetDiscordSubsystem() const;
+
+	/// Gets the lobby the local player is in, or null if there is none or the player is not logged in.
+	UDiscordLobbyHandle* GetActiveLobby() const;
 
 	/// Stores the lobby just created or joined as the active one.
 	void SetActiveLobby(uint64 LobbyId, FName SessionName, const FString& Secret, bool bCreatedByLocalPlayer);

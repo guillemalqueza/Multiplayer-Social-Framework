@@ -560,6 +560,28 @@ struct MSFCORE_API FMSFSessionInfo
 };
 
 /**
+ * @struct FMSFSessionMember
+ * @brief A player who is in the same session as the local player.
+ */
+USTRUCT(BlueprintType)
+struct MSFCORE_API FMSFSessionMember
+{
+	GENERATED_BODY()
+
+	/// The standardized unique identifier of the player, the same one OnSessionMemberChanged reports.
+	UPROPERTY(BlueprintReadOnly, Category = "MSF|Session")
+	FMSFUserId UserId;
+
+	/// The display name of the player, or the platform id if the backend does not know the name.
+	UPROPERTY(BlueprintReadOnly, Category = "MSF|Session")
+	FString DisplayName;
+
+	/// True if the player is hosting the session. In Discord, the player who created the lobby.
+	UPROPERTY(BlueprintReadOnly, Category = "MSF|Session")
+	bool bIsHost = false;
+};
+
+/**
  * @struct FMSFInviteResult
  * @brief The result of sending a session invitation.
  */

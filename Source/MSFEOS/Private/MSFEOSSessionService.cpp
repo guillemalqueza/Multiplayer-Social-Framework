@@ -10,6 +10,8 @@
 #include "Interfaces/OnlineFriendsInterface.h"
 #include "OnlineSessionSettings.h"
 #include "Online/OnlineSessionNames.h"
+#include "GameFramework/GameStateBase.h"
+#include "GameFramework/PlayerState.h"
 #include "UObject/UObjectHash.h"
 
 IOnlineSessionPtr UMSFEOSSessionService::GetSessionInterface() const
@@ -492,11 +494,11 @@ void UMSFEOSSessionService::AcceptInvite(const FMSFSessionInvite& Invite)
 	JoinSession(Options);
 }
 
-bool UMSFEOSSessionService::GetCurrentSession(FMSFSessionInfo& OutSession) const
+const FNamedOnlineSession* UMSFEOSSessionService::GetActiveSession() const
 {
 	if (CurrentSessionName.IsNone() || CreateSessionDelegateHandle.IsValid() || JoinSessionDelegateHandle.IsValid())
 	{
-		return false;
+		return nullptr;
 	}
 
 	const IOnlineSubsystem* OSS = Online::GetSubsystem(GetWorld(), EOS_SUBSYSTEM);
@@ -505,6 +507,16 @@ bool UMSFEOSSessionService::GetCurrentSession(FMSFSessionInfo& OutSession) const
 	if (!Session || Session->SessionState == EOnlineSessionState::NoSession
 		|| Session->SessionState == EOnlineSessionState::Creating
 		|| Session->SessionState == EOnlineSessionState::Destroying)
+	{
+		return nullptr;
+	}
+	return Session;
+}
+
+bool UMSFEOSSessionService::GetCurrentSession(FMSFSessionInfo& OutSession) const
+{
+	const FNamedOnlineSession* Session = GetActiveSession();
+	if (!Session)
 	{
 		return false;
 	}
@@ -522,7 +534,8 @@ bool UMSFEOSSessionService::GetCurrentSession(FMSFSessionInfo& OutSession) const
 	{
 		Info.HostUserId = FMSFUserId(EMSFServiceType::EOS, Session->OwningUserId->ToString());
 
-		const IOnlineIdentityPtr Identity = OSS->GetIdentityInterface();
+		const IOnlineSubsystem* OSS = Online::GetSubsystem(GetWorld(), EOS_SUBSYSTEM);
+		const IOnlineIdentityPtr Identity = OSS ? OSS->GetIdentityInterface() : nullptr;
 		const FUniqueNetIdPtr LocalUserId = Identity.IsValid() ? Identity->GetUniquePlayerId(LocalUserIndex) : nullptr;
 		Info.bIsHost = LocalUserId.IsValid() && *LocalUserId == *Session->OwningUserId;
 	}
@@ -534,6 +547,73 @@ bool UMSFEOSSessionService::GetCurrentSession(FMSFSessionInfo& OutSession) const
 
 	OutSession = MoveTemp(Info);
 	return true;
+}
+
+TArray<FMSFSessionMember> UMSFEOSSessionService::GetSessionMembers() const
+{
+	TArray<FMSFSessionMember> Members;
+
+	const FNamedOnlineSession* Session = GetActiveSession();
+	if (!Session)
+	{
+		return Members;
+	}
+
+	const auto AddMember = [this, Session, &Members](const FUniqueNetId& UserId)
+	{
+		FMSFSessionMember& Member = Members.AddDefaulted_GetRef();
+		Member.UserId = FMSFUserId(EMSFServiceType::EOS, UserId.ToString());
+		Member.DisplayName = GetMemberDisplayName(*Session, UserId);
+		Member.bIsHost = Session->OwningUserId.IsValid() && *Session->OwningUserId == UserId;
+	};
+
+	const auto& MemberSettings = Session->SessionSettings.MemberSettings;
+	for (const auto& Kvp : MemberSettings)
+	{
+		AddMember(*Kvp.Key);
+	}
+
+	const IOnlineSubsystem* OSS = Online::GetSubsystem(GetWorld(), EOS_SUBSYSTEM);
+	const IOnlineIdentityPtr Identity = OSS ? OSS->GetIdentityInterface() : nullptr;
+	const FUniqueNetIdPtr LocalUserId = Identity.IsValid() ? Identity->GetUniquePlayerId(LocalUserIndex) : nullptr;
+	if (LocalUserId.IsValid() && !MemberSettings.Contains(LocalUserId.ToSharedRef()))
+	{
+		AddMember(*LocalUserId);
+	}
+
+	return Members;
+}
+
+FString UMSFEOSSessionService::GetMemberDisplayName(const FNamedOnlineSession& Session, const FUniqueNetId& UserId) const
+{
+	const UWorld* World = GetWorld();
+
+	const IOnlineSubsystem* OSS = Online::GetSubsystem(World, EOS_SUBSYSTEM);
+	const IOnlineIdentityPtr Identity = OSS ? OSS->GetIdentityInterface() : nullptr;
+	const FString Nickname = Identity.IsValid() ? Identity->GetPlayerNickname(UserId) : FString();
+	if (!Nickname.IsEmpty())
+	{
+		return Nickname;
+	}
+
+	if (const AGameStateBase* GameState = World ? World->GetGameState() : nullptr)
+	{
+		for (const APlayerState* PlayerState : GameState->PlayerArray)
+		{
+			const FUniqueNetIdPtr PlayerId = PlayerState ? PlayerState->GetUniqueId().GetUniqueNetId() : nullptr;
+			if (PlayerId.IsValid() && *PlayerId == UserId && !PlayerState->GetPlayerName().IsEmpty())
+			{
+				return PlayerState->GetPlayerName();
+			}
+		}
+	}
+
+	if (Session.OwningUserId.IsValid() && *Session.OwningUserId == UserId && !Session.OwningUserName.IsEmpty())
+	{
+		return Session.OwningUserName;
+	}
+
+	return UserId.ToString();
 }
 
 int32 UMSFEOSSessionService::AddPendingInvite(const FOnlineSessionSearchResult& InviteResult)

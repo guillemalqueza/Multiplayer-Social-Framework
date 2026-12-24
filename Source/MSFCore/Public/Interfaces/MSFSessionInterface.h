@@ -104,6 +104,12 @@ public:
 	 */
 	virtual bool GetCurrentSession(FMSFSessionInfo& OutSession) const = 0;
 
+	/**
+	 * @brief Gets the players in the session the local player is in, including the local one.
+	 * @return The players, or an empty list if there is no session.
+	 */
+	virtual TArray<FMSFSessionMember> GetSessionMembers() const = 0;
+
 	/// Gets the delegate triggered upon session creation.
 	virtual FOnMSFSessionComplete& GetOnCreateSessionCompleteDelegate() = 0;
 	/// Gets the delegate triggered upon starting a session.

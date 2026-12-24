@@ -218,6 +218,15 @@ public:
 	UFUNCTION(BlueprintPure, Category = "MSF|Session")
 	bool GetCurrentSession(EMSFServiceType ServiceType, FMSFSessionInfo& OutSession) const;
 
+	/**
+	 * @brief Gets the players in the current session, including the local one.
+	 * @details Call it when a widget is created and every time OnSessionMemberChanged is triggered.
+	 * @param ServiceType The backend service to check.
+	 * @return The players, or an empty list if there is no session.
+	 */
+	UFUNCTION(BlueprintCallable, BlueprintPure = false, Category = "MSF|Session")
+	TArray<FMSFSessionMember> GetSessionMembers(EMSFServiceType ServiceType) const;
+
 	/// Event triggered when session creation completes.
 	UPROPERTY(BlueprintAssignable, Category = "MSF|Session")
 	FOnMSFSessionCompleteDynamic OnCreateSessionComplete;

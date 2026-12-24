@@ -421,6 +421,13 @@ bool UMSFGameInstanceSubsystem::GetCurrentSession(EMSFServiceType ServiceType, F
 	return Service && Service->GetCurrentSession(OutSession);
 }
 
+TArray<FMSFSessionMember> UMSFGameInstanceSubsystem::GetSessionMembers(EMSFServiceType ServiceType) const
+{
+	const IMSFSessionInterface* Service = Cast<IMSFSessionInterface>(
+		GetServiceObject(ServiceType, EMSFServiceCategory::Session));
+	return Service ? Service->GetSessionMembers() : TArray<FMSFSessionMember>();
+}
+
 void UMSFGameInstanceSubsystem::UpdatePresence(EMSFServiceType ServiceType, FMSFPresenceOptions Options)
 {
 	UObject* ServiceObject = GetServiceObject(ServiceType, EMSFServiceCategory::Presence);
