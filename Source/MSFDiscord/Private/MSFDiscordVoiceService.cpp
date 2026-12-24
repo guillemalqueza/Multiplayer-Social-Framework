@@ -134,6 +134,8 @@ void UMSFDiscordVoiceService::JoinVoice(const FMSFVoiceOptions& Options)
 		Result.bWasSuccessful = true;
 		Result.ServiceUsed = EMSFServiceType::Discord;
 		OnJoinVoiceCompleteDelegate.Broadcast(Result);
+		AnnouncedParticipants.Reset();
+		AnnounceCurrentParticipants();
 		return;
 	}
  
