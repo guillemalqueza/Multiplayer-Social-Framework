@@ -1085,6 +1085,31 @@
 </dd></dl>
 
 <dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4NK25UMSFDiscordSessionService17GetCurrentSessionER15FMSFSessionInfo">
+<span id="_CPPv3NK25UMSFDiscordSessionService17GetCurrentSessionER15FMSFSessionInfo"></span><span id="_CPPv2NK25UMSFDiscordSessionService17GetCurrentSessionER15FMSFSessionInfo"></span><span id="UMSFDiscordSessionService::GetCurrentSession__FMSFSessionInfoRC"></span><span class="target" id="classUMSFDiscordSessionService_1adf28be0b83c884d13dca07935ca033cb"></span><span class="k"><span class="pre">virtual</span></span><span class="w"> </span><span class="kt"><span class="pre">bool</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">GetCurrentSession</span></span></span><span class="sig-paren">(</span><a class="reference internal" href="msf_core.html#_CPPv415FMSFSessionInfo" title="FMSFSessionInfo"><span class="n"><span class="pre">FMSFSessionInfo</span></span></a><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">OutSession</span></span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">const</span></span><a class="headerlink" href="#_CPPv4NK25UMSFDiscordSessionService17GetCurrentSessionER15FMSFSessionInfo" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Gets the session the local player is in. </p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>OutSession</strong> – Filled with the state of the session. Not modified if there is none. </p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>True if the player is in a session. False while it is still being created, joined or destroyed. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4NK25UMSFDiscordSessionService17GetSessionMembersEv">
+<span id="_CPPv3NK25UMSFDiscordSessionService17GetSessionMembersEv"></span><span id="_CPPv2NK25UMSFDiscordSessionService17GetSessionMembersEv"></span><span id="UMSFDiscordSessionService::GetSessionMembersC"></span><span class="target" id="classUMSFDiscordSessionService_1a56d08af2470a2626d0e265b52851e30f"></span><span class="k"><span class="pre">virtual</span></span><span class="w"> </span><span class="n"><span class="pre">TArray</span></span><span class="p"><span class="pre">&lt;</span></span><a class="reference internal" href="msf_core.html#_CPPv417FMSFSessionMember" title="FMSFSessionMember"><span class="n"><span class="pre">FMSFSessionMember</span></span></a><span class="p"><span class="pre">&gt;</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">GetSessionMembers</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">const</span></span><a class="headerlink" href="#_CPPv4NK25UMSFDiscordSessionService17GetSessionMembersEv" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Gets the players in the session the local player is in, including the local one. </p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>The players, or an empty list if there is no session. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
 <dt class="sig sig-object cpp" id="_CPPv4N25UMSFDiscordSessionService20BindDiscordCallbacksEv">
 <span id="_CPPv3N25UMSFDiscordSessionService20BindDiscordCallbacksEv"></span><span id="_CPPv2N25UMSFDiscordSessionService20BindDiscordCallbacksEv"></span><span id="UMSFDiscordSessionService::BindDiscordCallbacks"></span><span class="target" id="classUMSFDiscordSessionService_1a9ab5ec05af11fd01da008c6799268c98"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">BindDiscordCallbacks</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N25UMSFDiscordSessionService20BindDiscordCallbacksEv" title="Link to this definition">¶</a><br /></dt>
 <dd><p>Binds Discord-specific session callbacks. </p>
@@ -1142,6 +1167,18 @@
 <dt class="sig sig-object cpp" id="_CPPv4NK25UMSFDiscordSessionService19GetDiscordSubsystemEv">
 <span id="_CPPv3NK25UMSFDiscordSessionService19GetDiscordSubsystemEv"></span><span id="_CPPv2NK25UMSFDiscordSessionService19GetDiscordSubsystemEv"></span><span id="UMSFDiscordSessionService::GetDiscordSubsystemC"></span><span class="target" id="classUMSFDiscordSessionService_1a25ce791f5444463c9f79894d26f0851e"></span><span class="n"><span class="pre">UDiscordLocalPlayerSubsystem</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">GetDiscordSubsystem</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">const</span></span><a class="headerlink" href="#_CPPv4NK25UMSFDiscordSessionService19GetDiscordSubsystemEv" title="Link to this definition">¶</a><br /></dt>
 <dd><p>Retrieves the Discord local player subsystem. </p>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4NK25UMSFDiscordSessionService14GetActiveLobbyEv">
+<span id="_CPPv3NK25UMSFDiscordSessionService14GetActiveLobbyEv"></span><span id="_CPPv2NK25UMSFDiscordSessionService14GetActiveLobbyEv"></span><span id="UMSFDiscordSessionService::GetActiveLobbyC"></span><span class="target" id="classUMSFDiscordSessionService_1a72d61e2d5a02de24be97752faee9bd82"></span><span class="n"><span class="pre">UDiscordLobbyHandle</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">GetActiveLobby</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">const</span></span><a class="headerlink" href="#_CPPv4NK25UMSFDiscordSessionService14GetActiveLobbyEv" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Gets the lobby the local player is in, or null if there is none or the player is not logged in. </p>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N25UMSFDiscordSessionService14SetActiveLobbyE6uint645FNameRK7FStringb">
+<span id="_CPPv3N25UMSFDiscordSessionService14SetActiveLobbyE6uint645FNameRK7FStringb"></span><span id="_CPPv2N25UMSFDiscordSessionService14SetActiveLobbyE6uint645FNameRK7FStringb"></span><span id="UMSFDiscordSessionService::SetActiveLobby__uint64.FName.FStringCR.b"></span><span class="target" id="classUMSFDiscordSessionService_1a384e14cd2696c7b6d58a791c1f851690"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">SetActiveLobby</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">uint64</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">LobbyId</span></span>, <span class="n"><span class="pre">FName</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">SessionName</span></span>, <span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="n"><span class="pre">FString</span></span><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">Secret</span></span>, <span class="kt"><span class="pre">bool</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">bCreatedByLocalPlayer</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N25UMSFDiscordSessionService14SetActiveLobbyE6uint645FNameRK7FStringb" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Stores the lobby just created or joined as the active one. </p>
 </dd></dl>
 
 <dl class="cpp function">
@@ -1229,6 +1266,12 @@
 <dt class="sig sig-object cpp" id="_CPPv4N25UMSFDiscordSessionService13ActiveLobbyIdE">
 <span id="_CPPv3N25UMSFDiscordSessionService13ActiveLobbyIdE"></span><span id="_CPPv2N25UMSFDiscordSessionService13ActiveLobbyIdE"></span><span id="UMSFDiscordSessionService::ActiveLobbyId__uint64"></span><span class="target" id="classUMSFDiscordSessionService_1aa8a0932e55a2671b95d04a798d2c0b11"></span><span class="n"><span class="pre">uint64</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">ActiveLobbyId</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="m"><span class="pre">0</span></span><a class="headerlink" href="#_CPPv4N25UMSFDiscordSessionService13ActiveLobbyIdE" title="Link to this definition">¶</a><br /></dt>
 <dd><p>Discord lobby created or joined by this service (0 if none). Shared with voice, chat and presence. </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N25UMSFDiscordSessionService13ActiveSessionE">
+<span id="_CPPv3N25UMSFDiscordSessionService13ActiveSessionE"></span><span id="_CPPv2N25UMSFDiscordSessionService13ActiveSessionE"></span><span id="UMSFDiscordSessionService::ActiveSession__FMSFSessionInfo"></span><span class="target" id="classUMSFDiscordSessionService_1accc164d2863b2546c640e24073005ffa"></span><a class="reference internal" href="msf_core.html#_CPPv415FMSFSessionInfo" title="FMSFSessionInfo"><span class="n"><span class="pre">FMSFSessionInfo</span></span></a><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">ActiveSession</span></span></span><a class="headerlink" href="#_CPPv4N25UMSFDiscordSessionService13ActiveSessionE" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Fixed data of the active lobby. Valid only while ActiveLobbyId is set. </p>
 </dd></dl>
 
 </div>
@@ -1673,12 +1716,16 @@
 <li><a class="reference internal" href="#_CPPv4N25UMSFDiscordSessionService12LeaveSessionE5FName"><code class="docutils literal notranslate"><span class="pre">LeaveSession()</span></code></a></li>
 <li><a class="reference internal" href="#_CPPv4N25UMSFDiscordSessionService10SendInviteE5FNameRK7FString"><code class="docutils literal notranslate"><span class="pre">SendInvite()</span></code></a></li>
 <li><a class="reference internal" href="#_CPPv4N25UMSFDiscordSessionService12AcceptInviteERK17FMSFSessionInvite"><code class="docutils literal notranslate"><span class="pre">AcceptInvite()</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4NK25UMSFDiscordSessionService17GetCurrentSessionER15FMSFSessionInfo"><code class="docutils literal notranslate"><span class="pre">GetCurrentSession()</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4NK25UMSFDiscordSessionService17GetSessionMembersEv"><code class="docutils literal notranslate"><span class="pre">GetSessionMembers()</span></code></a></li>
 <li><a class="reference internal" href="#_CPPv4N25UMSFDiscordSessionService20BindDiscordCallbacksEv"><code class="docutils literal notranslate"><span class="pre">BindDiscordCallbacks()</span></code></a></li>
 <li><a class="reference internal" href="#_CPPv4N25UMSFDiscordSessionService22UnbindDiscordCallbacksEv"><code class="docutils literal notranslate"><span class="pre">UnbindDiscordCallbacks()</span></code></a></li>
 <li><a class="reference internal" href="#_CPPv4NK25UMSFDiscordSessionService16GetActiveLobbyIdEv"><code class="docutils literal notranslate"><span class="pre">GetActiveLobbyId()</span></code></a></li>
 <li><a class="reference internal" href="#_CPPv4N25UMSFDiscordSessionService15FindFromSiblingEPK7UObject"><code class="docutils literal notranslate"><span class="pre">FindFromSibling()</span></code></a></li>
 <li><a class="reference internal" href="#_CPPv4N25UMSFDiscordSessionService27GetActiveLobbyIdFromSiblingEPK7UObject"><code class="docutils literal notranslate"><span class="pre">GetActiveLobbyIdFromSibling()</span></code></a></li>
 <li><a class="reference internal" href="#_CPPv4NK25UMSFDiscordSessionService19GetDiscordSubsystemEv"><code class="docutils literal notranslate"><span class="pre">GetDiscordSubsystem()</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4NK25UMSFDiscordSessionService14GetActiveLobbyEv"><code class="docutils literal notranslate"><span class="pre">GetActiveLobby()</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4N25UMSFDiscordSessionService14SetActiveLobbyE6uint645FNameRK7FStringb"><code class="docutils literal notranslate"><span class="pre">SetActiveLobby()</span></code></a></li>
 <li><a class="reference internal" href="#_CPPv4N25UMSFDiscordSessionService18LeaveLobbyInternalEb"><code class="docutils literal notranslate"><span class="pre">LeaveLobbyInternal()</span></code></a></li>
 <li><a class="reference internal" href="#_CPPv4N25UMSFDiscordSessionService23OnDiscordActivityInviteEP22UDiscordActivityInvite"><code class="docutils literal notranslate"><span class="pre">OnDiscordActivityInvite()</span></code></a></li>
 <li><a class="reference internal" href="#_CPPv4N25UMSFDiscordSessionService21OnDiscordActivityJoinE7FString"><code class="docutils literal notranslate"><span class="pre">OnDiscordActivityJoin()</span></code></a></li>
@@ -1693,6 +1740,7 @@
 <li><a class="reference internal" href="#_CPPv4N25UMSFDiscordSessionService18InFlightJoinSecretE"><code class="docutils literal notranslate"><span class="pre">InFlightJoinSecret</span></code></a></li>
 <li><a class="reference internal" href="#_CPPv4N25UMSFDiscordSessionService16CachedMaxPlayersE"><code class="docutils literal notranslate"><span class="pre">CachedMaxPlayers</span></code></a></li>
 <li><a class="reference internal" href="#_CPPv4N25UMSFDiscordSessionService13ActiveLobbyIdE"><code class="docutils literal notranslate"><span class="pre">ActiveLobbyId</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4N25UMSFDiscordSessionService13ActiveSessionE"><code class="docutils literal notranslate"><span class="pre">ActiveSession</span></code></a></li>
 </ul>
 </li>
 </ul>
@@ -1742,7 +1790,7 @@
       
     </aside>
   </div>
-</div><script src="../_static/documentation_options.js?v=938c9ccc"></script>
+</div><script src="../_static/documentation_options.js?v=e259d695"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/scripts/furo.js?v=46bd48cc"></script>

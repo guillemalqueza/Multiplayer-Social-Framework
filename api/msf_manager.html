@@ -442,6 +442,20 @@
 </dd></dl>
 
 <dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4NK25UMSFGameInstanceSubsystem14GetCurrentUserE15EMSFServiceType">
+<span id="_CPPv3NK25UMSFGameInstanceSubsystem14GetCurrentUserE15EMSFServiceType"></span><span id="_CPPv2NK25UMSFGameInstanceSubsystem14GetCurrentUserE15EMSFServiceType"></span><span id="UMSFGameInstanceSubsystem::GetCurrentUser__EMSFServiceTypeC"></span><span class="target" id="classUMSFGameInstanceSubsystem_1a176e6045c7e31996ae8805fc30f24dae"></span><a class="reference internal" href="msf_core.html#_CPPv412FMSFUserInfo" title="FMSFUserInfo"><span class="n"><span class="pre">FMSFUserInfo</span></span></a><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">GetCurrentUser</span></span></span><span class="sig-paren">(</span><a class="reference internal" href="msf_core.html#_CPPv415EMSFServiceType" title="EMSFServiceType"><span class="n"><span class="pre">EMSFServiceType</span></span></a><span class="w"> </span><span class="n sig-param"><span class="pre">ServiceType</span></span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">const</span></span><a class="headerlink" href="#_CPPv4NK25UMSFGameInstanceSubsystem14GetCurrentUserE15EMSFServiceType" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Gets the user logged in to a specific service. </p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>ServiceType</strong> – The backend service to check. </p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The local user, or an empty one if not logged in. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
 <dt class="sig sig-object cpp" id="_CPPv4N25UMSFGameInstanceSubsystem13CreateSessionE15EMSFServiceType24FMSFCreateSessionOptions">
 <span id="_CPPv3N25UMSFGameInstanceSubsystem13CreateSessionE15EMSFServiceType24FMSFCreateSessionOptions"></span><span id="_CPPv2N25UMSFGameInstanceSubsystem13CreateSessionE15EMSFServiceType24FMSFCreateSessionOptions"></span><span id="UMSFGameInstanceSubsystem::CreateSession__EMSFServiceType.FMSFCreateSessionOptions"></span><span class="target" id="classUMSFGameInstanceSubsystem_1a688e03c136085e11ac1e03a03bedf516"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">CreateSession</span></span></span><span class="sig-paren">(</span><a class="reference internal" href="msf_core.html#_CPPv415EMSFServiceType" title="EMSFServiceType"><span class="n"><span class="pre">EMSFServiceType</span></span></a><span class="w"> </span><span class="n sig-param"><span class="pre">ServiceType</span></span>, <a class="reference internal" href="msf_core.html#_CPPv424FMSFCreateSessionOptions" title="FMSFCreateSessionOptions"><span class="n"><span class="pre">FMSFCreateSessionOptions</span></span></a><span class="w"> </span><span class="n sig-param"><span class="pre">Options</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N25UMSFGameInstanceSubsystem13CreateSessionE15EMSFServiceType24FMSFCreateSessionOptions" title="Link to this definition">¶</a><br /></dt>
 <dd><p>Creates a new game session or lobby. </p>
@@ -569,6 +583,53 @@
 </dd></dl>
 
 <dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4NK25UMSFGameInstanceSubsystem11IsInSessionE15EMSFServiceType">
+<span id="_CPPv3NK25UMSFGameInstanceSubsystem11IsInSessionE15EMSFServiceType"></span><span id="_CPPv2NK25UMSFGameInstanceSubsystem11IsInSessionE15EMSFServiceType"></span><span id="UMSFGameInstanceSubsystem::IsInSession__EMSFServiceTypeC"></span><span class="target" id="classUMSFGameInstanceSubsystem_1a53dda20168a7f690b929aa785567846d"></span><span class="kt"><span class="pre">bool</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">IsInSession</span></span></span><span class="sig-paren">(</span><a class="reference internal" href="msf_core.html#_CPPv415EMSFServiceType" title="EMSFServiceType"><span class="n"><span class="pre">EMSFServiceType</span></span></a><span class="w"> </span><span class="n sig-param"><span class="pre">ServiceType</span></span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">const</span></span><a class="headerlink" href="#_CPPv4NK25UMSFGameInstanceSubsystem11IsInSessionE15EMSFServiceType" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Checks if the local player is in a session. </p>
+<p>Useful to restore the UI after travelling, when the widgets are created again. </p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>ServiceType</strong> – The backend service to check. </p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>True if in a session. False while it is still being created, joined or destroyed. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4NK25UMSFGameInstanceSubsystem17GetCurrentSessionE15EMSFServiceTypeR15FMSFSessionInfo">
+<span id="_CPPv3NK25UMSFGameInstanceSubsystem17GetCurrentSessionE15EMSFServiceTypeR15FMSFSessionInfo"></span><span id="_CPPv2NK25UMSFGameInstanceSubsystem17GetCurrentSessionE15EMSFServiceTypeR15FMSFSessionInfo"></span><span id="UMSFGameInstanceSubsystem::GetCurrentSession__EMSFServiceType.FMSFSessionInfoRC"></span><span class="target" id="classUMSFGameInstanceSubsystem_1a293f186459af47e4bd22fc84ed9f57d3"></span><span class="kt"><span class="pre">bool</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">GetCurrentSession</span></span></span><span class="sig-paren">(</span><a class="reference internal" href="msf_core.html#_CPPv415EMSFServiceType" title="EMSFServiceType"><span class="n"><span class="pre">EMSFServiceType</span></span></a><span class="w"> </span><span class="n sig-param"><span class="pre">ServiceType</span></span>, <a class="reference internal" href="msf_core.html#_CPPv415FMSFSessionInfo" title="FMSFSessionInfo"><span class="n"><span class="pre">FMSFSessionInfo</span></span></a><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">OutSession</span></span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">const</span></span><a class="headerlink" href="#_CPPv4NK25UMSFGameInstanceSubsystem17GetCurrentSessionE15EMSFServiceTypeR15FMSFSessionInfo" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Gets the session the local player is in. </p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>ServiceType</strong> – The backend service to check. </p></li>
+<li><p><strong>OutSession</strong> – The state of the session, or an empty one if there is none. </p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>True if in a session. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4NK25UMSFGameInstanceSubsystem17GetSessionMembersE15EMSFServiceType">
+<span id="_CPPv3NK25UMSFGameInstanceSubsystem17GetSessionMembersE15EMSFServiceType"></span><span id="_CPPv2NK25UMSFGameInstanceSubsystem17GetSessionMembersE15EMSFServiceType"></span><span id="UMSFGameInstanceSubsystem::GetSessionMembers__EMSFServiceTypeC"></span><span class="target" id="classUMSFGameInstanceSubsystem_1a270123a59a7d6c5492d2c39b210b0533"></span><span class="n"><span class="pre">TArray</span></span><span class="p"><span class="pre">&lt;</span></span><a class="reference internal" href="msf_core.html#_CPPv417FMSFSessionMember" title="FMSFSessionMember"><span class="n"><span class="pre">FMSFSessionMember</span></span></a><span class="p"><span class="pre">&gt;</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">GetSessionMembers</span></span></span><span class="sig-paren">(</span><a class="reference internal" href="msf_core.html#_CPPv415EMSFServiceType" title="EMSFServiceType"><span class="n"><span class="pre">EMSFServiceType</span></span></a><span class="w"> </span><span class="n sig-param"><span class="pre">ServiceType</span></span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">const</span></span><a class="headerlink" href="#_CPPv4NK25UMSFGameInstanceSubsystem17GetSessionMembersE15EMSFServiceType" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Gets the players in the current session, including the local one. </p>
+<p>Call it when a widget is created and every time OnSessionMemberChanged is triggered. </p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>ServiceType</strong> – The backend service to check. </p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The players, or an empty list if there is no session. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
 <dt class="sig sig-object cpp" id="_CPPv4N25UMSFGameInstanceSubsystem15TravelToSessionERK17FMSFSessionResult">
 <span id="_CPPv3N25UMSFGameInstanceSubsystem15TravelToSessionERK17FMSFSessionResult"></span><span id="_CPPv2N25UMSFGameInstanceSubsystem15TravelToSessionERK17FMSFSessionResult"></span><span id="UMSFGameInstanceSubsystem::TravelToSession__FMSFSessionResultCR"></span><span class="target" id="classUMSFGameInstanceSubsystem_1a2714e6ce6c780f009042ec41d3d7e380"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">TravelToSession</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><a class="reference internal" href="msf_core.html#_CPPv417FMSFSessionResult" title="FMSFSessionResult"><span class="n"><span class="pre">FMSFSessionResult</span></span></a><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">Result</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N25UMSFGameInstanceSubsystem15TravelToSessionERK17FMSFSessionResult" title="Link to this definition">¶</a><br /></dt>
 <dd><p>Performs a ClientTravel to join a resolved session. </p>
@@ -672,6 +733,48 @@
 <li><p><strong>ServiceType</strong> – The backend service to use. </p></li>
 <li><p><strong>bDeafened</strong> – True to deafen. </p></li>
 </ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4NK25UMSFGameInstanceSubsystem9IsInVoiceE15EMSFServiceType">
+<span id="_CPPv3NK25UMSFGameInstanceSubsystem9IsInVoiceE15EMSFServiceType"></span><span id="_CPPv2NK25UMSFGameInstanceSubsystem9IsInVoiceE15EMSFServiceType"></span><span id="UMSFGameInstanceSubsystem::IsInVoice__EMSFServiceTypeC"></span><span class="target" id="classUMSFGameInstanceSubsystem_1ae96db239ea40b32139f9d4d361ffa966"></span><span class="kt"><span class="pre">bool</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">IsInVoice</span></span></span><span class="sig-paren">(</span><a class="reference internal" href="msf_core.html#_CPPv415EMSFServiceType" title="EMSFServiceType"><span class="n"><span class="pre">EMSFServiceType</span></span></a><span class="w"> </span><span class="n sig-param"><span class="pre">ServiceType</span></span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">const</span></span><a class="headerlink" href="#_CPPv4NK25UMSFGameInstanceSubsystem9IsInVoiceE15EMSFServiceType" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Checks if the local user is in a voice channel. </p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>ServiceType</strong> – The backend service to check. </p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>True if in voice. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4NK25UMSFGameInstanceSubsystem12IsVoiceMutedE15EMSFServiceType">
+<span id="_CPPv3NK25UMSFGameInstanceSubsystem12IsVoiceMutedE15EMSFServiceType"></span><span id="_CPPv2NK25UMSFGameInstanceSubsystem12IsVoiceMutedE15EMSFServiceType"></span><span id="UMSFGameInstanceSubsystem::IsVoiceMuted__EMSFServiceTypeC"></span><span class="target" id="classUMSFGameInstanceSubsystem_1aba22a6b836f87167663b77f3df1b72bf"></span><span class="kt"><span class="pre">bool</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">IsVoiceMuted</span></span></span><span class="sig-paren">(</span><a class="reference internal" href="msf_core.html#_CPPv415EMSFServiceType" title="EMSFServiceType"><span class="n"><span class="pre">EMSFServiceType</span></span></a><span class="w"> </span><span class="n sig-param"><span class="pre">ServiceType</span></span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">const</span></span><a class="headerlink" href="#_CPPv4NK25UMSFGameInstanceSubsystem12IsVoiceMutedE15EMSFServiceType" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Checks if the local microphone is muted with SetVoiceMuted or JoinVoice. </p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>ServiceType</strong> – The backend service to check. </p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>True if muted. Being deafened does not change this value. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4NK25UMSFGameInstanceSubsystem15IsVoiceDeafenedE15EMSFServiceType">
+<span id="_CPPv3NK25UMSFGameInstanceSubsystem15IsVoiceDeafenedE15EMSFServiceType"></span><span id="_CPPv2NK25UMSFGameInstanceSubsystem15IsVoiceDeafenedE15EMSFServiceType"></span><span id="UMSFGameInstanceSubsystem::IsVoiceDeafened__EMSFServiceTypeC"></span><span class="target" id="classUMSFGameInstanceSubsystem_1ae022ae1a1cbcf66aa73006b6868e23de"></span><span class="kt"><span class="pre">bool</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">IsVoiceDeafened</span></span></span><span class="sig-paren">(</span><a class="reference internal" href="msf_core.html#_CPPv415EMSFServiceType" title="EMSFServiceType"><span class="n"><span class="pre">EMSFServiceType</span></span></a><span class="w"> </span><span class="n sig-param"><span class="pre">ServiceType</span></span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">const</span></span><a class="headerlink" href="#_CPPv4NK25UMSFGameInstanceSubsystem15IsVoiceDeafenedE15EMSFServiceType" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Checks if the local user is deafened. </p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>ServiceType</strong> – The backend service to check. </p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>True if deafened. </p>
 </dd>
 </dl>
 </dd></dl>
@@ -1861,6 +1964,7 @@
 <li><a class="reference internal" href="#_CPPv4N25UMSFGameInstanceSubsystem5LoginE15EMSFServiceType16FMSFLoginOptions"><code class="docutils literal notranslate"><span class="pre">Login()</span></code></a></li>
 <li><a class="reference internal" href="#_CPPv4N25UMSFGameInstanceSubsystem6LogoutE15EMSFServiceType"><code class="docutils literal notranslate"><span class="pre">Logout()</span></code></a></li>
 <li><a class="reference internal" href="#_CPPv4N25UMSFGameInstanceSubsystem10IsLoggedInE15EMSFServiceType"><code class="docutils literal notranslate"><span class="pre">IsLoggedIn()</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4NK25UMSFGameInstanceSubsystem14GetCurrentUserE15EMSFServiceType"><code class="docutils literal notranslate"><span class="pre">GetCurrentUser()</span></code></a></li>
 <li><a class="reference internal" href="#_CPPv4N25UMSFGameInstanceSubsystem13CreateSessionE15EMSFServiceType24FMSFCreateSessionOptions"><code class="docutils literal notranslate"><span class="pre">CreateSession()</span></code></a></li>
 <li><a class="reference internal" href="#_CPPv4N25UMSFGameInstanceSubsystem12StartSessionE15EMSFServiceType5FName"><code class="docutils literal notranslate"><span class="pre">StartSession()</span></code></a></li>
 <li><a class="reference internal" href="#_CPPv4N25UMSFGameInstanceSubsystem10EndSessionE15EMSFServiceType5FName"><code class="docutils literal notranslate"><span class="pre">EndSession()</span></code></a></li>
@@ -1870,6 +1974,9 @@
 <li><a class="reference internal" href="#_CPPv4N25UMSFGameInstanceSubsystem12LeaveSessionE15EMSFServiceType5FName"><code class="docutils literal notranslate"><span class="pre">LeaveSession()</span></code></a></li>
 <li><a class="reference internal" href="#_CPPv4N25UMSFGameInstanceSubsystem10SendInviteE15EMSFServiceType5FName7FString"><code class="docutils literal notranslate"><span class="pre">SendInvite()</span></code></a></li>
 <li><a class="reference internal" href="#_CPPv4N25UMSFGameInstanceSubsystem12AcceptInviteE15EMSFServiceTypeRK17FMSFSessionInvite"><code class="docutils literal notranslate"><span class="pre">AcceptInvite()</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4NK25UMSFGameInstanceSubsystem11IsInSessionE15EMSFServiceType"><code class="docutils literal notranslate"><span class="pre">IsInSession()</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4NK25UMSFGameInstanceSubsystem17GetCurrentSessionE15EMSFServiceTypeR15FMSFSessionInfo"><code class="docutils literal notranslate"><span class="pre">GetCurrentSession()</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4NK25UMSFGameInstanceSubsystem17GetSessionMembersE15EMSFServiceType"><code class="docutils literal notranslate"><span class="pre">GetSessionMembers()</span></code></a></li>
 <li><a class="reference internal" href="#_CPPv4N25UMSFGameInstanceSubsystem15TravelToSessionERK17FMSFSessionResult"><code class="docutils literal notranslate"><span class="pre">TravelToSession()</span></code></a></li>
 <li><a class="reference internal" href="#_CPPv4N25UMSFGameInstanceSubsystem15HostTravelToMapERK7FStringb"><code class="docutils literal notranslate"><span class="pre">HostTravelToMap()</span></code></a></li>
 <li><a class="reference internal" href="#_CPPv4N25UMSFGameInstanceSubsystem14UpdatePresenceE15EMSFServiceType19FMSFPresenceOptions"><code class="docutils literal notranslate"><span class="pre">UpdatePresence()</span></code></a></li>
@@ -1878,6 +1985,9 @@
 <li><a class="reference internal" href="#_CPPv4N25UMSFGameInstanceSubsystem10LeaveVoiceE15EMSFServiceType5FName"><code class="docutils literal notranslate"><span class="pre">LeaveVoice()</span></code></a></li>
 <li><a class="reference internal" href="#_CPPv4N25UMSFGameInstanceSubsystem13SetVoiceMutedE15EMSFServiceTypeb"><code class="docutils literal notranslate"><span class="pre">SetVoiceMuted()</span></code></a></li>
 <li><a class="reference internal" href="#_CPPv4N25UMSFGameInstanceSubsystem16SetVoiceDeafenedE15EMSFServiceTypeb"><code class="docutils literal notranslate"><span class="pre">SetVoiceDeafened()</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4NK25UMSFGameInstanceSubsystem9IsInVoiceE15EMSFServiceType"><code class="docutils literal notranslate"><span class="pre">IsInVoice()</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4NK25UMSFGameInstanceSubsystem12IsVoiceMutedE15EMSFServiceType"><code class="docutils literal notranslate"><span class="pre">IsVoiceMuted()</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4NK25UMSFGameInstanceSubsystem15IsVoiceDeafenedE15EMSFServiceType"><code class="docutils literal notranslate"><span class="pre">IsVoiceDeafened()</span></code></a></li>
 <li><a class="reference internal" href="#_CPPv4N25UMSFGameInstanceSubsystem19SetVoiceInputDeviceE15EMSFServiceType7FString"><code class="docutils literal notranslate"><span class="pre">SetVoiceInputDevice()</span></code></a></li>
 <li><a class="reference internal" href="#_CPPv4N25UMSFGameInstanceSubsystem20SetVoiceOutputDeviceE15EMSFServiceType7FString"><code class="docutils literal notranslate"><span class="pre">SetVoiceOutputDevice()</span></code></a></li>
 <li><a class="reference internal" href="#_CPPv4N25UMSFGameInstanceSubsystem24GetAvailableInputDevicesE15EMSFServiceType"><code class="docutils literal notranslate"><span class="pre">GetAvailableInputDevices()</span></code></a></li>
@@ -2032,7 +2142,7 @@
       
     </aside>
   </div>
-</div><script src="../_static/documentation_options.js?v=938c9ccc"></script>
+</div><script src="../_static/documentation_options.js?v=e259d695"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/scripts/furo.js?v=46bd48cc"></script>

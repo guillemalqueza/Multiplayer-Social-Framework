@@ -1055,6 +1055,100 @@
 </dd></dl>
 
 <dl class="cpp struct">
+<dt class="sig sig-object cpp" id="_CPPv415FMSFSessionInfo">
+<span id="_CPPv315FMSFSessionInfo"></span><span id="_CPPv215FMSFSessionInfo"></span><span id="FMSFSessionInfo"></span><span class="target" id="structFMSFSessionInfo"></span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">FMSFSessionInfo</span></span></span><a class="headerlink" href="#_CPPv415FMSFSessionInfo" title="Link to this definition">¶</a><br /></dt>
+<dd><div class="docutils container">
+<em>#include &lt;MSFTypes.h&gt;</em></div>
+<p>State of the session or lobby the local player is currently in. </p>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-public-members">Public Members</p>
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N15FMSFSessionInfo11ServiceUsedE">
+<span id="_CPPv3N15FMSFSessionInfo11ServiceUsedE"></span><span id="_CPPv2N15FMSFSessionInfo11ServiceUsedE"></span><span id="FMSFSessionInfo::ServiceUsed__EMSFServiceType"></span><span class="target" id="structFMSFSessionInfo_1a576994bb8580c2db0ca281111222b56b"></span><a class="reference internal" href="#_CPPv415EMSFServiceType" title="EMSFServiceType"><span class="n"><span class="pre">EMSFServiceType</span></span></a><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">ServiceUsed</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><a class="reference internal" href="#_CPPv415EMSFServiceType" title="EMSFServiceType"><span class="n"><span class="pre">EMSFServiceType</span></span></a><span class="p"><span class="pre">::</span></span><a class="reference internal" href="#_CPPv4N15EMSFServiceType4NoneE" title="EMSFServiceType::None"><span class="n"><span class="pre">None</span></span></a><a class="headerlink" href="#_CPPv4N15FMSFSessionInfo11ServiceUsedE" title="Link to this definition">¶</a><br /></dt>
+<dd><p>The backend service that manages the session. </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N15FMSFSessionInfo11SessionNameE">
+<span id="_CPPv3N15FMSFSessionInfo11SessionNameE"></span><span id="_CPPv2N15FMSFSessionInfo11SessionNameE"></span><span id="FMSFSessionInfo::SessionName__FName"></span><span class="target" id="structFMSFSessionInfo_1a90d00a14fcdc5aee1ab4d43d85f5f836"></span><span class="n"><span class="pre">FName</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">SessionName</span></span></span><a class="headerlink" href="#_CPPv4N15FMSFSessionInfo11SessionNameE" title="Link to this definition">¶</a><br /></dt>
+<dd><p>The local name of the session, as used by LeaveSession, DestroySession and SendInvite. </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N15FMSFSessionInfo9SessionIdE">
+<span id="_CPPv3N15FMSFSessionInfo9SessionIdE"></span><span id="_CPPv2N15FMSFSessionInfo9SessionIdE"></span><span id="FMSFSessionInfo::SessionId__FString"></span><span class="target" id="structFMSFSessionInfo_1a9d91c5921225b25a4da4650d03ba2406"></span><span class="n"><span class="pre">FString</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">SessionId</span></span></span><a class="headerlink" href="#_CPPv4N15FMSFSessionInfo9SessionIdE" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Backend identifier of the session. </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N15FMSFSessionInfo13SessionSecretE">
+<span id="_CPPv3N15FMSFSessionInfo13SessionSecretE"></span><span id="_CPPv2N15FMSFSessionInfo13SessionSecretE"></span><span id="FMSFSessionInfo::SessionSecret__FString"></span><span class="target" id="structFMSFSessionInfo_1a6ed242e644aad5caceff5943b6d2995f"></span><span class="n"><span class="pre">FString</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">SessionSecret</span></span></span><a class="headerlink" href="#_CPPv4N15FMSFSessionInfo13SessionSecretE" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Secret string required to invite others or join via presence. Empty if the backend does not use it. </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N15FMSFSessionInfo10HostUserIdE">
+<span id="_CPPv3N15FMSFSessionInfo10HostUserIdE"></span><span id="_CPPv2N15FMSFSessionInfo10HostUserIdE"></span><span id="FMSFSessionInfo::HostUserId__FMSFUserId"></span><span class="target" id="structFMSFSessionInfo_1a08f17cc2c80a0945b4babae76c52fbce"></span><a class="reference internal" href="#_CPPv410FMSFUserId" title="FMSFUserId"><span class="n"><span class="pre">FMSFUserId</span></span></a><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">HostUserId</span></span></span><a class="headerlink" href="#_CPPv4N15FMSFSessionInfo10HostUserIdE" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Player hosting the session. Empty if the backend does not report it. </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N15FMSFSessionInfo7bIsHostE">
+<span id="_CPPv3N15FMSFSessionInfo7bIsHostE"></span><span id="_CPPv2N15FMSFSessionInfo7bIsHostE"></span><span id="FMSFSessionInfo::bIsHost__b"></span><span class="target" id="structFMSFSessionInfo_1a8317fa5b85dae001c30960466a0b551f"></span><span class="kt"><span class="pre">bool</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">bIsHost</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="k"><span class="pre">false</span></span><a class="headerlink" href="#_CPPv4N15FMSFSessionInfo7bIsHostE" title="Link to this definition">¶</a><br /></dt>
+<dd><p>True if the local player is hosting the session. </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N15FMSFSessionInfo14CurrentPlayersE">
+<span id="_CPPv3N15FMSFSessionInfo14CurrentPlayersE"></span><span id="_CPPv2N15FMSFSessionInfo14CurrentPlayersE"></span><span id="FMSFSessionInfo::CurrentPlayers__int32"></span><span class="target" id="structFMSFSessionInfo_1a2f26904d26d556ff9de0aacab3ddd1bc"></span><span class="n"><span class="pre">int32</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">CurrentPlayers</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="m"><span class="pre">0</span></span><a class="headerlink" href="#_CPPv4N15FMSFSessionInfo14CurrentPlayersE" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Number of players in the session, including the local one. </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N15FMSFSessionInfo10MaxPlayersE">
+<span id="_CPPv3N15FMSFSessionInfo10MaxPlayersE"></span><span id="_CPPv2N15FMSFSessionInfo10MaxPlayersE"></span><span id="FMSFSessionInfo::MaxPlayers__int32"></span><span class="target" id="structFMSFSessionInfo_1acd21ef3d43267e8df60a4c2c65d73f63"></span><span class="n"><span class="pre">int32</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">MaxPlayers</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="m"><span class="pre">0</span></span><a class="headerlink" href="#_CPPv4N15FMSFSessionInfo10MaxPlayersE" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Maximum number of players of the session. 0 if the backend does not report it. </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N15FMSFSessionInfo14CustomSettingsE">
+<span id="_CPPv3N15FMSFSessionInfo14CustomSettingsE"></span><span id="_CPPv2N15FMSFSessionInfo14CustomSettingsE"></span><span id="FMSFSessionInfo::CustomSettings__TMap:FString.FString:"></span><span class="target" id="structFMSFSessionInfo_1a0126a15d20bb468d93486cf6cd8b578c"></span><span class="n"><span class="pre">TMap</span></span><span class="p"><span class="pre">&lt;</span></span><span class="n"><span class="pre">FString</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="n"><span class="pre">FString</span></span><span class="p"><span class="pre">&gt;</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">CustomSettings</span></span></span><a class="headerlink" href="#_CPPv4N15FMSFSessionInfo14CustomSettingsE" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Custom settings published by the session. Empty if the backend does not support them. </p>
+</dd></dl>
+
+</div>
+</dd></dl>
+
+<dl class="cpp struct">
+<dt class="sig sig-object cpp" id="_CPPv417FMSFSessionMember">
+<span id="_CPPv317FMSFSessionMember"></span><span id="_CPPv217FMSFSessionMember"></span><span id="FMSFSessionMember"></span><span class="target" id="structFMSFSessionMember"></span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">FMSFSessionMember</span></span></span><a class="headerlink" href="#_CPPv417FMSFSessionMember" title="Link to this definition">¶</a><br /></dt>
+<dd><div class="docutils container">
+<em>#include &lt;MSFTypes.h&gt;</em></div>
+<p>A player who is in the same session as the local player. </p>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-public-members">Public Members</p>
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N17FMSFSessionMember6UserIdE">
+<span id="_CPPv3N17FMSFSessionMember6UserIdE"></span><span id="_CPPv2N17FMSFSessionMember6UserIdE"></span><span id="FMSFSessionMember::UserId__FMSFUserId"></span><span class="target" id="structFMSFSessionMember_1a35f7b64ecbc1dad492537c07bdb94a17"></span><a class="reference internal" href="#_CPPv410FMSFUserId" title="FMSFUserId"><span class="n"><span class="pre">FMSFUserId</span></span></a><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">UserId</span></span></span><a class="headerlink" href="#_CPPv4N17FMSFSessionMember6UserIdE" title="Link to this definition">¶</a><br /></dt>
+<dd><p>The standardized unique identifier of the player, the same one OnSessionMemberChanged reports. </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N17FMSFSessionMember11DisplayNameE">
+<span id="_CPPv3N17FMSFSessionMember11DisplayNameE"></span><span id="_CPPv2N17FMSFSessionMember11DisplayNameE"></span><span id="FMSFSessionMember::DisplayName__FString"></span><span class="target" id="structFMSFSessionMember_1ad27e9371adc95449c5a00c3da10aed76"></span><span class="n"><span class="pre">FString</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">DisplayName</span></span></span><a class="headerlink" href="#_CPPv4N17FMSFSessionMember11DisplayNameE" title="Link to this definition">¶</a><br /></dt>
+<dd><p>The display name of the player, or the platform id if the backend does not know the name. </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N17FMSFSessionMember7bIsHostE">
+<span id="_CPPv3N17FMSFSessionMember7bIsHostE"></span><span id="_CPPv2N17FMSFSessionMember7bIsHostE"></span><span id="FMSFSessionMember::bIsHost__b"></span><span class="target" id="structFMSFSessionMember_1a926d93f9040891a020cd40cb70c4c3f4"></span><span class="kt"><span class="pre">bool</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">bIsHost</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="k"><span class="pre">false</span></span><a class="headerlink" href="#_CPPv4N17FMSFSessionMember7bIsHostE" title="Link to this definition">¶</a><br /></dt>
+<dd><p>True if the player is hosting the session. In Discord, the player who created the lobby. </p>
+</dd></dl>
+
+</div>
+</dd></dl>
+
+<dl class="cpp struct">
 <dt class="sig sig-object cpp" id="_CPPv416FMSFInviteResult">
 <span id="_CPPv316FMSFInviteResult"></span><span id="_CPPv216FMSFInviteResult"></span><span id="FMSFInviteResult"></span><span class="target" id="structFMSFInviteResult"></span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">FMSFInviteResult</span></span></span><a class="headerlink" href="#_CPPv416FMSFInviteResult" title="Link to this definition">¶</a><br /></dt>
 <dd><div class="docutils container">
@@ -2312,6 +2406,31 @@
 </dd></dl>
 
 <dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4NK20IMSFSessionInterface17GetCurrentSessionER15FMSFSessionInfo">
+<span id="_CPPv3NK20IMSFSessionInterface17GetCurrentSessionER15FMSFSessionInfo"></span><span id="_CPPv2NK20IMSFSessionInterface17GetCurrentSessionER15FMSFSessionInfo"></span><span id="IMSFSessionInterface::GetCurrentSession__FMSFSessionInfoRC"></span><span class="target" id="classIMSFSessionInterface_1a2b7e41568338122f320e6c9f5d51a797"></span><span class="k"><span class="pre">virtual</span></span><span class="w"> </span><span class="kt"><span class="pre">bool</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">GetCurrentSession</span></span></span><span class="sig-paren">(</span><a class="reference internal" href="#_CPPv415FMSFSessionInfo" title="FMSFSessionInfo"><span class="n"><span class="pre">FMSFSessionInfo</span></span></a><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">OutSession</span></span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="m"><span class="pre">0</span></span><a class="headerlink" href="#_CPPv4NK20IMSFSessionInterface17GetCurrentSessionER15FMSFSessionInfo" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Gets the session the local player is in. </p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>OutSession</strong> – Filled with the state of the session. Not modified if there is none. </p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>True if the player is in a session. False while it is still being created, joined or destroyed. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4NK20IMSFSessionInterface17GetSessionMembersEv">
+<span id="_CPPv3NK20IMSFSessionInterface17GetSessionMembersEv"></span><span id="_CPPv2NK20IMSFSessionInterface17GetSessionMembersEv"></span><span id="IMSFSessionInterface::GetSessionMembersC"></span><span class="target" id="classIMSFSessionInterface_1aef69578c40321648bd80ca9450cdecc4"></span><span class="k"><span class="pre">virtual</span></span><span class="w"> </span><span class="n"><span class="pre">TArray</span></span><span class="p"><span class="pre">&lt;</span></span><a class="reference internal" href="#_CPPv417FMSFSessionMember" title="FMSFSessionMember"><span class="n"><span class="pre">FMSFSessionMember</span></span></a><span class="p"><span class="pre">&gt;</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">GetSessionMembers</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="m"><span class="pre">0</span></span><a class="headerlink" href="#_CPPv4NK20IMSFSessionInterface17GetSessionMembersEv" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Gets the players in the session the local player is in, including the local one. </p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>The players, or an empty list if there is no session. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
 <dt class="sig sig-object cpp" id="_CPPv4N20IMSFSessionInterface34GetOnCreateSessionCompleteDelegateEv">
 <span id="_CPPv3N20IMSFSessionInterface34GetOnCreateSessionCompleteDelegateEv"></span><span id="_CPPv2N20IMSFSessionInterface34GetOnCreateSessionCompleteDelegateEv"></span><span id="IMSFSessionInterface::GetOnCreateSessionCompleteDelegate"></span><span class="target" id="classIMSFSessionInterface_1a282bdeb94269ab08756acc82088e8933"></span><span class="k"><span class="pre">virtual</span></span><span class="w"> </span><span class="n"><span class="pre">FOnMSFSessionComplete</span></span><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="sig-name descname"><span class="n"><span class="pre">GetOnCreateSessionCompleteDelegate</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="m"><span class="pre">0</span></span><a class="headerlink" href="#_CPPv4N20IMSFSessionInterface34GetOnCreateSessionCompleteDelegateEv" title="Link to this definition">¶</a><br /></dt>
 <dd><p>Gets the delegate triggered upon session creation. </p>
@@ -3434,6 +3553,31 @@
 </dd></dl>
 
 <dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4NK22UMSFSessionServiceBase17GetCurrentSessionER15FMSFSessionInfo">
+<span id="_CPPv3NK22UMSFSessionServiceBase17GetCurrentSessionER15FMSFSessionInfo"></span><span id="_CPPv2NK22UMSFSessionServiceBase17GetCurrentSessionER15FMSFSessionInfo"></span><span id="UMSFSessionServiceBase::GetCurrentSession__FMSFSessionInfoRC"></span><span class="target" id="classUMSFSessionServiceBase_1a11ec44b01a1272997b57d89d93312e7b"></span><span class="k"><span class="pre">virtual</span></span><span class="w"> </span><span class="kt"><span class="pre">bool</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">GetCurrentSession</span></span></span><span class="sig-paren">(</span><a class="reference internal" href="#_CPPv415FMSFSessionInfo" title="FMSFSessionInfo"><span class="n"><span class="pre">FMSFSessionInfo</span></span></a><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">OutSession</span></span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">const</span></span><a class="headerlink" href="#_CPPv4NK22UMSFSessionServiceBase17GetCurrentSessionER15FMSFSessionInfo" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Gets the session the local player is in. </p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>OutSession</strong> – Filled with the state of the session. Not modified if there is none. </p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>True if the player is in a session. False while it is still being created, joined or destroyed. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4NK22UMSFSessionServiceBase17GetSessionMembersEv">
+<span id="_CPPv3NK22UMSFSessionServiceBase17GetSessionMembersEv"></span><span id="_CPPv2NK22UMSFSessionServiceBase17GetSessionMembersEv"></span><span id="UMSFSessionServiceBase::GetSessionMembersC"></span><span class="target" id="classUMSFSessionServiceBase_1a7878bf5798d1e597f3cb390a8942471c"></span><span class="k"><span class="pre">virtual</span></span><span class="w"> </span><span class="n"><span class="pre">TArray</span></span><span class="p"><span class="pre">&lt;</span></span><a class="reference internal" href="#_CPPv417FMSFSessionMember" title="FMSFSessionMember"><span class="n"><span class="pre">FMSFSessionMember</span></span></a><span class="p"><span class="pre">&gt;</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">GetSessionMembers</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">const</span></span><a class="headerlink" href="#_CPPv4NK22UMSFSessionServiceBase17GetSessionMembersEv" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Gets the players in the session the local player is in, including the local one. </p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>The players, or an empty list if there is no session. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
 <dt class="sig sig-object cpp" id="_CPPv4N22UMSFSessionServiceBase34GetOnCreateSessionCompleteDelegateEv">
 <span id="_CPPv3N22UMSFSessionServiceBase34GetOnCreateSessionCompleteDelegateEv"></span><span id="_CPPv2N22UMSFSessionServiceBase34GetOnCreateSessionCompleteDelegateEv"></span><span id="UMSFSessionServiceBase::GetOnCreateSessionCompleteDelegate"></span><span class="target" id="classUMSFSessionServiceBase_1a4a3ed05eaf704d37a6b0cd3e62a0df61"></span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="k"><span class="pre">virtual</span></span><span class="w"> </span><span class="n"><span class="pre">FOnMSFSessionComplete</span></span><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="sig-name descname"><span class="n"><span class="pre">GetOnCreateSessionCompleteDelegate</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N22UMSFSessionServiceBase34GetOnCreateSessionCompleteDelegateEv" title="Link to this definition">¶</a><br /></dt>
 <dd><p>Gets the delegate triggered upon session creation. </p>
@@ -4121,6 +4265,24 @@
 <li><a class="reference internal" href="#_CPPv4N17FMSFSessionResult8MakeFailE15EMSFServiceTypeRK7FString"><code class="docutils literal notranslate"><span class="pre">MakeFail()</span></code></a></li>
 </ul>
 </li>
+<li><a class="reference internal" href="#_CPPv415FMSFSessionInfo"><code class="docutils literal notranslate"><span class="pre">FMSFSessionInfo</span></code></a><ul>
+<li><a class="reference internal" href="#_CPPv4N15FMSFSessionInfo11ServiceUsedE"><code class="docutils literal notranslate"><span class="pre">ServiceUsed</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4N15FMSFSessionInfo11SessionNameE"><code class="docutils literal notranslate"><span class="pre">SessionName</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4N15FMSFSessionInfo9SessionIdE"><code class="docutils literal notranslate"><span class="pre">SessionId</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4N15FMSFSessionInfo13SessionSecretE"><code class="docutils literal notranslate"><span class="pre">SessionSecret</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4N15FMSFSessionInfo10HostUserIdE"><code class="docutils literal notranslate"><span class="pre">HostUserId</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4N15FMSFSessionInfo7bIsHostE"><code class="docutils literal notranslate"><span class="pre">bIsHost</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4N15FMSFSessionInfo14CurrentPlayersE"><code class="docutils literal notranslate"><span class="pre">CurrentPlayers</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4N15FMSFSessionInfo10MaxPlayersE"><code class="docutils literal notranslate"><span class="pre">MaxPlayers</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4N15FMSFSessionInfo14CustomSettingsE"><code class="docutils literal notranslate"><span class="pre">CustomSettings</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#_CPPv417FMSFSessionMember"><code class="docutils literal notranslate"><span class="pre">FMSFSessionMember</span></code></a><ul>
+<li><a class="reference internal" href="#_CPPv4N17FMSFSessionMember6UserIdE"><code class="docutils literal notranslate"><span class="pre">UserId</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4N17FMSFSessionMember11DisplayNameE"><code class="docutils literal notranslate"><span class="pre">DisplayName</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4N17FMSFSessionMember7bIsHostE"><code class="docutils literal notranslate"><span class="pre">bIsHost</span></code></a></li>
+</ul>
+</li>
 <li><a class="reference internal" href="#_CPPv416FMSFInviteResult"><code class="docutils literal notranslate"><span class="pre">FMSFInviteResult</span></code></a><ul>
 <li><a class="reference internal" href="#_CPPv4N16FMSFInviteResult14bWasSuccessfulE"><code class="docutils literal notranslate"><span class="pre">bWasSuccessful</span></code></a></li>
 <li><a class="reference internal" href="#_CPPv4N16FMSFInviteResult11ServiceUsedE"><code class="docutils literal notranslate"><span class="pre">ServiceUsed</span></code></a></li>
@@ -4318,6 +4480,8 @@
 <li><a class="reference internal" href="#_CPPv4N20IMSFSessionInterface12LeaveSessionE5FName"><code class="docutils literal notranslate"><span class="pre">LeaveSession()</span></code></a></li>
 <li><a class="reference internal" href="#_CPPv4N20IMSFSessionInterface10SendInviteE5FNameRK7FString"><code class="docutils literal notranslate"><span class="pre">SendInvite()</span></code></a></li>
 <li><a class="reference internal" href="#_CPPv4N20IMSFSessionInterface12AcceptInviteERK17FMSFSessionInvite"><code class="docutils literal notranslate"><span class="pre">AcceptInvite()</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4NK20IMSFSessionInterface17GetCurrentSessionER15FMSFSessionInfo"><code class="docutils literal notranslate"><span class="pre">GetCurrentSession()</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4NK20IMSFSessionInterface17GetSessionMembersEv"><code class="docutils literal notranslate"><span class="pre">GetSessionMembers()</span></code></a></li>
 <li><a class="reference internal" href="#_CPPv4N20IMSFSessionInterface34GetOnCreateSessionCompleteDelegateEv"><code class="docutils literal notranslate"><span class="pre">GetOnCreateSessionCompleteDelegate()</span></code></a></li>
 <li><a class="reference internal" href="#_CPPv4N20IMSFSessionInterface33GetOnStartSessionCompleteDelegateEv"><code class="docutils literal notranslate"><span class="pre">GetOnStartSessionCompleteDelegate()</span></code></a></li>
 <li><a class="reference internal" href="#_CPPv4N20IMSFSessionInterface31GetOnEndSessionCompleteDelegateEv"><code class="docutils literal notranslate"><span class="pre">GetOnEndSessionCompleteDelegate()</span></code></a></li>
@@ -4478,6 +4642,8 @@
 <li><a class="reference internal" href="#_CPPv4N22UMSFSessionServiceBase12LeaveSessionE5FName"><code class="docutils literal notranslate"><span class="pre">LeaveSession()</span></code></a></li>
 <li><a class="reference internal" href="#_CPPv4N22UMSFSessionServiceBase10SendInviteE5FNameRK7FString"><code class="docutils literal notranslate"><span class="pre">SendInvite()</span></code></a></li>
 <li><a class="reference internal" href="#_CPPv4N22UMSFSessionServiceBase12AcceptInviteERK17FMSFSessionInvite"><code class="docutils literal notranslate"><span class="pre">AcceptInvite()</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4NK22UMSFSessionServiceBase17GetCurrentSessionER15FMSFSessionInfo"><code class="docutils literal notranslate"><span class="pre">GetCurrentSession()</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4NK22UMSFSessionServiceBase17GetSessionMembersEv"><code class="docutils literal notranslate"><span class="pre">GetSessionMembers()</span></code></a></li>
 <li><a class="reference internal" href="#_CPPv4N22UMSFSessionServiceBase34GetOnCreateSessionCompleteDelegateEv"><code class="docutils literal notranslate"><span class="pre">GetOnCreateSessionCompleteDelegate()</span></code></a></li>
 <li><a class="reference internal" href="#_CPPv4N22UMSFSessionServiceBase33GetOnStartSessionCompleteDelegateEv"><code class="docutils literal notranslate"><span class="pre">GetOnStartSessionCompleteDelegate()</span></code></a></li>
 <li><a class="reference internal" href="#_CPPv4N22UMSFSessionServiceBase31GetOnEndSessionCompleteDelegateEv"><code class="docutils literal notranslate"><span class="pre">GetOnEndSessionCompleteDelegate()</span></code></a></li>
@@ -4565,7 +4731,7 @@
       
     </aside>
   </div>
-</div><script src="../_static/documentation_options.js?v=938c9ccc"></script>
+</div><script src="../_static/documentation_options.js?v=e259d695"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/scripts/furo.js?v=46bd48cc"></script>

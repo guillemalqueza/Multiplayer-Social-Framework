@@ -885,6 +885,31 @@
 </dd></dl>
 
 <dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4NK21UMSFEOSSessionService17GetCurrentSessionER15FMSFSessionInfo">
+<span id="_CPPv3NK21UMSFEOSSessionService17GetCurrentSessionER15FMSFSessionInfo"></span><span id="_CPPv2NK21UMSFEOSSessionService17GetCurrentSessionER15FMSFSessionInfo"></span><span id="UMSFEOSSessionService::GetCurrentSession__FMSFSessionInfoRC"></span><span class="target" id="classUMSFEOSSessionService_1a9204debea2ca8104408df98258a74efd"></span><span class="k"><span class="pre">virtual</span></span><span class="w"> </span><span class="kt"><span class="pre">bool</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">GetCurrentSession</span></span></span><span class="sig-paren">(</span><a class="reference internal" href="msf_core.html#_CPPv415FMSFSessionInfo" title="FMSFSessionInfo"><span class="n"><span class="pre">FMSFSessionInfo</span></span></a><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">OutSession</span></span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">const</span></span><a class="headerlink" href="#_CPPv4NK21UMSFEOSSessionService17GetCurrentSessionER15FMSFSessionInfo" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Gets the session the local player is in. </p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>OutSession</strong> – Filled with the state of the session. Not modified if there is none. </p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>True if the player is in a session. False while it is still being created, joined or destroyed. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4NK21UMSFEOSSessionService17GetSessionMembersEv">
+<span id="_CPPv3NK21UMSFEOSSessionService17GetSessionMembersEv"></span><span id="_CPPv2NK21UMSFEOSSessionService17GetSessionMembersEv"></span><span id="UMSFEOSSessionService::GetSessionMembersC"></span><span class="target" id="classUMSFEOSSessionService_1a030180777c7cf6aef5d685951887b0b5"></span><span class="k"><span class="pre">virtual</span></span><span class="w"> </span><span class="n"><span class="pre">TArray</span></span><span class="p"><span class="pre">&lt;</span></span><a class="reference internal" href="msf_core.html#_CPPv417FMSFSessionMember" title="FMSFSessionMember"><span class="n"><span class="pre">FMSFSessionMember</span></span></a><span class="p"><span class="pre">&gt;</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">GetSessionMembers</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">const</span></span><a class="headerlink" href="#_CPPv4NK21UMSFEOSSessionService17GetSessionMembersEv" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Gets the players in the session the local player is in, including the local one. </p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>The players, or an empty list if there is no session. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
 <dt class="sig sig-object cpp" id="_CPPv4N21UMSFEOSSessionService17LeaveBeforeLogoutE9TFunctionIFvvEE">
 <span id="_CPPv3N21UMSFEOSSessionService17LeaveBeforeLogoutE9TFunctionIFvvEE"></span><span id="_CPPv2N21UMSFEOSSessionService17LeaveBeforeLogoutE9TFunctionIFvvEE"></span><span class="target" id="classUMSFEOSSessionService_1a9e57520f2661387dbb2de40dcd63f44e"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">LeaveBeforeLogout</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">TFunction</span></span><span class="p"><span class="pre">&lt;</span></span><span class="kt"><span class="pre">void</span></span><span class="p"><span class="pre">(</span></span><span class="p"><span class="pre">)</span></span><span class="p"><span class="pre">&gt;</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">OnDone</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N21UMSFEOSSessionService17LeaveBeforeLogoutE9TFunctionIFvvEE" title="Link to this definition">¶</a><br /></dt>
 <dd><p>Leaves the current session, if any, and then calls OnDone. </p>
@@ -985,6 +1010,18 @@
 <dt class="sig sig-object cpp" id="_CPPv4N21UMSFEOSSessionService17OnParticipantLeftE5FNameRK12FUniqueNetId31EOnSessionParticipantLeftReason">
 <span id="_CPPv3N21UMSFEOSSessionService17OnParticipantLeftE5FNameRK12FUniqueNetId31EOnSessionParticipantLeftReason"></span><span id="_CPPv2N21UMSFEOSSessionService17OnParticipantLeftE5FNameRK12FUniqueNetId31EOnSessionParticipantLeftReason"></span><span id="UMSFEOSSessionService::OnParticipantLeft__FName.FUniqueNetIdCR.EOnSessionParticipantLeftReason"></span><span class="target" id="classUMSFEOSSessionService_1af703085d6f4597ed217f689316a77ace"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">OnParticipantLeft</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">FName</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">SessionName</span></span>, <span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="n"><span class="pre">FUniqueNetId</span></span><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">UserId</span></span>, <span class="n"><span class="pre">EOnSessionParticipantLeftReason</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">Reason</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N21UMSFEOSSessionService17OnParticipantLeftE5FNameRK12FUniqueNetId31EOnSessionParticipantLeftReason" title="Link to this definition">¶</a><br /></dt>
 <dd><p>Callback triggered when a player leaves the lobby. </p>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4NK21UMSFEOSSessionService16GetActiveSessionEv">
+<span id="_CPPv3NK21UMSFEOSSessionService16GetActiveSessionEv"></span><span id="_CPPv2NK21UMSFEOSSessionService16GetActiveSessionEv"></span><span id="UMSFEOSSessionService::GetActiveSessionC"></span><span class="target" id="classUMSFEOSSessionService_1aced9f4cb8bc4a812773f63050f217a7d"></span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="n"><span class="pre">FNamedOnlineSession</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">GetActiveSession</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">const</span></span><a class="headerlink" href="#_CPPv4NK21UMSFEOSSessionService16GetActiveSessionEv" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Gets the session the local player is in, or null while it is being created, joined or destroyed. </p>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4NK21UMSFEOSSessionService20GetMemberDisplayNameERK19FNamedOnlineSessionRK12FUniqueNetId">
+<span id="_CPPv3NK21UMSFEOSSessionService20GetMemberDisplayNameERK19FNamedOnlineSessionRK12FUniqueNetId"></span><span id="_CPPv2NK21UMSFEOSSessionService20GetMemberDisplayNameERK19FNamedOnlineSessionRK12FUniqueNetId"></span><span id="UMSFEOSSessionService::GetMemberDisplayName__FNamedOnlineSessionCR.FUniqueNetIdCRC"></span><span class="target" id="classUMSFEOSSessionService_1a75b40414d8594c2ae7ea4b8bc4f46d42"></span><span class="n"><span class="pre">FString</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">GetMemberDisplayName</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="n"><span class="pre">FNamedOnlineSession</span></span><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">Session</span></span>, <span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="n"><span class="pre">FUniqueNetId</span></span><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">UserId</span></span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">const</span></span><a class="headerlink" href="#_CPPv4NK21UMSFEOSSessionService20GetMemberDisplayNameERK19FNamedOnlineSessionRK12FUniqueNetId" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Gets the name of a player in the session, or its platform id if the name is not known. </p>
 </dd></dl>
 
 <dl class="cpp function">
@@ -1634,6 +1671,8 @@
 <li><a class="reference internal" href="#_CPPv4N21UMSFEOSSessionService12LeaveSessionE5FName"><code class="docutils literal notranslate"><span class="pre">LeaveSession()</span></code></a></li>
 <li><a class="reference internal" href="#_CPPv4N21UMSFEOSSessionService10SendInviteE5FNameRK7FString"><code class="docutils literal notranslate"><span class="pre">SendInvite()</span></code></a></li>
 <li><a class="reference internal" href="#_CPPv4N21UMSFEOSSessionService12AcceptInviteERK17FMSFSessionInvite"><code class="docutils literal notranslate"><span class="pre">AcceptInvite()</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4NK21UMSFEOSSessionService17GetCurrentSessionER15FMSFSessionInfo"><code class="docutils literal notranslate"><span class="pre">GetCurrentSession()</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4NK21UMSFEOSSessionService17GetSessionMembersEv"><code class="docutils literal notranslate"><span class="pre">GetSessionMembers()</span></code></a></li>
 <li><a class="reference internal" href="#_CPPv4N21UMSFEOSSessionService17LeaveBeforeLogoutE9TFunctionIFvvEE"><code class="docutils literal notranslate"><span class="pre">LeaveBeforeLogout()</span></code></a></li>
 <li><a class="reference internal" href="#_CPPv4N21UMSFEOSSessionService15FindFromSiblingEPK7UObject"><code class="docutils literal notranslate"><span class="pre">FindFromSibling()</span></code></a></li>
 <li><a class="reference internal" href="#_CPPv4NK21UMSFEOSSessionService19GetSessionInterfaceEv"><code class="docutils literal notranslate"><span class="pre">GetSessionInterface()</span></code></a></li>
@@ -1649,6 +1688,8 @@
 <li><a class="reference internal" href="#_CPPv4N21UMSFEOSSessionService21OnAnySessionDestroyedE5FNameb"><code class="docutils literal notranslate"><span class="pre">OnAnySessionDestroyed()</span></code></a></li>
 <li><a class="reference internal" href="#_CPPv4N21UMSFEOSSessionService19OnParticipantJoinedE5FNameRK12FUniqueNetId"><code class="docutils literal notranslate"><span class="pre">OnParticipantJoined()</span></code></a></li>
 <li><a class="reference internal" href="#_CPPv4N21UMSFEOSSessionService17OnParticipantLeftE5FNameRK12FUniqueNetId31EOnSessionParticipantLeftReason"><code class="docutils literal notranslate"><span class="pre">OnParticipantLeft()</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4NK21UMSFEOSSessionService16GetActiveSessionEv"><code class="docutils literal notranslate"><span class="pre">GetActiveSession()</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4NK21UMSFEOSSessionService20GetMemberDisplayNameERK19FNamedOnlineSessionRK12FUniqueNetId"><code class="docutils literal notranslate"><span class="pre">GetMemberDisplayName()</span></code></a></li>
 <li><a class="reference internal" href="#_CPPv4N21UMSFEOSSessionService19NotifyMemberChangedE5FNameRK12FUniqueNetIdb"><code class="docutils literal notranslate"><span class="pre">NotifyMemberChanged()</span></code></a></li>
 <li><a class="reference internal" href="#_CPPv4N21UMSFEOSSessionService20ReleaseDestroyHandleE15FDelegateHandle"><code class="docutils literal notranslate"><span class="pre">ReleaseDestroyHandle()</span></code></a></li>
 <li><a class="reference internal" href="#_CPPv4N21UMSFEOSSessionService22OnFindSessionsCompleteEb"><code class="docutils literal notranslate"><span class="pre">OnFindSessionsComplete()</span></code></a></li>
@@ -1734,7 +1775,7 @@
       
     </aside>
   </div>
-</div><script src="../_static/documentation_options.js?v=938c9ccc"></script>
+</div><script src="../_static/documentation_options.js?v=e259d695"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/scripts/furo.js?v=46bd48cc"></script>
