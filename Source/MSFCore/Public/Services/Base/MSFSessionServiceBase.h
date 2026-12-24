@@ -39,6 +39,8 @@ public:
 	virtual void SendInvite(FName SessionName, const FString& FriendUserId) override PURE_VIRTUAL(UMSFSessionServiceBase::SendInvite, );
 	virtual void AcceptInvite(const FMSFSessionInvite& Invite) override PURE_VIRTUAL(UMSFSessionServiceBase::AcceptInvite, );
 
+	virtual bool GetCurrentSession(FMSFSessionInfo& OutSession) const override PURE_VIRTUAL(UMSFSessionServiceBase::GetCurrentSession, return false; );
+
 	virtual FOnMSFSessionComplete& GetOnCreateSessionCompleteDelegate() override { return OnCreateSessionCompleteDelegate; }
 	virtual FOnMSFSessionComplete& GetOnStartSessionCompleteDelegate() override { return OnStartSessionCompleteDelegate; }
 	virtual FOnMSFSessionComplete& GetOnEndSessionCompleteDelegate() override { return OnEndSessionCompleteDelegate; }

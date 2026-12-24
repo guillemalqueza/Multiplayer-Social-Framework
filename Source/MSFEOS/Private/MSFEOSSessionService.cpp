@@ -492,6 +492,50 @@ void UMSFEOSSessionService::AcceptInvite(const FMSFSessionInvite& Invite)
 	JoinSession(Options);
 }
 
+bool UMSFEOSSessionService::GetCurrentSession(FMSFSessionInfo& OutSession) const
+{
+	if (CurrentSessionName.IsNone() || CreateSessionDelegateHandle.IsValid() || JoinSessionDelegateHandle.IsValid())
+	{
+		return false;
+	}
+
+	const IOnlineSubsystem* OSS = Online::GetSubsystem(GetWorld(), EOS_SUBSYSTEM);
+	const IOnlineSessionPtr SessionInterface = OSS ? OSS->GetSessionInterface() : nullptr;
+	const FNamedOnlineSession* Session = SessionInterface.IsValid() ? SessionInterface->GetNamedSession(CurrentSessionName) : nullptr;
+	if (!Session || Session->SessionState == EOnlineSessionState::NoSession
+		|| Session->SessionState == EOnlineSessionState::Creating
+		|| Session->SessionState == EOnlineSessionState::Destroying)
+	{
+		return false;
+	}
+
+	const FOnlineSessionSettings& Settings = Session->SessionSettings;
+
+	FMSFSessionInfo Info;
+	Info.ServiceUsed = EMSFServiceType::EOS;
+	Info.SessionName = CurrentSessionName;
+	Info.SessionId = Session->GetSessionIdStr();
+	Info.CurrentPlayers = FMath::Max(1, Settings.MemberSettings.Num());
+	Info.MaxPlayers = Settings.NumPublicConnections + Settings.NumPrivateConnections;
+
+	if (Session->OwningUserId.IsValid())
+	{
+		Info.HostUserId = FMSFUserId(EMSFServiceType::EOS, Session->OwningUserId->ToString());
+
+		const IOnlineIdentityPtr Identity = OSS->GetIdentityInterface();
+		const FUniqueNetIdPtr LocalUserId = Identity.IsValid() ? Identity->GetUniquePlayerId(LocalUserIndex) : nullptr;
+		Info.bIsHost = LocalUserId.IsValid() && *LocalUserId == *Session->OwningUserId;
+	}
+
+	for (const auto& Kvp : Settings.Settings)
+	{
+		Info.CustomSettings.Add(Kvp.Key.ToString(), Kvp.Value.Data.ToString());
+	}
+
+	OutSession = MoveTemp(Info);
+	return true;
+}
+
 int32 UMSFEOSSessionService::AddPendingInvite(const FOnlineSessionSearchResult& InviteResult)
 {
 	const int32 Handle = NextInviteHandle++;

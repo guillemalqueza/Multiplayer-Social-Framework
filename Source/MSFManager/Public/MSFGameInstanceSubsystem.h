@@ -110,6 +110,14 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "MSF|Authentication")
 	bool IsLoggedIn(EMSFServiceType ServiceType);
 
+	/**
+	 * @brief Gets the user logged in to a specific service.
+	 * @param ServiceType The backend service to check.
+	 * @return The local user, or an empty one if not logged in.
+	 */
+	UFUNCTION(BlueprintPure, Category = "MSF|Authentication")
+	FMSFUserInfo GetCurrentUser(EMSFServiceType ServiceType) const;
+
 	/// Event triggered when login completes.
 	UPROPERTY(BlueprintAssignable, Category = "MSF|Authentication")
 	FOnMSFLoginCompleteDynamic OnLoginComplete;
@@ -191,6 +199,24 @@ public:
 	 */
 	UFUNCTION(BlueprintCallable, Category = "MSF|Session")
 	void AcceptInvite(EMSFServiceType ServiceType, const FMSFSessionInvite& Invite);
+
+	/**
+	 * @brief Checks if the local player is in a session.
+	 * @details Useful to restore the UI after travelling, when the widgets are created again.
+	 * @param ServiceType The backend service to check.
+	 * @return True if in a session. False while it is still being created, joined or destroyed.
+	 */
+	UFUNCTION(BlueprintPure, Category = "MSF|Session")
+	bool IsInSession(EMSFServiceType ServiceType) const;
+
+	/**
+	 * @brief Gets the session the local player is in.
+	 * @param ServiceType The backend service to check.
+	 * @param OutSession The state of the session, or an empty one if there is none.
+	 * @return True if in a session.
+	 */
+	UFUNCTION(BlueprintPure, Category = "MSF|Session")
+	bool GetCurrentSession(EMSFServiceType ServiceType, FMSFSessionInfo& OutSession) const;
 
 	/// Event triggered when session creation completes.
 	UPROPERTY(BlueprintAssignable, Category = "MSF|Session")
@@ -315,6 +341,30 @@ public:
 	 */
 	UFUNCTION(BlueprintCallable, Category = "MSF|Voice")
 	void SetVoiceDeafened(EMSFServiceType ServiceType, bool bDeafened);
+
+	/**
+	 * @brief Checks if the local user is in a voice channel.
+	 * @param ServiceType The backend service to check.
+	 * @return True if in voice.
+	 */
+	UFUNCTION(BlueprintPure, Category = "MSF|Voice")
+	bool IsInVoice(EMSFServiceType ServiceType) const;
+
+	/**
+	 * @brief Checks if the local microphone is muted with SetVoiceMuted or JoinVoice.
+	 * @param ServiceType The backend service to check.
+	 * @return True if muted. Being deafened does not change this value.
+	 */
+	UFUNCTION(BlueprintPure, Category = "MSF|Voice")
+	bool IsVoiceMuted(EMSFServiceType ServiceType) const;
+
+	/**
+	 * @brief Checks if the local user is deafened.
+	 * @param ServiceType The backend service to check.
+	 * @return True if deafened.
+	 */
+	UFUNCTION(BlueprintPure, Category = "MSF|Voice")
+	bool IsVoiceDeafened(EMSFServiceType ServiceType) const;
 
 	/**
 	 * @brief Sets the active audio input device.

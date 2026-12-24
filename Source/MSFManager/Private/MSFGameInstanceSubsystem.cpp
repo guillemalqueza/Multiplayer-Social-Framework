@@ -108,6 +108,13 @@ bool UMSFGameInstanceSubsystem::IsLoggedIn(EMSFServiceType ServiceType)
 	return Service && Service->IsLoggedIn();
 }
 
+FMSFUserInfo UMSFGameInstanceSubsystem::GetCurrentUser(EMSFServiceType ServiceType) const
+{
+	const IMSFAuthenticationInterface* Service = Cast<IMSFAuthenticationInterface>(
+		GetServiceObject(ServiceType, EMSFServiceCategory::Authentication));
+	return Service && Service->IsLoggedIn() ? Service->GetCurrentUser() : FMSFUserInfo();
+}
+
 UObject* UMSFGameInstanceSubsystem::GetServiceObject(EMSFServiceType Type, EMSFServiceCategory Category) const
 {
 	if (!ServiceRegistry)
@@ -399,6 +406,21 @@ void UMSFGameInstanceSubsystem::AcceptInvite(EMSFServiceType ServiceType, const 
 	Service->AcceptInvite(Invite);
 }
 
+bool UMSFGameInstanceSubsystem::IsInSession(EMSFServiceType ServiceType) const
+{
+	FMSFSessionInfo Session;
+	return GetCurrentSession(ServiceType, Session);
+}
+
+bool UMSFGameInstanceSubsystem::GetCurrentSession(EMSFServiceType ServiceType, FMSFSessionInfo& OutSession) const
+{
+	OutSession = FMSFSessionInfo();
+
+	const IMSFSessionInterface* Service = Cast<IMSFSessionInterface>(
+		GetServiceObject(ServiceType, EMSFServiceCategory::Session));
+	return Service && Service->GetCurrentSession(OutSession);
+}
+
 void UMSFGameInstanceSubsystem::UpdatePresence(EMSFServiceType ServiceType, FMSFPresenceOptions Options)
 {
 	UObject* ServiceObject = GetServiceObject(ServiceType, EMSFServiceCategory::Presence);
@@ -505,6 +527,24 @@ void UMSFGameInstanceSubsystem::SetVoiceDeafened(EMSFServiceType ServiceType, bo
     }
 
     Cast<IMSFVoiceInterface>(ServiceObject)->SetDeafened(bDeafened);
+}
+
+bool UMSFGameInstanceSubsystem::IsInVoice(EMSFServiceType ServiceType) const
+{
+    const IMSFVoiceInterface* Service = Cast<IMSFVoiceInterface>(GetServiceObject(ServiceType, EMSFServiceCategory::Voice));
+    return Service && Service->IsInVoice();
+}
+
+bool UMSFGameInstanceSubsystem::IsVoiceMuted(EMSFServiceType ServiceType) const
+{
+    const IMSFVoiceInterface* Service = Cast<IMSFVoiceInterface>(GetServiceObject(ServiceType, EMSFServiceCategory::Voice));
+    return Service && Service->IsMuted();
+}
+
+bool UMSFGameInstanceSubsystem::IsVoiceDeafened(EMSFServiceType ServiceType) const
+{
+    const IMSFVoiceInterface* Service = Cast<IMSFVoiceInterface>(GetServiceObject(ServiceType, EMSFServiceCategory::Voice));
+    return Service && Service->IsDeafened();
 }
 
 void UMSFGameInstanceSubsystem::SetVoiceInputDevice(EMSFServiceType ServiceType, FString DeviceId)

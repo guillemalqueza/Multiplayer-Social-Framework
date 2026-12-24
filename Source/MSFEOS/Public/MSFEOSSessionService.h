@@ -38,6 +38,8 @@ public:
 
 	virtual void SendInvite(FName SessionName, const FString& FriendUserId) override;
 	virtual void AcceptInvite(const FMSFSessionInvite& Invite) override;
+
+	virtual bool GetCurrentSession(FMSFSessionInfo& OutSession) const override;
 	//~ End IMSFSessionInterface
 
 	/// Finds the EOS session service created by the same owner as another MSF service.
