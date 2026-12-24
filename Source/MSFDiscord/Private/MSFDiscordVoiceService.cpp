@@ -5,6 +5,7 @@
  
 #include "MSFLog.h"
 #include "MSFDiscordSessionService.h"
+#include "Misc/ScopeExit.h"
  
 #if PLATFORM_ANDROID
 #include "AndroidPermissionCallbackProxy.h"
@@ -101,6 +102,7 @@ void UMSFDiscordVoiceService::AnnounceCurrentParticipants()
 
 	if (UDiscordCall* Call = Discord->Client->GetCall(ActiveLobbyId))
 	{
+		ON_SCOPE_EXIT { Call->Drop(); };
 		for (const FDiscordUniqueID& UserId : Call->GetParticipants())
 		{
 			HandleParticipantChanged(UserId.Value, true);
@@ -282,6 +284,8 @@ void UMSFDiscordVoiceService::JoinVoice(const FMSFVoiceOptions& Options)
 		}
 	}));
  
+	Call->Drop();
+
 	bIsInVoice = true;
 	bCallWasActive = false;
 	AnnouncedParticipants.Reset();
@@ -547,6 +551,7 @@ void UMSFDiscordVoiceService::SetParticipantVolume(const FString& UserId, float 
 
 			if (UDiscordCall* Call = Discord->Client->GetCall(ActiveLobbyId))
 			{
+				ON_SCOPE_EXIT { Call->Drop(); };
 				Call->SetParticipantVolume(DiscordUserId,
 					MSFDiscordVoice::ToDiscordVolume(Volume, MSFDiscordVoice::MaxOutputPercent));
 				UE_LOG(LogMSFDiscord, Log, TEXT("MSFDiscordVoiceService: Set volume to %f for user %llu"), Volume, TargetId);
@@ -570,6 +575,7 @@ float UMSFDiscordVoiceService::GetParticipantVolume(const FString& UserId) const
         
         if (UDiscordCall* Call = Discord->Client->GetCall(ActiveLobbyId))
         {
+            ON_SCOPE_EXIT { Call->Drop(); };
             return MSFDiscordVoice::FromDiscordVolume(Call->GetParticipantVolume(DiscordUserId));
         }
     }
@@ -591,6 +597,7 @@ void UMSFDiscordVoiceService::SetParticipantMuted(const FString& UserId, bool bM
 
 			if (UDiscordCall* Call = Discord->Client->GetCall(ActiveLobbyId))
 			{
+				ON_SCOPE_EXIT { Call->Drop(); };
 				Call->SetLocalMute(DiscordUserId, bMuted);
 				UE_LOG(LogMSFDiscord, Log, TEXT("MSFDiscordVoiceService: Muted user %llu: %s"), TargetId, bMuted ? TEXT("true") : TEXT("false"));
 			}
@@ -633,6 +640,7 @@ bool UMSFDiscordVoiceService::IsParticipantMuted(const FString& UserId) const
         
         if (UDiscordCall* Call = Discord->Client->GetCall(ActiveLobbyId))
         {
+            ON_SCOPE_EXIT { Call->Drop(); };
             return Call->GetLocalMute(DiscordUserId);
         }
     }
