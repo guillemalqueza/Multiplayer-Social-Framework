@@ -514,6 +514,74 @@ struct MSFCORE_API FMSFSessionResult
 };
 
 /**
+ * @struct FMSFSessionInfo
+ * @brief State of the session or lobby the local player is currently in.
+ */
+USTRUCT(BlueprintType)
+struct MSFCORE_API FMSFSessionInfo
+{
+	GENERATED_BODY()
+
+	/// The backend service that manages the session.
+	UPROPERTY(BlueprintReadOnly, Category = "MSF|Session")
+	EMSFServiceType ServiceUsed = EMSFServiceType::None;
+
+	/// The local name of the session, as used by LeaveSession, DestroySession and SendInvite.
+	UPROPERTY(BlueprintReadOnly, Category = "MSF|Session")
+	FName SessionName;
+
+	/// Backend identifier of the session.
+	UPROPERTY(BlueprintReadOnly, Category = "MSF|Session")
+	FString SessionId;
+
+	/// Secret string required to invite others or join via presence. Empty if the backend does not use it.
+	UPROPERTY(BlueprintReadOnly, Category = "MSF|Session")
+	FString SessionSecret;
+
+	/// Player hosting the session. Empty if the backend does not report it.
+	UPROPERTY(BlueprintReadOnly, Category = "MSF|Session")
+	FMSFUserId HostUserId;
+
+	/// True if the local player is hosting the session.
+	UPROPERTY(BlueprintReadOnly, Category = "MSF|Session")
+	bool bIsHost = false;
+
+	/// Number of players in the session, including the local one.
+	UPROPERTY(BlueprintReadOnly, Category = "MSF|Session")
+	int32 CurrentPlayers = 0;
+
+	/// Maximum number of players of the session. 0 if the backend does not report it.
+	UPROPERTY(BlueprintReadOnly, Category = "MSF|Session")
+	int32 MaxPlayers = 0;
+
+	/// Custom settings published by the session. Empty if the backend does not support them.
+	UPROPERTY(BlueprintReadOnly, Category = "MSF|Session")
+	TMap<FString, FString> CustomSettings;
+};
+
+/**
+ * @struct FMSFSessionMember
+ * @brief A player who is in the same session as the local player.
+ */
+USTRUCT(BlueprintType)
+struct MSFCORE_API FMSFSessionMember
+{
+	GENERATED_BODY()
+
+	/// The standardized unique identifier of the player, the same one OnSessionMemberChanged reports.
+	UPROPERTY(BlueprintReadOnly, Category = "MSF|Session")
+	FMSFUserId UserId;
+
+	/// The display name of the player, or the platform id if the backend does not know the name.
+	UPROPERTY(BlueprintReadOnly, Category = "MSF|Session")
+	FString DisplayName;
+
+	/// True if the player is hosting the session. In Discord, the player who created the lobby.
+	UPROPERTY(BlueprintReadOnly, Category = "MSF|Session")
+	bool bIsHost = false;
+};
+
+/**
  * @struct FMSFInviteResult
  * @brief The result of sending a session invitation.
  */

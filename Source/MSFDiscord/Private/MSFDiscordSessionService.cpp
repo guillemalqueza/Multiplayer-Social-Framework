@@ -29,6 +29,41 @@ namespace MSFDiscordSession
 		OutId = FCString::Strtoui64(*RawId, nullptr, 10);
 		return OutId != 0;
 	}
+
+	/**
+	 * Creates the secret of a new lobby, formatted as "Guid_HostId". Discord lobbies have no owner, and the secret
+	 * is the only data that every player who joins already has.
+	 */
+	static FString MakeLobbySecret(const FMSFUserId& HostUserId)
+	{
+		const FString Guid = FGuid::NewGuid().ToString(EGuidFormats::DigitsWithHyphens);
+		const FString HostId = HostUserId.GetPlatformId();
+		return HostId.IsEmpty() ? Guid : FString::Printf(TEXT("%s_%s"), *Guid, *HostId);
+	}
+
+	/** Gets the host stored in a lobby secret. Empty if the secret was not created by MakeLobbySecret. */
+	static FMSFUserId GetHostFromSecret(const FString& Secret)
+	{
+		FString Guid;
+		FString HostId;
+		uint64 ParsedId = 0;
+		if (!Secret.Split(TEXT("_"), &Guid, &HostId) || !ParseDiscordUserId(HostId, ParsedId))
+		{
+			return FMSFUserId();
+		}
+		return FMSFUserId(EMSFServiceType::Discord, HostId);
+	}
+
+	/** Gets the display name of a user, or the id if Discord has not sent the user data to this client. */
+	static FString GetUserDisplayName(UDiscordClient* Client, FDiscordUniqueID UserId)
+	{
+		FString DisplayName;
+		if (UDiscordUserHandle* User = Client ? Client->GetUser(UserId) : nullptr)
+		{
+			DisplayName = User->DisplayName();
+		}
+		return DisplayName.IsEmpty() ? FString::Printf(TEXT("%llu"), UserId.Value) : DisplayName;
+	}
 }
 
 void UMSFDiscordSessionService::Initialize()
@@ -50,6 +85,7 @@ void UMSFDiscordSessionService::Shutdown()
 	PendingJoinSecret.Empty();
 	InFlightJoinSecret.Empty();
 	ActiveLobbyId = 0;
+	ActiveSession = FMSFSessionInfo();
 
 	Super::Shutdown();
 
@@ -68,14 +104,20 @@ void UMSFDiscordSessionService::CreateSession(const FMSFCreateSessionOptions& Op
 	}
 
 	CachedMaxPlayers = Options.MaxPublicConnections;
-	const FString LobbySecret = FGuid::NewGuid().ToString(EGuidFormats::DigitsWithHyphens);
+
+	FMSFUserId LocalUserId;
+	if (const UMSFGameInstanceSubsystem* Subsystem = Cast<UMSFGameInstanceSubsystem>(GetOuter()))
+	{
+		LocalUserId = Subsystem->GetCurrentUser(EMSFServiceType::Discord).UserId;
+	}
+	const FString LobbySecret = MSFDiscordSession::MakeLobbySecret(LocalUserId);
 
 	UE_LOG(LogMSFDiscord, Log, TEXT("MSFDiscordSessionService: Creating lobby"));
 
 	Discord->Client->CreateOrJoinLobby(
 		LobbySecret,
 		FDiscordClientCreateOrJoinLobbyCallback::CreateLambda(
-			[WeakThis = TWeakObjectPtr<UMSFDiscordSessionService>(this), LobbySecret](
+			[WeakThis = TWeakObjectPtr<UMSFDiscordSessionService>(this), LobbySecret, SessionName = Options.SessionName](
 				UDiscordClientResult* Result, FDiscordUniqueID LobbyId)
 			{
 				UMSFDiscordSessionService* This = WeakThis.Get();
@@ -96,7 +138,7 @@ void UMSFDiscordSessionService::CreateSession(const FMSFCreateSessionOptions& Op
 
 				UE_LOG(LogMSFDiscord, Log, TEXT("MSFDiscordSessionService: Lobby created. Id=%llu"),
 				       LobbyId.Value);
-				This->ActiveLobbyId = LobbyId.Value;
+				This->SetActiveLobby(LobbyId.Value, SessionName, LobbySecret, true);
 
 				FMSFSessionResult Res;
 				Res.bWasSuccessful = true;
@@ -172,7 +214,7 @@ void UMSFDiscordSessionService::JoinSession(const FMSFJoinSessionOptions& Option
 	Discord->Client->CreateOrJoinLobby(
 		Options.JoinSecret,
 		FDiscordClientCreateOrJoinLobbyCallback::CreateLambda(
-			[WeakThis = TWeakObjectPtr<UMSFDiscordSessionService>(this), JoinSecret = Options.JoinSecret](
+			[WeakThis = TWeakObjectPtr<UMSFDiscordSessionService>(this), JoinSecret = Options.JoinSecret, SessionName = Options.SessionName](
 				UDiscordClientResult* Result, FDiscordUniqueID LobbyId)
 			{
 				UMSFDiscordSessionService* This = WeakThis.Get();
@@ -194,11 +236,12 @@ void UMSFDiscordSessionService::JoinSession(const FMSFJoinSessionOptions& Option
 
 				UE_LOG(LogMSFDiscord, Log, TEXT("MSFDiscordSessionService: Joined lobby. Id=%llu"),
 				       LobbyId.Value);
-				This->ActiveLobbyId = LobbyId.Value;
+				This->SetActiveLobby(LobbyId.Value, SessionName, JoinSecret, false);
 
 				FMSFSessionResult Res;
 				Res.bWasSuccessful = true;
 				Res.ServiceUsed = EMSFServiceType::Discord;
+				Res.HostUserId = This->ActiveSession.HostUserId;
 				Res.SessionSecret = JoinSecret;
 				Res.SessionId = FString::Printf(TEXT("%llu"), LobbyId.Value);
 				This->OnJoinSessionCompleteDelegate.Broadcast(Res);
@@ -330,6 +373,79 @@ void UMSFDiscordSessionService::AcceptInvite(const FMSFSessionInvite& Invite)
 	);
 }
 
+UDiscordLobbyHandle* UMSFDiscordSessionService::GetActiveLobby() const
+{
+	UMSFGameInstanceSubsystem* Subsystem = Cast<UMSFGameInstanceSubsystem>(GetOuter());
+	const UDiscordLocalPlayerSubsystem* Discord = GetDiscordSubsystem();
+	if (ActiveLobbyId == 0 || !Subsystem || !Subsystem->IsLoggedIn(EMSFServiceType::Discord) || !Discord || !Discord->Client)
+	{
+		return nullptr;
+	}
+
+	FDiscordUniqueID LobbyId;
+	LobbyId.Value = ActiveLobbyId;
+	return Discord->Client->GetLobbyHandle(LobbyId);
+}
+
+bool UMSFDiscordSessionService::GetCurrentSession(FMSFSessionInfo& OutSession) const
+{
+	UDiscordLobbyHandle* Lobby = GetActiveLobby();
+	if (!Lobby)
+	{
+		return false;
+	}
+
+	OutSession = ActiveSession;
+	OutSession.CurrentPlayers = Lobby->LobbyMemberIds().Num();
+	return true;
+}
+
+TArray<FMSFSessionMember> UMSFDiscordSessionService::GetSessionMembers() const
+{
+	TArray<FMSFSessionMember> Members;
+
+	UDiscordLobbyHandle* Lobby = GetActiveLobby();
+	if (!Lobby)
+	{
+		return Members;
+	}
+
+	const UDiscordLocalPlayerSubsystem* Discord = GetDiscordSubsystem();
+	for (const FDiscordUniqueID& MemberId : Lobby->LobbyMemberIds())
+	{
+		FMSFSessionMember& Member = Members.AddDefaulted_GetRef();
+		Member.UserId = FMSFUserId(EMSFServiceType::Discord, FString::Printf(TEXT("%llu"), MemberId.Value));
+		Member.DisplayName = MSFDiscordSession::GetUserDisplayName(Discord->Client, MemberId);
+		Member.bIsHost = Member.UserId.InternalId == ActiveSession.HostUserId.InternalId;
+	}
+
+	return Members;
+}
+
+void UMSFDiscordSessionService::SetActiveLobby(uint64 LobbyId, FName SessionName, const FString& Secret,
+	bool bCreatedByLocalPlayer)
+{
+	if (ActiveLobbyId == LobbyId)
+	{
+		return;
+	}
+
+	ActiveLobbyId = LobbyId;
+
+	ActiveSession = FMSFSessionInfo();
+	ActiveSession.ServiceUsed = EMSFServiceType::Discord;
+	ActiveSession.SessionName = SessionName;
+	ActiveSession.SessionId = FString::Printf(TEXT("%llu"), LobbyId);
+	ActiveSession.SessionSecret = Secret;
+	ActiveSession.HostUserId = MSFDiscordSession::GetHostFromSecret(Secret);
+
+	if (bCreatedByLocalPlayer)
+	{
+		ActiveSession.bIsHost = true;
+		ActiveSession.MaxPlayers = CachedMaxPlayers;
+	}
+}
+
 void UMSFDiscordSessionService::OnDiscordActivityInvite(UDiscordActivityInvite* Invite)
 {
 	if (!Invite)
@@ -342,6 +458,9 @@ void UMSFDiscordSessionService::OnDiscordActivityInvite(UDiscordActivityInvite* 
 	FMSFSessionInvite MSFInvite;
 	MSFInvite.ServiceUsed = EMSFServiceType::Discord;
 	MSFInvite.SenderUserId = FString::Printf(TEXT("%llu"), Invite->SenderId().Value);
+	const UDiscordLocalPlayerSubsystem* Discord = GetDiscordSubsystem();
+	MSFInvite.SenderDisplayName = MSFDiscordSession::GetUserDisplayName(
+		Discord ? Discord->Client : nullptr, Invite->SenderId());
 	MSFInvite.InviteHandle = Handle;
 
 	UE_LOG(LogMSFDiscord, Log, TEXT("MSFDiscordSessionService: Activity invite received from %s (handle=%d)"),
@@ -456,6 +575,7 @@ void UMSFDiscordSessionService::LeaveLobbyInternal(bool bIsDestroy)
 					if (This->ActiveLobbyId == LeftLobby)
 					{
 						This->ActiveLobbyId = 0;
+						This->ActiveSession = FMSFSessionInfo();
 					}
 				}
 				else

@@ -36,6 +36,9 @@ public:
 
 	virtual void SendInvite(FName SessionName, const FString& FriendUserId) override;
 	virtual void AcceptInvite(const FMSFSessionInvite& Invite) override;
+
+	virtual bool GetCurrentSession(FMSFSessionInfo& OutSession) const override;
+	virtual TArray<FMSFSessionMember> GetSessionMembers() const override;
 	//~ End IMSFSessionInterface
 
 	/**
@@ -71,6 +74,12 @@ public:
 private:
 	/// Retrieves the Discord local player subsystem.
 	UDiscordLocalPlayerSubsystem* GetDiscordSubsystem() const;
+
+	/// Gets the lobby the local player is in, or null if there is none or the player is not logged in.
+	UDiscordLobbyHandle* GetActiveLobby() const;
+
+	/// Stores the lobby just created or joined as the active one.
+	void SetActiveLobby(uint64 LobbyId, FName SessionName, const FString& Secret, bool bCreatedByLocalPlayer);
 
 	/// Internal helper to leave or destroy the current Discord lobby.
 	void LeaveLobbyInternal(bool bIsDestroy);
@@ -120,4 +129,7 @@ private:
 
 	/// Discord lobby created or joined by this service (0 if none). Shared with voice, chat and presence.
 	uint64 ActiveLobbyId = 0;
+
+	/// Fixed data of the active lobby. Valid only while ActiveLobbyId is set.
+	FMSFSessionInfo ActiveSession;
 };

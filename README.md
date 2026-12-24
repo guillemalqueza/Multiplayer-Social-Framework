@@ -22,11 +22,12 @@ Your game calls one interface (log in, create a session, update presence, send a
 | Voice          | ✅ | ✅ |
 
 - **Authentication:** EOS account portal, EOS Connect with external auth and the EOS Dev Auth Tool. Discord OAuth2 and Discord provisional accounts backed by an EOS identity.
-- **Sessions:** create, find, join, leave and destroy sessions or lobbies. Send and receive invites, and join from the platform overlay or the Discord client.
+- **Sessions:** create, find, join, leave and destroy sessions or lobbies, and list the players in them. Send and receive invites, and join from the platform overlay or the Discord client.
 - **Presence:** rich presence on both platforms.
 - **Friends:** friend lists, friend requests and blocking.
 - **Chat (Discord):** direct messages, lobby chat, editing and deleting messages, and message history.
 - **Voice:** join and leave voice, select input and output devices, adjust volume, mute and deafen, set per-participant volume and mute, and configure audio processing.
+- **State queries:** get the current user, session and voice state at any time, for example to restore the UI after travelling.
 
 ## Compatibility
 
@@ -107,6 +108,17 @@ bEnabled=true
 +NetDriverDefinitions=(DefName="DemoNetDriver",DriverClassName="/Script/Engine.DemoNetDriver",DriverClassNameFallback="/Script/Engine.DemoNetDriver")
 ```
 
+#### Epic account or external token
+
+EOS has two ways to log in, and the engine uses one or the other depending on the `bUseEAS` and `bUseEOSConnect` settings of the EOS plugin:
+
+| Settings | Epic account login, friends and overlay | EOS login with an external token (for example, from Discord) |
+|---|:---:|:---:|
+| `bUseEAS=True` | ✅ | — |
+| `bUseEAS=False` and `bUseEOSConnect=True` | — | ✅ |
+
+With `bUseEAS=True`, logging in to EOS with a Discord token fails with `EOS_InvalidParameters`.
+
 ### Discord
 
 1. Create an application in the [Discord Developer Portal](https://discord.com/developers/applications) and enable the Social SDK for it. To set up OAuth2, follow the [Discord Social SDK getting started guide](https://discord.com/developers/docs/discord-social-sdk/getting-started).
@@ -162,6 +174,21 @@ To test several EOS users on one machine, run the [EOS Dev Auth Tool](https://de
 | `ExternalAuthType` | `developer` |
 | `ExternalAuthId` | `localhost:<port>` (for example `localhost:8081`) |
 | `ExternalAuthToken` | The credential name (for example `user1`) |
+
+## Reading the current state
+
+Widgets are created again when the game travels to another map, but the subsystem keeps its state. Use these functions when a widget is created, instead of waiting for the next event:
+
+| Function | Returns |
+|---|---|
+| `GetCurrentUser` | The user logged in to the service |
+| `IsInSession` | Whether the player is in a session |
+| `GetCurrentSession` | Session id, secret, host, number of players and custom settings |
+| `GetSessionMembers` | The players in the session, with their id, display name and whether they are the host |
+| `IsInVoice` | Whether the player is in voice |
+| `IsVoiceMuted`, `IsVoiceDeafened` | Whether the player is muted or deafened |
+
+To keep a list of players up to date, call `GetSessionMembers` when the widget is created, when you create, join or leave a session, and every time `OnSessionMemberChanged` is triggered.
 
 ## Logging
 
