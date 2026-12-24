@@ -458,6 +458,9 @@ void UMSFDiscordSessionService::OnDiscordActivityInvite(UDiscordActivityInvite* 
 	FMSFSessionInvite MSFInvite;
 	MSFInvite.ServiceUsed = EMSFServiceType::Discord;
 	MSFInvite.SenderUserId = FString::Printf(TEXT("%llu"), Invite->SenderId().Value);
+	const UDiscordLocalPlayerSubsystem* Discord = GetDiscordSubsystem();
+	MSFInvite.SenderDisplayName = MSFDiscordSession::GetUserDisplayName(
+		Discord ? Discord->Client : nullptr, Invite->SenderId());
 	MSFInvite.InviteHandle = Handle;
 
 	UE_LOG(LogMSFDiscord, Log, TEXT("MSFDiscordSessionService: Activity invite received from %s (handle=%d)"),
